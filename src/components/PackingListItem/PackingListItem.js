@@ -1,0 +1,172 @@
+import {
+  FlatList,
+  Image,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
+import React from 'react';
+import {getFontFamily} from '../../../assets/fonts/helper';
+import Gap from '../Gap';
+import Globalstyle from '../../style/globalstyle';
+import {
+  widthPercentageToDP as wp,
+  heightPercentageToDP as hp,
+} from 'react-native-responsive-screen';
+
+export default function PackingListItem({data, onPressLihat}) {
+  const renderItem = ({item}) => {
+    const originalDate = item.PackListDate;
+    const date = new Date(originalDate);
+    const day = date.getDate();
+    const month = date.toLocaleString('default', {month: 'long'});
+    const year = date.getFullYear();
+    const formattedDate = `${day} ${month} ${year}`;
+
+    const quantity = item.TotalQtyPack;
+    const formattedQuantity = Math.floor(quantity);
+
+    return (
+      <View
+        style={{
+          marginTop: hp(1.5),
+          padding: hp(1.5),
+          borderWidth: 1,
+          borderRadius: 10,
+          borderColor: '#EFEFEF',
+        }}>
+        <View style={{flexDirection: 'row', justifyContent: 'space-between'}}>
+          <Text style={styles.textOrderNumber}>{item.PackListDocNo}</Text>
+          <Text
+            style={{
+              fontSize: hp(1.5),
+              fontFamily: getFontFamily('Roboto'),
+              fontWeight: '400',
+              color:
+                item.PackListStatusDesc === 'Close'
+                  ? Globalstyle.greenColor
+                  : Globalstyle.blueColor,
+              backgroundColor:
+                item.PackListStatusDesc === 'Close'
+                  ? Globalstyle.greenColorBG
+                  : Globalstyle.blueColorBG,
+              paddingHorizontal: wp(2),
+              paddingVertical: hp(0.5),
+              borderRadius: 4,
+            }}>
+            {item.PackListStatusDesc === 'Close'
+              ? 'Selesai'
+              : 'Menunggu Pengiriman'}
+          </Text>
+        </View>
+
+        <Gap height={8} />
+
+        <Text style={styles.textDate}>{formattedDate}</Text>
+
+        <View style={styles.detailContainer}>
+          <Text style={styles.textDate}>{item.CompanyName}</Text>
+          <Text style={styles.textDate}>{item.TotalPackListLine} Item</Text>
+        </View>
+        <View style={{flexDirection: 'row', justifyContent: 'space-between'}}>
+          <Text style={styles.textDate}>
+            {item.DlvrCp} - {item.DlvrPhoneNo}
+          </Text>
+          <Text style={styles.textDate}>{formattedQuantity} Quantity</Text>
+        </View>
+        <View
+          style={{
+            flexDirection: 'row',
+            width: wp(20),
+            justifyContent: 'space-between',
+            alignSelf: 'flex-end',
+            marginTop: hp(1.5),
+          }}>
+          <TouchableOpacity>
+            <Text style={styles.btnEdit}>Ubah</Text>
+          </TouchableOpacity>
+          <TouchableOpacity onPress={onPressLihat}>
+            <Text style={styles.btnEdit}>Lihat</Text>
+          </TouchableOpacity>
+        </View>
+      </View>
+    );
+  };
+
+  const ListEmptyComponent = () => {
+    return (
+      <View
+        style={{
+          alignItems: 'center',
+          justifyContent: 'center',
+          height: hp(66),
+        }}>
+        <Image
+          source={require('../../assets/empty.png')}
+          style={{
+            width: wp(50),
+            height: hp(20),
+            resizeMode: 'cover',
+          }}
+        />
+        <Text
+          style={{
+            fontSize: hp(1.6),
+            fontFamily: getFontFamily('Roboto'),
+            textAlign: 'center',
+          }}>
+          Data Belum Tersedia,
+        </Text>
+        <Text
+          style={{
+            fontSize: hp(1.6),
+            fontFamily: getFontFamily('Roboto'),
+            textAlign: 'center',
+          }}>
+          Silakan Buat Item Packing Terlebih Dahulu
+        </Text>
+      </View>
+    );
+  };
+
+  return (
+    <View>
+      <FlatList
+        ListFooterComponent={<Gap height={100} />}
+        showsVerticalScrollIndicator={false}
+        scrollEnabled
+        data={data}
+        renderItem={renderItem}
+        key={item => item.id}
+        ListEmptyComponent={ListEmptyComponent}
+      />
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  btnEdit: {
+    fontSize: hp(1.5),
+    fontFamily: getFontFamily('Roboto'),
+    fontWeight: '400',
+    color: Globalstyle.redColor,
+  },
+  detailContainer: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginTop: hp(1.3),
+  },
+  textDate: {
+    fontSize: hp(1.5),
+    fontFamily: getFontFamily('Roboto'),
+    fontWeight: '400',
+    color: 'black',
+  },
+  textOrderNumber: {
+    fontSize: hp(2),
+    fontfamily: getFontFamily('Roboto'),
+    fontWeight: '700',
+    color: 'black',
+  },
+});

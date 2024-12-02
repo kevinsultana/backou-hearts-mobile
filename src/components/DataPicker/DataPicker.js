@@ -1,0 +1,110 @@
+import React, {useState} from 'react';
+import {StyleSheet, Text, View} from 'react-native';
+import {Dropdown} from 'react-native-element-dropdown';
+import {getFontFamily} from '../../../assets/fonts/helper';
+
+import Globalstyle from '../../style/globalstyle';
+
+const data = [
+  // {label: 'Select Status', value: ''},
+  {label: 'Selesai', value: 'Close'},
+  {label: 'Menunggu Pengiriman', value: 'Ready'},
+];
+
+const DataPicker = ({onSelectStatus}) => {
+  const [value, setValue] = useState(null);
+  const [isFocus, setIsFocus] = useState(false);
+
+  const renderLabel = () => {
+    if (value || isFocus) {
+      return (
+        <Text style={[styles.label, isFocus && {color: 'blue'}]}>
+          Select Status
+        </Text>
+      );
+    }
+    return null;
+  };
+
+  return (
+    <View style={styles.container}>
+      {renderLabel()}
+      <Dropdown
+        style={[styles.dropdown, isFocus && {borderColor: 'blue'}]}
+        placeholderStyle={styles.placeholderStyle}
+        selectedTextStyle={[
+          styles.selectedTextStyle,
+          value === 'Close'
+            ? {
+                color: Globalstyle.greenColor,
+                backgroundColor: Globalstyle.greenColorBG,
+              }
+            : {
+                color: Globalstyle.blueColor,
+                backgroundColor: Globalstyle.blueColorBG,
+              },
+        ]}
+        inputSearchStyle={styles.inputSearchStyle}
+        iconStyle={styles.iconStyle}
+        data={data}
+        maxHeight={300}
+        labelField="label"
+        valueField="value"
+        placeholder={!isFocus ? 'Select Status' : '...'}
+        value={value}
+        onFocus={() => setIsFocus(true)}
+        onBlur={() => setIsFocus(false)}
+        onChange={item => {
+          setValue(item.value);
+          setIsFocus(false);
+          onSelectStatus(item.value);
+        }}
+      />
+    </View>
+  );
+};
+
+export default DataPicker;
+
+const styles = StyleSheet.create({
+  container: {
+    backgroundColor: 'white',
+  },
+  dropdown: {
+    height: 50,
+    borderColor: 'gray',
+    borderWidth: 1,
+    borderRadius: 8,
+    paddingHorizontal: 8,
+  },
+
+  label: {
+    position: 'absolute',
+    backgroundColor: 'white',
+    left: 10,
+    top: -10,
+    zIndex: 1,
+    fontSize: 12,
+    paddingHorizontal: 3,
+    fontFamily: getFontFamily('Roboto', '400'),
+  },
+  placeholderStyle: {
+    fontSize: 12,
+    fontFamily: getFontFamily('Roboto', '400'),
+    color: '#B1B1B1',
+  },
+  selectedTextStyle: {
+    fontSize: 12,
+    fontFamily: getFontFamily('Roboto', '400'),
+  },
+  iconStyle: {
+    width: 20,
+    height: 20,
+  },
+  inputSearchStyle: {
+    height: 40,
+    fontSize: 12,
+    fontFamily: getFontFamily('Roboto', '400'),
+    color: 'aqua',
+  },
+});
