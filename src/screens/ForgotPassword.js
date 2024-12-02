@@ -35,7 +35,7 @@ export default function ForgotPassword({navigation}) {
           textAlign: 'center',
         }}>
         Masukan Alamat Email Yang Sudah Terdaftar Untuk Mendapatkan Kode
-        Verfikasi
+        Verfikasi asd
       </Text>
 
       {/* form Input Email Forgot */}
