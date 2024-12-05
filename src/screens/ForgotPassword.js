@@ -35,7 +35,7 @@ export default function ForgotPassword({navigation}) {
         {/* text */}
         <Text
           style={{
-            fontSize: hp(1.5),
+            fontSize: wp(3),
             fontWeight: '400',
             fontFamily: 'Roboto',
             color: Globalstyle.greyColor,

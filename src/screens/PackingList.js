@@ -1,4 +1,4 @@
-import {ActivityIndicator, StyleSheet, View} from 'react-native';
+import {ActivityIndicator, SafeAreaView, StyleSheet, View} from 'react-native';
 import React, {useEffect, useState} from 'react';
 import HeaderBar from '../components/HeaderBar/HeaderBar';
 import SearchBar from '../components/SearchBar/SearchBar';
@@ -14,6 +14,8 @@ import {
 import Globalstyle from '../style/globalstyle';
 import {isAxiosError} from 'axios';
 import APIURL from '../API/APIURL';
+import APIHeadersPacking from '../API/APIHeaders';
+import APIUserInfo from '../API/APIUserInfo';
 
 export default function PackingList({navigation}) {
   const [modalFilter, setModalFilter] = useState(false);
@@ -51,7 +53,7 @@ export default function PackingList({navigation}) {
     setLoading(true);
     try {
       const response = await APIURL.post(
-        '/packinglist/list',
+        'packinglistsummary/list',
         {
           CompanyCode: '104040000',
           StartDate: todaysDate,
@@ -66,22 +68,17 @@ export default function PackingList({navigation}) {
           ProfitCenter: '',
           Status: '',
           DealerRepCode: '11030',
-          UserInfo: [
-            {
-              LoginID: '38834',
-              Password: 'P4ssw0rd-01',
-            },
-          ],
+          UserInfo: [APIUserInfo],
         },
         {
           headers: {
             id: 'hmsi',
             Pwd: 'hmsi:hmsipassword123',
-            ProcFlag: 'GetPackingListRegister',
+            ProcFlag: 'GetPackingListSummaryRegister',
           },
         },
       );
-      const fetchedData = response.data.GetPackingListRegisterResult;
+      const fetchedData = response.data.GetPackingListSummaryRegisterResult;
       setDataPackingList(fetchedData);
       setFilteredData(fetchedData);
       setLoading(false);
@@ -121,7 +118,7 @@ export default function PackingList({navigation}) {
   }, [filterField, filterOption]);
 
   return (
-    <View style={styles.screen}>
+    <SafeAreaView style={styles.screen}>
       {/* header Navigation */}
       <HeaderBar onPress={() => navigation.goBack()} />
 
@@ -164,7 +161,7 @@ export default function PackingList({navigation}) {
       <View style={styles.btnAction}>
         <PackingBtn onPress={() => navigation.navigate('PickingList')} />
       </View>
-    </View>
+    </SafeAreaView>
   );
 }
 
@@ -175,8 +172,8 @@ const styles = StyleSheet.create({
     right: wp(4),
   },
   viewPackingList: {
-    marginTop: 16,
-    marginHorizontal: 16,
+    marginTop: wp(2),
+    marginHorizontal: wp(4),
     flex: 1,
   },
   searchBarView: {

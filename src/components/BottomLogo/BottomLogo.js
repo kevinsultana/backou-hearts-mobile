@@ -3,8 +3,8 @@ import React from 'react';
 import LogoHino from '../LogoHino';
 import Globalstyle from '../../style/globalstyle';
 import {
-  heightPercentageToDP,
-  widthPercentageToDP,
+  heightPercentageToDP as hp,
+  widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
 
 export default function BottomLogo() {
@@ -20,10 +20,10 @@ export default function BottomLogo() {
 
 const styles = StyleSheet.create({
   text: {
-    fontSize: heightPercentageToDP(1.2),
+    fontSize: wp(2.5),
     fontWeight: '400',
     fontFamily: 'Roboto',
     color: Globalstyle.greyColor,
-    marginTop: heightPercentageToDP(2.5),
+    marginTop: hp(2.5),
   },
 });

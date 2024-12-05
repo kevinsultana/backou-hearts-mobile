@@ -4,7 +4,10 @@ import {getFontFamily} from '../../../assets/fonts/helper';
 import Gap from '../Gap';
 import {Checkbox} from 'react-native-paper';
 import Globalstyle from '../../style/globalstyle';
-import {heightPercentageToDP} from 'react-native-responsive-screen';
+import {
+  heightPercentageToDP as hp,
+  widthPercentageToDP as wp,
+} from 'react-native-responsive-screen';
 
 export default function PickingListItem({data, onCheckItem, checkedItems}) {
   const renderItem = ({item, index}) => {
@@ -21,17 +24,17 @@ export default function PickingListItem({data, onCheckItem, checkedItems}) {
       <View
         key={item.PackingListSysNo}
         style={{
-          marginTop: 10,
-          marginBottom: 16,
+          marginTop: wp(2),
+          marginBottom: wp(3),
           borderWidth: 1,
-          borderRadius: 10,
-          borderColor: '#EFEFEF',
+          borderRadius: wp(2.5),
+          borderColor: Globalstyle.borderColor,
         }}>
         <View
           style={{
             flexDirection: 'row',
             alignItems: 'center',
-            margin: 12,
+            margin: wp(3),
           }}>
           <Checkbox
             color={Globalstyle.redColor}
@@ -42,22 +45,22 @@ export default function PickingListItem({data, onCheckItem, checkedItems}) {
             }
             onPress={() => onCheckItem(item.PickingListDocNo)}
           />
-          <View style={{flex: 1, marginLeft: 12}}>
+          <View style={{flex: 1, marginLeft: wp(3)}}>
             <View
               style={{
                 flexDirection: 'row',
                 justifyContent: 'space-between',
-                marginBottom: 12,
+                marginBottom: wp(3),
               }}>
               <Text style={styles.textOrderNumber}>
                 {item.PickingListDocNo}
               </Text>
               <Text
                 style={{
-                  fontSize: 12,
+                  fontSize: wp(3),
                   fontFamily: getFontFamily('Roboto'),
                   fontWeight: '400',
-                  color: '#B1B1B1',
+                  color: Globalstyle.placeholderTextColor,
                 }}>
                 {formattedDate}
               </Text>
@@ -71,7 +74,7 @@ export default function PickingListItem({data, onCheckItem, checkedItems}) {
               style={{
                 flexDirection: 'row',
                 justifyContent: 'space-between',
-                marginTop: 8,
+                marginTop: wp(2),
               }}>
               <Text style={styles.textDate}>
                 {item.WhCode} - {item.SoDocNo}
@@ -86,7 +89,7 @@ export default function PickingListItem({data, onCheckItem, checkedItems}) {
   return (
     <View>
       <FlatList
-        ListFooterComponent={<Gap height={heightPercentageToDP(35)} />}
+        ListFooterComponent={<Gap height={hp(35)} />}
         showsVerticalScrollIndicator={false}
         scrollEnabled
         data={data}
@@ -98,26 +101,20 @@ export default function PickingListItem({data, onCheckItem, checkedItems}) {
 }
 
 const styles = StyleSheet.create({
-  btnEdit: {
-    fontSize: 12,
-    fontFamily: getFontFamily('Roboto'),
-    fontWeight: '400',
-    color: Globalstyle.redColor,
-  },
   detailContainer: {
     flexDirection: 'row',
     justifyContent: 'space-between',
   },
   textDate: {
-    fontSize: 12,
+    fontSize: wp(3),
     fontFamily: getFontFamily('Roboto'),
     fontWeight: '400',
-    color: 'black',
+    color: Globalstyle.blackColor,
   },
   textOrderNumber: {
-    fontSize: 14,
+    fontSize: wp(3.5),
     fontfamily: getFontFamily('Roboto'),
     fontWeight: '700',
-    color: 'black',
+    color: Globalstyle.blackColor,
   },
 });

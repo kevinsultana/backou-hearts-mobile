@@ -3,6 +3,10 @@ import React, {useState} from 'react';
 import {Checkbox} from 'react-native-paper';
 import Globalstyle from '../../style/globalstyle';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
+import {
+  widthPercentageToDP as wp,
+  heightPercentageToDP as hp,
+} from 'react-native-responsive-screen';
 
 export default function BottomAction({
   onPress,
@@ -27,11 +31,20 @@ export default function BottomAction({
               status={selectAll ? 'checked' : 'unchecked'}
               onPress={onSelectAll}
             />
-            <Text>Pilih Semua</Text>
+            <Text
+              style={{
+                fontSize: wp(3),
+                fontWeight: '400',
+                fontFamily: 'Roboto',
+                color: Globalstyle.blackColor,
+                marginLeft: wp(1),
+              }}>
+              Pilih Semua
+            </Text>
           </View>
         )}
         {textTotal && (
-          <View style={{marginLeft: 35}}>
+          <View style={{marginLeft: wp(9)}}>
             <Text style={styles.textTotal}>{totalChecked} PL</Text>
           </View>
         )}
@@ -40,14 +53,20 @@ export default function BottomAction({
             <TouchableOpacity onPress={onPressBackBtn}>
               <View
                 style={{
-                  paddingHorizontal: 16,
-                  paddingVertical: 12,
+                  paddingHorizontal: wp(4),
+                  paddingVertical: wp(3),
                   borderWidth: 1,
-                  borderRadius: 12,
+                  borderRadius: wp(3),
                   borderColor: Globalstyle.redColor,
+                  // alignContent: 'center',
                 }}>
                 <Text
-                  style={{paddingHorizontal: 18, color: Globalstyle.redColor}}>
+                  style={{
+                    fontSize: wp(3),
+                    paddingHorizontal: wp(4.5),
+                    color: Globalstyle.redColor,
+                    fontFamily: 'Roboto',
+                  }}>
                   Back
                 </Text>
               </View>
@@ -65,13 +84,12 @@ export default function BottomAction({
               style={{
                 flexDirection: 'row',
                 alignItems: 'center',
-                paddingHorizontal: 44,
-                paddingVertical: 14,
+                paddingHorizontal: wp(10),
               }}>
               <Text
                 style={{
                   color: 'white',
-                  fontSize: 14,
+                  fontSize: wp(3),
                   fontWeight: '700',
                   fontFamily: 'Roboto',
                 }}>
@@ -79,8 +97,8 @@ export default function BottomAction({
               </Text>
             </View>
             {Arrow && (
-              <View style={{paddingRight: 16}}>
-                <Icon name="chevron-right" size={20} color="white" />
+              <View style={{paddingRight: wp(4)}}>
+                <Icon name="chevron-right" size={wp(5)} color="white" />
               </View>
             )}
           </TouchableOpacity>
@@ -95,20 +113,22 @@ const styles = StyleSheet.create({
     backgroundColor: Globalstyle.lightGreyColor,
     flexDirection: 'row',
     alignItems: 'center',
-    borderRadius: 12,
+    borderRadius: wp(3),
     justifyContent: 'center',
-    marginLeft: 16,
+    marginLeft: wp(4),
+    paddingVertical: wp(3),
   },
   btnNext: {
     backgroundColor: Globalstyle.redColor,
     flexDirection: 'row',
     alignItems: 'center',
-    borderRadius: 12,
+    borderRadius: wp(3),
     justifyContent: 'center',
-    marginLeft: 16,
+    marginLeft: wp(4),
+    paddingVertical: wp(3),
   },
   textTotal: {
-    fontSize: 16,
+    fontSize: wp(4),
     fontWeight: '700',
     fontFamily: 'Roboto',
     color: 'black',

@@ -18,10 +18,10 @@ export default function PackingBtn({onPress}) {
           paddingHorizontal: wp(3),
           paddingVertical: hp(2),
           backgroundColor: Globalstyle.redColor,
-          borderRadius: 24,
+          borderRadius: wp(6),
         }}>
         <Icon name="plus" size={hp(2.2)} color={'white'} />
-        <Gap width={4} />
+        <Gap width={wp(1)} />
         <Text
           style={{
             color: 'white',

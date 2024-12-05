@@ -1,4 +1,4 @@
-import {StyleSheet, Text, View} from 'react-native';
+import {SafeAreaView, StyleSheet, Text, View} from 'react-native';
 import React, {useState} from 'react';
 import HeaderBar from '../components/HeaderBar/HeaderBar';
 import PackingStats from '../components/PackingStats/PackingStats';
@@ -6,6 +6,11 @@ import KonsolidasiItemPacking from '../components/KonsolidasiItemPacking/Konsoli
 import ModalKonsolidasi from '../components/ModalKonsolidasi/ModalKonsolidasi';
 import DataKonsolidasiItem from '../components/DataKonsolidasiItem/DataKonsolidasiItem';
 import BottomAction from '../components/BottomAction/BottomAction';
+import {
+  widthPercentageToDP as wp,
+  heightPercentageToDP as hp,
+} from 'react-native-responsive-screen';
+import Globalstyle from '../style/globalstyle';
 
 export default function Konsolidasi({navigation, route}) {
   const dataItems = route.params || {};
@@ -23,16 +28,21 @@ export default function Konsolidasi({navigation, route}) {
   // console.log('data', JSON.stringify(data, null, 2));
 
   return (
-    <View style={{backgroundColor: 'white', flex: 1}}>
+    <SafeAreaView style={{backgroundColor: Globalstyle.whiteColor, flex: 1}}>
       <HeaderBar onPress={() => navigation.goBack()} />
 
       {/* pakcing stats */}
-      <View style={{marginTop: 20, marginBottom: 9, marginHorizontal: 26}}>
+      <View
+        style={{
+          marginTop: wp(5),
+          marginBottom: wp(2),
+          marginHorizontal: wp(6),
+        }}>
         <PackingStats currentStep={3} />
       </View>
 
       {/* konsolidasi item */}
-      <View style={{marginHorizontal: 16}}>
+      <View style={{marginHorizontal: wp(4.5)}}>
         <KonsolidasiItemPacking onPress={() => setModalVisible(true)} />
       </View>
 
@@ -47,12 +57,12 @@ export default function Konsolidasi({navigation, route}) {
       </View>
 
       {/* list konsolidasi item */}
-      <View style={{marginHorizontal: 16, flex: 1}}>
+      <View style={{marginHorizontal: wp(4.5), flex: 1}}>
         <DataKonsolidasiItem data={data} />
       </View>
 
       {/* Bottom Action */}
-      <View style={{marginHorizontal: 16, marginVertical: 14}}>
+      <View style={{marginHorizontal: wp(4), marginVertical: wp(3.5)}}>
         <BottomAction
           backBtn={true}
           textAction={'Confirm Data Packing'}
@@ -60,7 +70,7 @@ export default function Konsolidasi({navigation, route}) {
           onPress={() => navigation.navigate('ProcessPacking', {data: data})}
         />
       </View>
-    </View>
+    </SafeAreaView>
   );
 }
 

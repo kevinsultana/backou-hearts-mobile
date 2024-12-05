@@ -1,5 +1,10 @@
 import {StyleSheet, Text, View} from 'react-native';
 import React from 'react';
+import {
+  widthPercentageToDP as wp,
+  heightPercentageToDP as hp,
+} from 'react-native-responsive-screen';
+import Globalstyle from '../../style/globalstyle';
 
 export default function PackingStats({currentStep}) {
   const steps = [
@@ -33,8 +38,8 @@ export default function PackingStats({currentStep}) {
               style={[
                 styles.line,
                 index + 1 < currentStep
-                  ? {backgroundColor: '#1CC70D'}
-                  : {backgroundColor: '#E0E0E0'},
+                  ? {backgroundColor: Globalstyle.greenColor}
+                  : {backgroundColor: Globalstyle.dotBubbleBG},
               ]}
             />
           )}
@@ -42,7 +47,9 @@ export default function PackingStats({currentStep}) {
           <Text
             style={[
               styles.text,
-              index + 1 <= currentStep ? {color: 'black'} : {color: '#B1B1B1'},
+              index + 1 <= currentStep
+                ? {color: Globalstyle.blackColor}
+                : {color: Globalstyle.placeholderTextColor},
             ]}>
             {`(${step.key})`}
           </Text>
@@ -50,7 +57,9 @@ export default function PackingStats({currentStep}) {
             // numberOfLines={1}
             style={[
               styles.text,
-              index + 1 <= currentStep ? {color: 'black'} : {color: '#B1B1B1'},
+              index + 1 <= currentStep
+                ? {color: Globalstyle.blackColor, fontWeight: '600'}
+                : {color: Globalstyle.placeholderTextColor},
             ]}>
             {step.label}
           </Text>
@@ -62,57 +71,39 @@ export default function PackingStats({currentStep}) {
 
 const styles = StyleSheet.create({
   text: {
-    fontSize: 10,
+    fontSize: wp(2.5),
     fontWeight: '400',
     fontFamily: 'Roboto',
-    color: '#000000',
     textAlign: 'center',
   },
   container: {
     flexDirection: 'row',
   },
-  stepContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
   circle: {
-    width: 20,
-    height: 20,
+    width: wp(5),
+    height: wp(5),
     borderRadius: 20,
     alignItems: 'center',
     marginBottom: 7,
   },
   circleActive: {
-    backgroundColor: '#EAFD0D', // Active step color (e.g., yellow)
-    borderColor: '#E3F13D',
+    backgroundColor: Globalstyle.dotBubbleActive,
+    borderColor: Globalstyle.dotBubbleActive,
   },
   circleInactive: {
-    backgroundColor: '#E0E0E0', // Inactive step color (e.g., light gray)
-    borderColor: '#E0E0E0',
+    backgroundColor: Globalstyle.dotBubbleBG,
+    borderColor: Globalstyle.dotBubbleBG,
   },
   circleCompleted: {
-    backgroundColor: '#1CC70D', // Completed step color (e.g., yellow)
-    borderColor: '#E3F13D',
+    backgroundColor: Globalstyle.dotBubbleCompleted,
+    borderColor: Globalstyle.dotBubbleCompleted,
   },
   line: {
     height: 2,
-    width: 45,
-    backgroundColor: '#E0E0E0', // Default line color
-    position: 'absolute', // Make lines overlap with circles
-    top: 10, // Position the line slightly above the circles
-    right: -22, // Position the line slightly to the right of the circles
-  },
-  lineActive: {
-    backgroundColor: '#E0E0E0',
-  },
-  lineInactive: {
-    backgroundColor: '#E0E0E0',
-  },
-  textActive: {
-    color: '#FFFFFF', // Active text color (e.g., white)
-    fontWeight: 'bold',
-  },
-  textInactive: {
-    color: '#E0E0E0', // Inactive text color (e.g., light gray)
+    width: wp(11),
+    backgroundColor: Globalstyle.dotBubbleBG,
+    position: 'absolute',
+    top: wp(2.5),
+    right: wp(-5.5),
   },
 });

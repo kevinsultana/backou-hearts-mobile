@@ -11,6 +11,7 @@ import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
+import Globalstyle from '../../style/globalstyle';
 
 export default function SearchBar() {
   return (
@@ -26,9 +27,18 @@ export default function SearchBar() {
           paddingHorizontal: 8,
           elevation: 3,
           borderRadius: 10,
+          height: hp(5),
         }}>
-        <Icon name="magnify" size={16} color={'#B1B1B1'} />
-        <TextInput placeholder="Search" placeholderTextColor={'#B1B1B1'} />
+        <Icon
+          name="magnify"
+          size={hp(2)}
+          color={Globalstyle.placeholderTextColor}
+        />
+        <TextInput
+          placeholder="Search"
+          placeholderTextColor={Globalstyle.placeholderTextColor}
+          style={{flex: 1, marginRight: wp(1), color: 'black', fontSize: wp(3)}}
+        />
       </View>
     </View>
   );

@@ -20,7 +20,7 @@ const styles = StyleSheet.create({
   btnLogin: {
     backgroundColor: Globalstyle.redColor,
     width: wp(90),
-    height: hp(5.5),
+    height: hp(5),
     borderRadius: hp(1.5),
     justifyContent: 'center',
     alignItems: 'center',

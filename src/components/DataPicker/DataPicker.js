@@ -4,6 +4,10 @@ import {Dropdown} from 'react-native-element-dropdown';
 import {getFontFamily} from '../../../assets/fonts/helper';
 
 import Globalstyle from '../../style/globalstyle';
+import {
+  heightPercentageToDP,
+  widthPercentageToDP,
+} from 'react-native-responsive-screen';
 
 const data = [
   // {label: 'Select Status', value: ''},
@@ -71,11 +75,11 @@ const styles = StyleSheet.create({
     backgroundColor: 'white',
   },
   dropdown: {
-    height: 50,
+    height: heightPercentageToDP(5),
     borderColor: 'gray',
     borderWidth: 1,
     borderRadius: 8,
-    paddingHorizontal: 8,
+    paddingHorizontal: heightPercentageToDP(1),
   },
 
   label: {
@@ -89,12 +93,12 @@ const styles = StyleSheet.create({
     fontFamily: getFontFamily('Roboto', '400'),
   },
   placeholderStyle: {
-    fontSize: 12,
+    fontSize: widthPercentageToDP(3),
     fontFamily: getFontFamily('Roboto', '400'),
     color: '#B1B1B1',
   },
   selectedTextStyle: {
-    fontSize: 12,
+    fontSize: widthPercentageToDP(3),
     fontFamily: getFontFamily('Roboto', '400'),
   },
   iconStyle: {

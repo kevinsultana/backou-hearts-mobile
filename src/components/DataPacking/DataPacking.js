@@ -12,6 +12,10 @@ import DateTimePicker from '@react-native-community/datetimepicker';
 import Globalstyle from '../../style/globalstyle';
 import Icon from 'react-native-vector-icons/Ionicons';
 import {Dropdown} from 'react-native-element-dropdown';
+import {
+  widthPercentageToDP as wp,
+  heightPercentageToDP as hp,
+} from 'react-native-responsive-screen';
 
 export default function DataPacking({dataPackingItem, onDataUpdate}) {
   // console.log('datapacking.js', JSON.stringify(dataPackingItem, null, 2));
@@ -85,36 +89,41 @@ export default function DataPacking({dataPackingItem, onDataUpdate}) {
     const formattedDate = date.toLocaleDateString('id-ID', options);
 
     return (
-      <View style={{borderWidth: 1, borderRadius: 12, marginBottom: 20}}>
+      <View
+        style={{
+          borderWidth: wp(0.25),
+          borderRadius: wp(3),
+          marginBottom: wp(5),
+        }}>
         <Pressable onPress={() => setCollapse(!collapse)}>
-          <View style={{padding: 12}}>
+          <View style={{padding: wp(3)}}>
             <View
               style={{flexDirection: 'row', justifyContent: 'space-between'}}>
               <Text style={styles.textPacking}>Packing {index + 1}</Text>
               <TouchableOpacity onPress={() => setCollapse(!collapse)}>
                 <Icon
                   name={collapse ? 'chevron-up' : 'chevron-down'}
-                  size={24}
+                  size={wp(6)}
                   color={Globalstyle.redColor}
                 />
               </TouchableOpacity>
             </View>
-            <Text style={[styles.textItemForm, {marginTop: 12}]}>
+            <Text style={[styles.textItemForm, {marginTop: hp(1.3)}]}>
               {item.TransactionName} - {item.CustomerName}
             </Text>
           </View>
-          {collapse && <View style={{borderBottomWidth: 1}} />}
+          {collapse && <View style={{borderBottomWidth: wp(0.25)}} />}
         </Pressable>
 
         {/* isi */}
         {collapse && (
-          <View style={{marginHorizontal: 12, marginTop: 16}}>
+          <View style={{marginHorizontal: wp(3), marginTop: wp(4)}}>
             {/* dibuat oleh tanggal */}
             <View
               style={{
                 flexDirection: 'row',
                 // justifyContent: 'space-between',
-                marginBottom: 16,
+                marginBottom: wp(4),
               }}>
               <View style={{flex: 2}}>
                 <Text style={styles.textItemForm}>Di Buat Oleh</Text>
@@ -133,7 +142,7 @@ export default function DataPacking({dataPackingItem, onDataUpdate}) {
             {/* metode pengiriman */}
             <View
               style={{
-                marginBottom: 16,
+                marginBottom: wp(4),
                 flexDirection: 'row',
                 justifyContent: 'space-between',
               }}>
@@ -142,27 +151,27 @@ export default function DataPacking({dataPackingItem, onDataUpdate}) {
                 <Dropdown
                   style={{
                     backgroundColor: Globalstyle.lightWhiteColor,
-                    paddingVertical: 10,
-                    paddingHorizontal: 8,
-                    borderRadius: 8,
-                    width: 131,
+                    paddingVertical: wp(2.5),
+                    paddingHorizontal: wp(2),
+                    borderRadius: wp(2),
+                    width: wp(32.5),
                   }}
                   placeholder="Pilih Pengiriman"
                   placeholderStyle={{
                     color: 'black',
-                    fontSize: 12,
+                    fontSize: wp(3),
                     fontWeight: '400',
                     fontFamily: 'Roboto',
                   }}
                   itemTextStyle={{
                     color: 'black',
-                    fontSize: 12,
+                    fontSize: wp(3),
                     fontWeight: '400',
                     fontFamily: 'Roboto',
                   }}
                   selectedTextStyle={{
                     color: 'black',
-                    fontSize: 12,
+                    fontSize: wp(3),
                     fontWeight: '400',
                     fontFamily: 'Roboto',
                   }}
@@ -180,27 +189,27 @@ export default function DataPacking({dataPackingItem, onDataUpdate}) {
                 <Dropdown
                   style={{
                     backgroundColor: Globalstyle.lightWhiteColor,
-                    paddingVertical: 10,
-                    paddingHorizontal: 8,
-                    borderRadius: 8,
+                    paddingVertical: wp(2.5),
+                    paddingHorizontal: wp(2),
+                    borderRadius: wp(2),
                     // width: 131,
                   }}
                   itemTextStyle={{
                     color: 'black',
-                    fontSize: 12,
+                    fontSize: wp(3),
                     fontWeight: '400',
                     fontFamily: 'Roboto',
                   }}
                   selectedTextStyle={{
                     color: 'black',
-                    fontSize: 12,
+                    fontSize: wp(3),
                     fontWeight: '400',
                     fontFamily: 'Roboto',
                   }}
                   placeholder="Pilih Expedisi"
                   placeholderStyle={{
                     color: 'black',
-                    fontSize: 12,
+                    fontSize: wp(3),
                     fontWeight: '400',
                     fontFamily: 'Roboto',
                   }}
@@ -223,7 +232,7 @@ export default function DataPacking({dataPackingItem, onDataUpdate}) {
                 onChangeText={value => handleInputChange('NamaKontak', value)}
               />
             </View>
-            <View style={{marginBottom: 16}}>
+            <View style={{marginBottom: wp(4)}}>
               <FormInputPacking
                 title={'Nomor Kontak'}
                 value={dataInput.NomorKontak}
@@ -232,7 +241,7 @@ export default function DataPacking({dataPackingItem, onDataUpdate}) {
             </View>
             <View
               style={{
-                marginBottom: 16,
+                marginBottom: wp(4),
                 flexDirection: 'row',
                 alignItems: 'flex-end',
               }}>
@@ -246,10 +255,14 @@ export default function DataPacking({dataPackingItem, onDataUpdate}) {
                 }
               />
               <TouchableOpacity onPress={() => setShowDatePicker(true)}>
-                <Icon name="calendar-sharp" size={20} color={'#444444'} />
+                <Icon
+                  name="calendar-sharp"
+                  size={wp(5)}
+                  color={Globalstyle.greyColor}
+                />
               </TouchableOpacity>
             </View>
-            <View style={{marginBottom: 16}}>
+            <View style={{marginBottom: wp(4)}}>
               <FormInputPacking
                 title={'Alamat Pengiriman'}
                 value={dataInput.AlamatPengiriman}
@@ -258,7 +271,7 @@ export default function DataPacking({dataPackingItem, onDataUpdate}) {
                 }
               />
             </View>
-            <View style={{marginBottom: 16}}>
+            <View style={{marginBottom: wp(4)}}>
               <FormInputPacking
                 title={'Berat'}
                 width="50%"
@@ -266,7 +279,7 @@ export default function DataPacking({dataPackingItem, onDataUpdate}) {
                 onChangeText={value => handleInputChange('Berat', value)}
               />
             </View>
-            <View style={{marginBottom: 16}}>
+            <View style={{marginBottom: wp(4)}}>
               <FormInputPacking
                 title={'Alamat Pengirim'}
                 value={dataInput.AlamatPengirim}
@@ -297,9 +310,16 @@ export default function DataPacking({dataPackingItem, onDataUpdate}) {
 
         {/* action Btn */}
         {collapse && (
-          <View style={{marginVertical: 20}}>
+          <View style={{marginVertical: wp(5)}}>
             <TouchableOpacity>
-              <Text style={{textAlign: 'center', color: Globalstyle.redColor}}>
+              <Text
+                style={{
+                  fontSize: wp(3),
+                  fontWeight: '400',
+                  fontFamily: 'Roboto',
+                  textAlign: 'center',
+                  color: Globalstyle.redColor,
+                }}>
                 Simpan
               </Text>
             </TouchableOpacity>
@@ -319,13 +339,13 @@ export default function DataPacking({dataPackingItem, onDataUpdate}) {
 
 const styles = StyleSheet.create({
   textItemForm: {
-    fontSize: 12,
+    fontSize: wp(3),
     fontWeight: '400',
     color: 'black',
     fontFamily: 'Roboto',
   },
   textPacking: {
-    fontSize: 14,
+    fontSize: wp(3),
     fontWeight: '700',
     fontFamily: 'Roboto',
     color: 'black',

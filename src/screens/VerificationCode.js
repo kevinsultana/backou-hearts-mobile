@@ -91,7 +91,9 @@ export default function VerificationCode() {
         </View>
 
         <View style={{alignItems: 'center', marginTop: hp(6.5)}}>
-          <Text style={{color: 'black'}}>Belum Menerima Kode OTP?</Text>
+          <Text style={{color: 'black', fontSize: wp(3)}}>
+            Belum Menerima Kode OTP?
+          </Text>
           <View style={{flexDirection: 'row'}}>
             <Pressable
               style={{flexDirection: 'row'}}
@@ -101,15 +103,24 @@ export default function VerificationCode() {
               }}>
               <Text
                 style={
-                  time > 0 ? {color: 'black'} : {color: Globalstyle.redColor}
+                  time > 0
+                    ? {color: 'black', fontSize: wp(3)}
+                    : {color: Globalstyle.redColor, fontSize: wp(3)}
                 }>
                 Resend
               </Text>
               <Gap width={4} />
-              <Text style={{color: 'black'}}>In</Text>
+              <Text style={{color: 'black', fontSize: wp(3)}}>In</Text>
             </Pressable>
             <Gap width={4} />
-            <Text style={{color: 'black'}}>{formatTime(time)}</Text>
+            <Text
+              style={
+                time > 0
+                  ? {color: Globalstyle.redColor, fontSize: wp(3)}
+                  : {color: 'black', fontSize: wp(3)}
+              }>
+              {formatTime(time)}
+            </Text>
           </View>
         </View>
 
@@ -117,7 +128,7 @@ export default function VerificationCode() {
         <View
           style={{
             alignItems: 'center',
-            marginTop: hp(8),
+            marginTop: wp(16),
           }}>
           <BottomLogo />
         </View>

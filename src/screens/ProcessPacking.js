@@ -1,9 +1,20 @@
-import {KeyboardAvoidingView, StyleSheet, Text, View} from 'react-native';
+import {
+  KeyboardAvoidingView,
+  SafeAreaView,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
 import React, {useState} from 'react';
 import HeaderBar from '../components/HeaderBar/HeaderBar';
 import PackingStats from '../components/PackingStats/PackingStats';
 import DataPacking from '../components/DataPacking/DataPacking';
 import BottomAction from '../components/BottomAction/BottomAction';
+import Globalstyle from '../style/globalstyle';
+import {
+  widthPercentageToDP as wp,
+  heightPercentageToDP as hp,
+} from 'react-native-responsive-screen';
 
 export default function ProcessPacking({navigation, route}) {
   const dataItems = route.params || {};
@@ -28,14 +39,19 @@ export default function ProcessPacking({navigation, route}) {
     setProcessPackingData(updatedData);
   };
   return (
-    <View style={{backgroundColor: 'white', flex: 1}}>
+    <SafeAreaView style={{backgroundColor: Globalstyle.whiteColor, flex: 1}}>
       <HeaderBar onPress={() => navigation.goBack()} />
 
-      <View style={{marginTop: 20, marginBottom: 9, marginHorizontal: 26}}>
+      <View
+        style={{
+          marginTop: wp(5),
+          marginBottom: wp(2),
+          marginHorizontal: wp(6.5),
+        }}>
         <PackingStats currentStep={4} />
       </View>
 
-      <View style={{marginHorizontal: 16, flex: 1}}>
+      <View style={{marginHorizontal: wp(4), flex: 1}}>
         <DataPacking
           dataPackingItem={packingData}
           onDataUpdate={handleDataUpdate}
@@ -44,7 +60,7 @@ export default function ProcessPacking({navigation, route}) {
 
       {/* Bottom Action */}
       <KeyboardAvoidingView behavior="padding">
-        <View style={{marginHorizontal: 16, marginVertical: 14}}>
+        <View style={{marginHorizontal: wp(4), marginVertical: wp(3.5)}}>
           <BottomAction
             backBtn={true}
             textAction={'Preview Data'}
@@ -55,7 +71,7 @@ export default function ProcessPacking({navigation, route}) {
           />
         </View>
       </KeyboardAvoidingView>
-    </View>
+    </SafeAreaView>
   );
 }
 

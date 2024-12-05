@@ -58,7 +58,7 @@ export default function Login({navigation}) {
             <Text
               style={{
                 color: Globalstyle.redColor,
-                fontSize: hp(1.2),
+                fontSize: wp(2.4),
                 fontFamily: 'Roboto',
                 fontWeight: '400',
               }}>

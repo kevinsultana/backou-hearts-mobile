@@ -8,7 +8,7 @@ export default function SplashScreen({navigation}) {
   }, 3000);
 
   return (
-    <SafeAreaView style={{flex: 1}}>
+    <SafeAreaView style={{flex: 1, backgroundColor: 'white'}}>
       <Background />
       {/* <Button
         title="tes"

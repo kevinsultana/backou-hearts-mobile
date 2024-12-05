@@ -9,7 +9,11 @@ import {
 import React, {useState} from 'react';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import Gap from '../Gap';
-import {heightPercentageToDP} from 'react-native-responsive-screen';
+import {
+  heightPercentageToDP as hp,
+  widthPercentageToDP as wp,
+} from 'react-native-responsive-screen';
+import Globalstyle from '../../style/globalstyle';
 
 export default function DataKonfirmasiItem({data, onUpdateQuantity}) {
   const [expandedItems, setExpandedItems] = useState([]);
@@ -80,7 +84,7 @@ export default function DataKonfirmasiItem({data, onUpdateQuantity}) {
           </View>
           <Icon
             name={isExpanded ? 'chevron-up' : 'chevron-down'}
-            size={24}
+            size={wp(6)}
             color="red"
           />
         </Pressable>
@@ -89,12 +93,12 @@ export default function DataKonfirmasiItem({data, onUpdateQuantity}) {
             <View
               key={item.id}
               style={{
-                paddingTop: 16,
-                paddingBottom: 24,
-                borderTopWidth: 1,
-                borderTopColor: '#DDD',
+                paddingTop: wp(4),
+                paddingBottom: wp(6),
+                borderTopWidth: wp(0.25),
+                borderTopColor: Globalstyle.borderColor,
               }}>
-              <View style={{marginBottom: 12}}>
+              <View style={{marginBottom: wp(3)}}>
                 <Text style={styles.itemCode}>{item.SoSysNo}</Text>
               </View>
               <View
@@ -111,15 +115,23 @@ export default function DataKonfirmasiItem({data, onUpdateQuantity}) {
                     flexDirection: 'row',
                   }}>
                   <TouchableOpacity onPress={() => decrementQuantity(item)}>
-                    <Icon name="minus-circle-outline" size={15} color="black" />
+                    <Icon
+                      name="minus-circle-outline"
+                      size={wp(3.5)}
+                      color="black"
+                    />
                   </TouchableOpacity>
                   <Text style={styles.quantityTextChange}>
                     {Math.floor(quantity)}
                   </Text>
                   <TouchableOpacity onPress={() => incrementQuantity(item)}>
-                    <Icon name="plus-circle-outline" size={15} color="black" />
+                    <Icon
+                      name="plus-circle-outline"
+                      size={wp(3.5)}
+                      color="black"
+                    />
                   </TouchableOpacity>
-                  <Gap width={8} />
+                  <Gap width={wp(2)} />
                   <Text style={styles.quantityText}>of </Text>
                   <Text style={styles.quantityText}>
                     {Math.floor(item.TotalDemandQty)}
@@ -139,7 +151,7 @@ export default function DataKonfirmasiItem({data, onUpdateQuantity}) {
         data={data}
         renderItem={renderItem}
         keyExtractor={item => item.PickingListSysNo}
-        ListFooterComponent={() => <Gap height={heightPercentageToDP(35)} />}
+        ListFooterComponent={() => <Gap height={wp(70)} />}
       />
     </View>
   );
@@ -147,26 +159,26 @@ export default function DataKonfirmasiItem({data, onUpdateQuantity}) {
 
 const styles = StyleSheet.create({
   quantityTextChange: {
-    fontSize: 12,
+    fontSize: wp(3),
     fontWeight: '400',
     fontFamily: 'Roboto',
-    color: '#000000',
+    color: Globalstyle.blackColor,
     textAlign: 'center',
-    marginHorizontal: 8,
+    marginHorizontal: wp(2),
   },
   container: {
     flex: 1,
-    padding: 16,
-    backgroundColor: '#FFFFFF',
+    padding: wp(4),
+    backgroundColor: Globalstyle.whiteColor,
   },
   card: {
-    backgroundColor: '#F8F8F8',
-    borderRadius: 8,
-    marginVertical: 8,
-    padding: 16,
+    backgroundColor: Globalstyle.bgColorCard,
+    borderRadius: wp(2),
+    marginVertical: wp(2),
+    padding: wp(4),
     borderWidth: 1,
-    borderRadius: 5,
-    borderColor: '#EFEFEF',
+    borderRadius: wp(1),
+    borderColor: Globalstyle.borderColor,
   },
   header: {
     flexDirection: 'row',
@@ -175,58 +187,58 @@ const styles = StyleSheet.create({
   },
   title: {
     fontWeight: '700',
-    fontSize: 14,
+    fontSize: wp(3.5),
     fontFamily: 'Roboto',
     color: 'black',
   },
   endUser: {
-    marginTop: 12,
+    marginTop: wp(3),
     color: 'black',
-    fontSize: 12,
+    fontSize: wp(3),
     fontWeight: '400',
     fontFamily: 'Roboto',
   },
   content: {
-    marginTop: 10,
+    marginTop: wp(2.5),
   },
   subItem: {
-    paddingVertical: 8,
-    borderTopWidth: 1,
-    borderTopColor: '#DDD',
-    backgroundColor: 'aqua',
+    paddingVertical: wp(2),
+    borderTopWidth: wp(0.25),
+    borderTopColor: Globalstyle.borderColor,
+    // backgroundColor: 'aqua',
   },
   itemCode: {
     fontWeight: '700',
-    fontSize: 14,
+    fontSize: wp(3.5),
     fontFamily: 'Roboto',
     color: 'black',
   },
   itemName: {
     color: 'black',
-    fontSize: 12,
+    fontSize: wp(3),
     fontWeight: '400',
     fontFamily: 'Roboto',
-    marginBottom: 8,
+    marginBottom: wp(2),
   },
   itemDetails: {
     color: 'black',
-    fontSize: 12,
+    fontSize: wp(3),
     fontWeight: '400',
     fontFamily: 'Roboto',
   },
   quantityContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginTop: 4,
+    marginTop: wp(1),
   },
   quantityText: {
-    fontSize: 12,
+    fontSize: wp(3),
     fontWeight: '400',
     fontFamily: 'Roboto',
     color: '#B1B1B1',
   },
   quantityDivider: {
-    fontSize: 16,
-    marginHorizontal: 4,
+    fontSize: wp(4),
+    marginHorizontal: wp(1),
   },
 });

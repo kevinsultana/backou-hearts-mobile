@@ -18,6 +18,7 @@ export default function MenuNavigation({icon, title, onPress}) {
           backgroundColor: '#EFEFEF',
           alignItems: 'center',
           justifyContent: 'center',
+          alignSelf: 'center',
         }}>
         <Icon name={icon} size={hp(4)} color="black" />
       </View>

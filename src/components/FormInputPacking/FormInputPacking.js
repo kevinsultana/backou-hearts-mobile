@@ -1,6 +1,10 @@
 import {StyleSheet, Text, TextInput, View} from 'react-native';
 import React, {useState} from 'react';
 import Gap from '../Gap';
+import {
+  widthPercentageToDP as wp,
+  heightPercentageToDP as hp,
+} from 'react-native-responsive-screen';
 
 export default function FormInputPacking({
   title,
@@ -14,14 +18,14 @@ export default function FormInputPacking({
       <View style={{flexDirection: 'row'}}>
         <Text
           style={{
-            fontSize: 12,
+            fontSize: wp(3),
             fontWeight: '400',
             color: 'black',
             fontFamily: 'Roboto',
           }}>
           {title}
         </Text>
-        <Text style={{color: 'red', marginLeft: 5}}>*</Text>
+        <Text style={{color: 'red', marginLeft: wp(1)}}>*</Text>
       </View>
       <View style={{flexDirection: 'row', alignItems: 'baseline'}}>
         {/* {datePicker ? (
@@ -49,13 +53,20 @@ export default function FormInputPacking({
           editable={datePicker ? false : true}
           value={value}
           onChangeText={onChangeText}
-          style={{borderBottomWidth: 1, width: width, color: 'black'}}
+          style={{
+            fontSize: wp(3),
+            fontWeight: '400',
+            fontFamily: 'Roboto',
+            borderBottomWidth: 1,
+            width: width,
+            color: 'black',
+          }}
         />
-        <Gap width={10} />
+        <Gap width={wp(2.5)} />
         {width === '50%' && (
           <Text
             style={{
-              fontSize: 8,
+              fontSize: wp(2),
               fontWeight: '400',
               color: 'black',
               fontFamily: 'Roboto',

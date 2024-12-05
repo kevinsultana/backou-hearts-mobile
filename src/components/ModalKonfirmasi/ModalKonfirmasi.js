@@ -8,6 +8,10 @@ import {
 } from 'react-native';
 import React, {useState} from 'react';
 import Globalstyle from '../../style/globalstyle';
+import {
+  widthPercentageToDP as wp,
+  heightPercentageToDP as hp,
+} from 'react-native-responsive-screen';
 
 export default function ModalKonfirmasi({
   visible,
@@ -25,21 +29,21 @@ export default function ModalKonfirmasi({
         <View
           style={{
             backgroundColor: 'white',
-            marginHorizontal: 39,
-            borderRadius: 8,
+            marginHorizontal: wp(10),
+            borderRadius: wp(2),
           }}>
           <View
             style={{
-              marginTop: 20,
-              marginHorizontal: 16,
-              marginBottom: 24,
+              marginTop: wp(5),
+              marginHorizontal: wp(4),
+              marginBottom: wp(6),
             }}>
             <Text
               style={{
-                marginBottom: 24,
-                marginHorizontal: 16,
+                marginBottom: wp(6),
+                marginHorizontal: wp(4),
                 textAlign: 'center',
-                fontSize: 16,
+                fontSize: wp(4),
                 fontWeight: '700',
                 fontFamily: 'Roboto',
                 color: 'black',
@@ -48,9 +52,9 @@ export default function ModalKonfirmasi({
             </Text>
             <Text
               style={{
-                marginHorizontal: 16,
+                marginHorizontal: wp(4),
                 textAlign: 'center',
-                fontSize: 14,
+                fontSize: wp(3.5),
                 fontWeight: '400',
                 fontFamily: 'Roboto',
                 color: 'black',
@@ -63,13 +67,13 @@ export default function ModalKonfirmasi({
             style={{
               flexDirection: 'row',
               justifyContent: 'space-between',
-              marginHorizontal: 40,
-              marginBottom: 20,
+              marginHorizontal: wp(10),
+              marginBottom: wp(5),
             }}>
             <TouchableOpacity onPress={onPressVisible} style={styles.btnNo}>
               <Text
                 style={{
-                  fontSize: 13,
+                  fontSize: wp(3),
                   fontWeight: '400',
                   color: 'black',
                   fontFamily: 'Roboto',
@@ -80,7 +84,7 @@ export default function ModalKonfirmasi({
             <TouchableOpacity onPress={onPressConfirm} style={styles.btnYes}>
               <Text
                 style={{
-                  fontSize: 13,
+                  fontSize: wp(3),
                   fontWeight: '400',
                   color: 'white',
                   fontFamily: 'Roboto',
@@ -97,17 +101,17 @@ export default function ModalKonfirmasi({
 
 const styles = StyleSheet.create({
   btnYes: {
-    paddingVertical: 12,
-    borderRadius: 8,
+    paddingVertical: wp(3),
+    borderRadius: wp(2),
     backgroundColor: Globalstyle.redColor,
-    paddingHorizontal: 16,
+    paddingHorizontal: wp(4),
   },
   btnNo: {
-    borderWidth: 1,
-    paddingVertical: 12,
-    borderRadius: 8,
-    paddingHorizontal: 31,
-    borderColor: '#EFEFEF',
+    borderWidth: wp(0.25),
+    paddingVertical: wp(3),
+    borderRadius: wp(2),
+    paddingHorizontal: wp(8),
+    borderColor: Globalstyle.borderColor,
   },
   modalContainer: {
     flex: 1,

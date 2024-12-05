@@ -1,11 +1,8 @@
-import {StyleSheet, TouchableOpacity, View} from 'react-native';
+import {TouchableOpacity, View} from 'react-native';
 import React from 'react';
 import Icon from 'react-native-vector-icons/Octicons';
 import Globalstyle from '../../style/globalstyle';
-import {
-  widthPercentageToDP as wp,
-  heightPercentageToDP as hp,
-} from 'react-native-responsive-screen';
+import {widthPercentageToDP as wp} from 'react-native-responsive-screen';
 
 export default function IconFilter({onPress}) {
   return (
@@ -16,7 +13,7 @@ export default function IconFilter({onPress}) {
         <View style={{transform: [{rotate: '90deg'}]}}>
           <Icon
             name="arrow-switch"
-            size={hp(3)}
+            size={wp(6)}
             color={Globalstyle.greyColor}
           />
         </View>
@@ -24,5 +21,3 @@ export default function IconFilter({onPress}) {
     </View>
   );
 }
-
-const styles = StyleSheet.create({});

@@ -1,6 +1,10 @@
 import {StyleSheet, Text, TextInput, View} from 'react-native';
 import React, {useState, useRef} from 'react';
 import Globalstyle from '../../style/globalstyle';
+import {
+  widthPercentageToDP as wp,
+  heightPercentageToDP as hp,
+} from 'react-native-responsive-screen';
 
 export default function VerificationInput({}) {
   const [inputs, setInputs] = useState(Array(4).fill(''));
@@ -50,13 +54,13 @@ const styles = StyleSheet.create({
     width: '80%',
   },
   input: {
-    width: 44,
-    height: 55,
-    borderWidth: 1,
+    width: wp(11),
+    height: wp(13.75),
+    borderWidth: wp(0.25),
     borderColor: '#ccc',
-    borderRadius: 5,
+    borderRadius: wp(1),
     textAlign: 'center',
-    fontSize: 20,
+    fontSize: wp(5),
     fontWeight: '400',
     fontFamily: 'Roboto',
     color: Globalstyle.redColor,

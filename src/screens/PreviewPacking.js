@@ -1,38 +1,48 @@
-import {StyleSheet, Text, View} from 'react-native';
+import {SafeAreaView, StyleSheet, Text, View} from 'react-native';
 import React from 'react';
 import HeaderBar from '../components/HeaderBar/HeaderBar';
 import PackingStats from '../components/PackingStats/PackingStats';
 import DataPreviewPacking from '../components/DataPreviewPacking/DataPreviewPacking';
 import Globalstyle from '../style/globalstyle';
 import BottomAction from '../components/BottomAction/BottomAction';
+import {
+  widthPercentageToDP as wp,
+  heightPercentageToDP as hp,
+} from 'react-native-responsive-screen';
 
 export default function PreviewPacking({navigation, route}) {
   const dataItems = route.params || {};
   // console.log('preview PACKING DATA', JSON.stringify(dataItems.data, null, 2));
 
   return (
-    <View style={{flex: 1, backgroundColor: 'white'}}>
+    <SafeAreaView style={{flex: 1, backgroundColor: Globalstyle.whiteColor}}>
       <HeaderBar
         onPress={() => {
           navigation.goBack();
         }}
       />
 
-      <View style={{marginTop: 20, marginBottom: 9, marginHorizontal: 26}}>
+      <View
+        style={{
+          marginTop: wp(5),
+          marginBottom: wp(2),
+          marginHorizontal: wp(6.5),
+        }}>
         <PackingStats currentStep={5} />
       </View>
 
       <View
         style={{
-          margin: 16,
-          marginTop: 20,
-          backgroundColor: '#FFF0F1',
-          padding: 10,
+          margin: wp(4),
+          marginTop: wp(3),
+          backgroundColor: Globalstyle.redColorBG,
+          padding: wp(2.5),
         }}>
         <Text
           style={{
-            fontSize: 10,
+            fontSize: wp(2.5),
             fontWeight: '400',
+            fontFamily: 'Roboto',
             color: Globalstyle.redColor,
           }}>
           Harap Periksa Semua Data Item Packing Dengan Benar. Selesaikan Proses
@@ -40,11 +50,11 @@ export default function PreviewPacking({navigation, route}) {
         </Text>
       </View>
 
-      <View style={{marginHorizontal: 16, flex: 1}}>
+      <View style={{marginHorizontal: wp(4), flex: 1}}>
         <DataPreviewPacking data={dataItems.data} />
       </View>
 
-      <View style={{marginHorizontal: 16, marginVertical: 14}}>
+      <View style={{marginHorizontal: wp(4), marginVertical: wp(3.5)}}>
         <BottomAction
           backBtn={true}
           textAction={'Preview QR Code'}
@@ -54,7 +64,7 @@ export default function PreviewPacking({navigation, route}) {
           }}
         />
       </View>
-    </View>
+    </SafeAreaView>
   );
 }
 

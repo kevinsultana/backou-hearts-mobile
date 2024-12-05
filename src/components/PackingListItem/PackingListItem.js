@@ -33,8 +33,10 @@ export default function PackingListItem({data, onPressLihat}) {
           marginTop: hp(1.5),
           padding: hp(1.5),
           borderWidth: 1,
-          borderRadius: 10,
-          borderColor: '#EFEFEF',
+          borderRadius: wp(2.5),
+          borderColor: Globalstyle.borderColor,
+          backgroundColor: Globalstyle.whiteColor,
+          elevation: 1,
         }}>
         <View style={{flexDirection: 'row', justifyContent: 'space-between'}}>
           <Text style={styles.textOrderNumber}>{item.PackListDocNo}</Text>
@@ -133,7 +135,7 @@ export default function PackingListItem({data, onPressLihat}) {
   return (
     <View>
       <FlatList
-        ListFooterComponent={<Gap height={100} />}
+        ListFooterComponent={<Gap height={hp(15)} />}
         showsVerticalScrollIndicator={false}
         scrollEnabled
         data={data}

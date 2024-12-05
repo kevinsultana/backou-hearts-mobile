@@ -29,7 +29,7 @@ export default function FormInput({
       <Text
         style={{
           marginBottom: wp(2),
-          fontSize: hp(1.5),
+          fontSize: wp(3),
           fontWeight: '400',
           fontFamily: 'Roboto',
           color: 'black',
@@ -39,7 +39,7 @@ export default function FormInput({
 
       <View
         style={{
-          borderRadius: wp(2),
+          borderRadius: 8,
           flexDirection: 'row',
           alignItems: 'center',
           backgroundColor: Globalstyle.lightWhiteColor,
@@ -56,6 +56,9 @@ export default function FormInput({
           style={{
             flex: 0.98,
             marginHorizontal: 8,
+            fontSize: wp(4),
+            color: 'black',
+            paddingVertical: wp(3),
           }}
         />
         {password && (

@@ -1,29 +1,39 @@
-import {StyleSheet, Text, View} from 'react-native';
+import {SafeAreaView, StyleSheet, Text, View} from 'react-native';
 import React from 'react';
 import HeaderBar from '../components/HeaderBar/HeaderBar';
 import PackingStats from '../components/PackingStats/PackingStats';
 import BottomAction from '../components/BottomAction/BottomAction';
 import PrintLabelItem from '../components/PrintLabelItem.js/PrintLabelItem';
 import LabelPreview from '../components/LabelPreview/LabelPreview';
+import {
+  widthPercentageToDP as wp,
+  heightPercentageToDP as hp,
+} from 'react-native-responsive-screen';
+import Globalstyle from '../style/globalstyle';
 
 export default function PreviewQRCode({navigation, route}) {
   const dataItems = route.params || [];
   // console.log('previewQRCODE', JSON.stringify(dataItems.data, null, 2));
 
   return (
-    <View style={{flex: 1, backgroundColor: 'white'}}>
+    <SafeAreaView style={{flex: 1, backgroundColor: Globalstyle.whiteColor}}>
       <HeaderBar onPress={() => navigation.goBack()} />
 
-      <View style={{marginTop: 20, marginBottom: 9, marginHorizontal: 26}}>
+      <View
+        style={{
+          marginTop: wp(5),
+          marginBottom: wp(2),
+          marginHorizontal: wp(6.5),
+        }}>
         <PackingStats currentStep={5} />
       </View>
 
-      <View style={{flex: 1, marginHorizontal: 16}}>
+      <View style={{flex: 1, marginHorizontal: wp(4)}}>
         {/* <PrintLabelItem /> */}
         <LabelPreview data={dataItems.data} />
       </View>
 
-      <View style={{marginHorizontal: 16, marginVertical: 14}}>
+      <View style={{marginHorizontal: wp(4), marginVertical: wp(3.5)}}>
         <BottomAction
           backBtn={true}
           textAction={'Submit'}
@@ -33,7 +43,7 @@ export default function PreviewQRCode({navigation, route}) {
           }}
         />
       </View>
-    </View>
+    </SafeAreaView>
   );
 }
 

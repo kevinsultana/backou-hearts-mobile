@@ -1,4 +1,4 @@
-import {StyleSheet, Text, View} from 'react-native';
+import {SafeAreaView, StyleSheet, Text, View} from 'react-native';
 import React, {useState} from 'react';
 import HeaderBar from '../components/HeaderBar/HeaderBar';
 import PackingStats from '../components/PackingStats/PackingStats';
@@ -42,27 +42,31 @@ export default function KonfirmasiItem({navigation, route}) {
   const [modalKonfirmasi, setModalKonfirmasi] = useState(false);
 
   return (
-    <View style={{backgroundColor: 'white', flex: 1}}>
+    <SafeAreaView style={{backgroundColor: 'white', flex: 1}}>
       <HeaderBar onPress={() => navigation.goBack()} />
 
       {/* pakcing stats */}
-      <View style={{marginTop: 20, marginBottom: 12, marginHorizontal: 26}}>
+      <View
+        style={{
+          marginTop: wp(5),
+          marginBottom: wp(3),
+          marginHorizontal: wp(6.5),
+        }}>
         <PackingStats currentStep={2} />
       </View>
 
       {/* serachbar */}
       <View
         style={{
-          marginHorizontal: 16,
-          marginBottom: 0,
+          marginHorizontal: wp(4),
           flexDirection: 'row',
           alignItems: 'center',
         }}>
         <View style={{flex: 1}}>
           <SearchBar />
         </View>
-        <Gap width={10} />
-        <View style={{marginLeft: 12, marginRight: 3}}>
+        <Gap width={wp(1.5)} />
+        <View style={{marginLeft: wp(3), marginRight: wp(1)}}>
           <IconFilter onPress={() => setModalFilter(true)} />
         </View>
       </View>
@@ -76,7 +80,7 @@ export default function KonfirmasiItem({navigation, route}) {
       </View>
 
       {/* data konfirmasi Item */}
-      <View style={{marginHorizontal: 16}}>
+      <View style={{marginHorizontal: wp(4)}}>
         <DataKonfirmasiItem
           onUpdateQuantity={handleUpdateQuantity}
           data={checkedItemsData}
@@ -118,7 +122,7 @@ export default function KonfirmasiItem({navigation, route}) {
           setModalKonfirmasi(false);
         }}
       />
-    </View>
+    </SafeAreaView>
   );
 }
 

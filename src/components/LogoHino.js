@@ -11,9 +11,9 @@ export default function LogoHino() {
       <Image
         source={require('../assets/LogoHino.png')}
         style={{
-          width: widthPercentageToDP(9),
-          height: heightPercentageToDP(4),
-          resizeMode: 'cover',
+          width: widthPercentageToDP(8),
+          height: widthPercentageToDP(8),
+          resizeMode: 'contain',
         }}
       />
     </View>

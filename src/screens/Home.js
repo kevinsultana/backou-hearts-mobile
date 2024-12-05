@@ -1,4 +1,11 @@
-import {Image, StyleSheet, Text, TouchableOpacity, View} from 'react-native';
+import {
+  Image,
+  SafeAreaView,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 import React from 'react';
 import LogoHeader from '../components/Home/LogoHeader';
 import HeroImage from '../components/Home/HeroImage';
@@ -12,7 +19,7 @@ import {
 
 export default function Home({navigation}) {
   return (
-    <View style={{backgroundColor: 'white', flex: 1}}>
+    <SafeAreaView style={{backgroundColor: 'white', flex: 1}}>
       {/* header */}
       <View style={{marginTop: hp(2), marginHorizontal: wp(4)}}>
         <LogoHeader />
@@ -94,11 +101,11 @@ export default function Home({navigation}) {
           }}>
           <HeroImage
             source={require('../assets/LatestNews.png')}
-            height={hp(17)}
+            height={hp(18)}
           />
         </View>
       </View>
-    </View>
+    </SafeAreaView>
   );
 }
 

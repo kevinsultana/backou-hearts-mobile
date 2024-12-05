@@ -1,10 +1,24 @@
-import {FlatList, Image, StyleSheet, Text, View} from 'react-native';
+import {
+  FlatList,
+  Image,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 import React from 'react';
 import Globalstyle from '../../style/globalstyle';
 import Gap from '../Gap';
 import QRCode from 'react-native-qrcode-svg';
+import {
+  widthPercentageToDP as wp,
+  heightPercentageToDP as hp,
+} from 'react-native-responsive-screen';
+import Barcode from 'react-native-barcode-svg';
+import Icon from 'react-native-vector-icons/Feather';
 
 export default function LabelPreview({data}) {
+  // console.log('data', JSON.stringify(data, null, 2));
   const renderItem = ({item, index}) => {
     // const tanggal = new Date(item.TanggalPengiriman);
     // const options = {year: 'numeric', month: 'long', day: 'numeric'};
@@ -13,26 +27,40 @@ export default function LabelPreview({data}) {
     return (
       <View
         style={{
-          borderWidth: 1,
-          borderRadius: 12,
+          borderWidth: wp(0.25),
+          borderRadius: wp(3),
           borderColor: Globalstyle.borderColor,
         }}>
-        <View style={{padding: 12}}>
-          <Text style={styles.textPacking}>Packing {index + 1}</Text>
-          <View style={{marginTop: 12}} />
-          <Text style={styles.textDetails}>
-            {item.TransactionName} - {item.CustomerName}
-          </Text>
+        <View
+          style={{
+            padding: wp(3),
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+          }}>
+          <View>
+            <Text style={styles.textPacking}>Packing {index + 1}</Text>
+            <View style={{marginTop: wp(3)}} />
+            <Text style={styles.textDetails}>
+              {item.TransactionName} - {item.CustomerName}
+            </Text>
+          </View>
+          <TouchableOpacity>
+            <Icon name="download" size={wp(6)} color="black" />
+          </TouchableOpacity>
         </View>
         <View
-          style={{borderBottomWidth: 1, borderColor: Globalstyle.borderColor}}
+          style={{
+            borderBottomWidth: wp(0.25),
+            borderColor: Globalstyle.borderColor,
+          }}
         />
-        <View style={{marginHorizontal: 14, backgroundColor: 'white'}}>
+        <View style={{marginHorizontal: wp(3.5), backgroundColor: 'white'}}>
           <View
             style={{
-              marginVertical: 16,
-              borderWidth: 1,
-              borderRadius: 4,
+              marginVertical: wp(4),
+              borderWidth: wp(0.25),
+              borderRadius: wp(1),
               borderColor: 'black',
             }}>
             {/* header dan Logo container */}
@@ -40,20 +68,20 @@ export default function LabelPreview({data}) {
               style={{
                 flexDirection: 'row',
                 alignItems: 'center',
-                borderBottomWidth: 1,
+                borderBottomWidth: wp(0.25),
               }}>
               {/* Header Name and Address */}
               <View
                 style={{
-                  borderRightWidth: 1,
-                  marginLeft: 12,
+                  borderRightWidth: wp(0.25),
+                  marginLeft: wp(3),
                   flex: 2,
                 }}>
                 <Text
                   style={{
-                    marginRight: 8,
-                    marginTop: 12,
-                    fontSize: 12,
+                    marginRight: wp(2),
+                    marginTop: wp(3),
+                    fontSize: wp(3),
                     fontWeight: '700',
                     fontFamily: 'Roboto',
                     color: 'black',
@@ -62,10 +90,10 @@ export default function LabelPreview({data}) {
                 </Text>
                 <Text
                   style={{
-                    marginRight: 8,
-                    marginTop: 4,
-                    marginBottom: 12,
-                    fontSize: 11,
+                    marginRight: wp(1),
+                    marginTop: wp(1),
+                    marginBottom: wp(3),
+                    fontSize: wp(3),
                     fontWeight: '400',
                     fontFamily: 'Roboto',
                     color: 'black',
@@ -80,8 +108,8 @@ export default function LabelPreview({data}) {
                 <Image
                   source={require('../../assets/LogoLabelHino.png')}
                   style={{
-                    width: 88,
-                    height: 16,
+                    width: wp(22),
+                    height: wp(4),
                     resizeMode: 'cover',
                   }}
                 />
@@ -89,67 +117,135 @@ export default function LabelPreview({data}) {
             </View>
 
             {/* alamat and Qrcode Container */}
-            <View style={{marginTop: 8, borderBottomWidth: 1}}>
+            <View style={{marginTop: wp(2), borderBottomWidth: wp(0.25)}}>
               {/* alamat */}
-              <View style={{flexDirection: 'row', alignItems: 'center'}}>
-                <View style={{flex: 2, marginLeft: 12}}>
+              <View
+                style={{
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  borderBottomWidth: wp(0.25),
+                }}>
+                <View style={{flex: 2, marginLeft: wp(3)}}>
                   <Text
                     style={{
-                      fontSize: 10,
+                      fontSize: wp(2.5),
                       fontWeight: '400',
                       color: 'black',
                       fontFamily: 'Roboto',
                     }}>
                     Kepada Yth.
                   </Text>
-                  <Gap marginTop={8} />
+                  <Gap marginTop={wp(2)} />
                   <Text
                     style={{
-                      fontSize: 12,
+                      fontSize: wp(3),
                       fontWeight: '700',
                       color: 'black',
                       fontFamily: 'Roboto',
                     }}>
-                    {item.CompanyName} "item.companyName"
+                    {item.CompanyName}
                   </Text>
-                  <Gap marginTop={8} />
+                  <Gap marginTop={wp(2)} />
                   <Text
                     style={{
-                      fontSize: 11,
+                      fontSize: wp(3),
                       fontWeight: '400',
                       color: 'black',
                       fontFamily: 'Roboto',
                     }}>
                     {item.CompanyCode} "item.CompanyAddress" lorem ipsum dolor
-                    sit amet, consectetur adipiscing elit, sed do eiusmod tempor
+                    sit amet, consectetur
                   </Text>
                 </View>
                 <View style={{flex: 1, alignItems: 'center'}}>
                   <Text
                     style={{
-                      fontSize: 10,
+                      fontSize: wp(2.5),
                       fontWeight: '400',
                       color: 'black',
                       fontFamily: 'Roboto',
                     }}>
                     {item.PackingListDocNo}
                   </Text>
-                  <View style={{marginVertical: 4}}>
+                  <View style={{marginVertical: wp(1)}}>
                     <QRCode
                       value={item.PackingListDocNo}
-                      size={50}
+                      size={wp(12.5)}
                       color="black"
                       backgroundColor="white"
                     />
                   </View>
                   <Text
                     style={{
-                      fontSize: 10,
+                      fontSize: wp(2.5),
                       fontWeight: '400',
                       color: 'black',
                       fontFamily: 'Roboto',
+                      marginBottom: wp(2),
                     }}>
                     {item.TanggalPengiriman}
+                  </Text>
+                </View>
+              </View>
+              <View
+                style={{
+                  marginTop: wp(2),
+                  flexDirection: 'row',
+                  marginBottom: wp(4.5),
+                }}>
+                <View
+                  style={{
+                    flexDirection: 'row',
+                    height: wp(14),
+                  }}>
+                  <View
+                    style={{
+                      marginTop: wp(1.5),
+                      marginLeft: wp(3),
+                      justifyContent: 'space-between',
+                    }}>
+                    <Text style={styles.textDescHeader}>Berat</Text>
+                    <Text style={styles.textDescHeader}>Total Item</Text>
+                    <Text style={styles.textDescHeader}>Total Qty</Text>
+                  </View>
+                  <View
+                    style={{
+                      marginTop: wp(1.5),
+                      marginLeft: wp(2),
+                      justifyContent: 'space-between',
+                    }}>
+                    <Text style={styles.textDescDetail}>:</Text>
+                    <Text style={styles.textDescDetail}>:</Text>
+                    <Text style={styles.textDescDetail}>:</Text>
+                  </View>
+                  <View
+                    style={{
+                      marginTop: wp(1.5),
+                      marginLeft: wp(2),
+                      justifyContent: 'space-between',
+                    }}>
+                    <Text style={styles.textDescDetail}>{item.Berat} Kg</Text>
+                    <Text style={styles.textDescDetail}>"item.total"</Text>
+                    <Text style={styles.textDescDetail}>'item.Qty'</Text>
+                  </View>
+                </View>
+                <View style={{marginLeft: wp(6)}}>
+                  <Barcode
+                    maxWidth={wp(43.5)}
+                    height={wp(10.5)}
+                    value={item.PackingListDocNo}
+                    format="CODE128"
+                  />
+                  <Text
+                    style={{
+                      textAlign: 'center',
+                      marginTop: wp(2),
+                      fontSize: wp(3),
+                      fontWeight: '400',
+                      fontFamily: 'Roboto',
+                      color: Globalstyle.blackColor,
+                    }}>
+                    {item.PackingListDocNo}
                   </Text>
                 </View>
               </View>
@@ -163,16 +259,28 @@ export default function LabelPreview({data}) {
 }
 
 const styles = StyleSheet.create({
-  textPacking: {
-    fontSize: 14,
+  textDescDetail: {
+    fontSize: wp(2.5),
+    fontWeight: '400',
+    fontFamily: 'Roboto',
+    color: Globalstyle.blackColor,
+  },
+  textDescHeader: {
+    fontSize: wp(2.5),
     fontWeight: '700',
-    color: 'black',
+    fontFamily: 'Roboto',
+    color: Globalstyle.blackColor,
+  },
+  textPacking: {
+    fontSize: wp(3.5),
+    fontWeight: '700',
+    color: Globalstyle.blackColor,
     fontFamily: 'Roboto',
   },
   textDetails: {
-    fontSize: 12,
+    fontSize: wp(3),
     fontWeight: '400',
-    color: 'black',
+    color: Globalstyle.blackColor,
     fontFamily: 'Roboto',
   },
 });

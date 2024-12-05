@@ -1,4 +1,10 @@
-import {ActivityIndicator, StyleSheet, Text, View} from 'react-native';
+import {
+  ActivityIndicator,
+  SafeAreaView,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
 import React, {useEffect, useState} from 'react';
 import HeaderBar from '../components/HeaderBar/HeaderBar';
 import PackingStats from '../components/PackingStats/PackingStats';
@@ -16,6 +22,7 @@ import IconFilter from '../components/IconFilter/IconFilter';
 import Gap from '../components/Gap';
 import IconCamera from '../components/IconCamera/IconCamera';
 import Globalstyle from '../style/globalstyle';
+import APIUserInfo from '../API/APIUserInfo';
 
 export default function PickingList({navigation, route}) {
   const data = route.params;
@@ -42,7 +49,7 @@ export default function PickingList({navigation, route}) {
     setLoadingData(true);
     try {
       const response = await APIURL.post(
-        '/pickinglist/list',
+        '/pickinglistsummary/list',
         {
           CompanyCode: '104040000',
           StartDate: todaysDate,
@@ -57,23 +64,17 @@ export default function PickingList({navigation, route}) {
           ProfitCenter: '',
           Status: '',
           DealerRepCode: '',
-          UserInfo: [
-            {
-              LoginID: '38834',
-              Password: 'P4ssw0rd-01',
-            },
-          ],
+          UserInfo: [APIUserInfo],
         },
         {
           headers: {
             id: 'hmsi',
             Pwd: 'hmsi:hmsipassword123',
-            ProcFlag: 'GetPickingListRegister',
+            ProcFlag: 'GetPickingListSummaryRegister',
           },
         },
       );
-      // console.log('respon', response.data.GetPickingListRegisterResult);
-      setPickingData(response.data.GetPickingListRegisterResult);
+      setPickingData(response.data.GetPickingListSummaryRegisterResult);
       setLoadingData(false);
     } catch (error) {
       setLoadingData(false);
@@ -160,26 +161,30 @@ export default function PickingList({navigation, route}) {
   }, [checkedItems, pickingData]);
 
   return (
-    <View style={{backgroundColor: 'white', flex: 1}}>
+    <SafeAreaView style={{backgroundColor: 'white', flex: 1}}>
       <HeaderBar onPress={() => navigation.goBack()} />
 
       {/* pakcing stats */}
-      <View style={{marginTop: 20, marginBottom: 12, marginHorizontal: 26}}>
+      <View
+        style={{
+          marginTop: hp(2.5),
+          marginBottom: hp(1.5),
+          marginHorizontal: wp(6.5),
+        }}>
         <PackingStats currentStep={1} />
       </View>
 
       {/* serachbar */}
       <View
         style={{
-          marginHorizontal: 16,
-          marginBottom: 0,
+          marginHorizontal: wp(4),
           flexDirection: 'row',
           alignItems: 'center',
         }}>
         <View style={{flex: 1}}>
           <SearchBar />
         </View>
-        <View style={{marginHorizontal: 16}}>
+        <View style={{marginHorizontal: wp(4)}}>
           <IconCamera onPress={() => navigation.navigate('QRCodeScanner')} />
         </View>
         <View>
@@ -201,7 +206,7 @@ export default function PickingList({navigation, route}) {
       <View style={{marginHorizontal: 16}}>
         {loadingData ? (
           <View>
-            <Gap height={30} />
+            <Gap height={wp(10)} />
             <ActivityIndicator size={'large'} color={Globalstyle.redColor} />
           </View>
         ) : (
@@ -226,7 +231,7 @@ export default function PickingList({navigation, route}) {
           Arrow={true}
         />
       </View>
-    </View>
+    </SafeAreaView>
   );
 }
 

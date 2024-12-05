@@ -19,6 +19,10 @@ import {useIsFocused} from '@react-navigation/native';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import Gap from '../components/Gap';
 import Globalstyle from '../style/globalstyle';
+import {
+  widthPercentageToDP as wp,
+  heightPercentageToDP as hp,
+} from 'react-native-responsive-screen';
 
 export default function QRCodeScanner({navigation}) {
   const device = useCameraDevice('back');
@@ -48,17 +52,17 @@ export default function QRCodeScanner({navigation}) {
   const PermissionsPage = () => (
     <View style={{justifyContent: 'center', alignItems: 'center', flex: 1}}>
       <View style={styles.viewModalPermission}>
-        <Icon name="warning" size={25} color={Globalstyle.redColor} />
-        <Gap width={20} />
+        <Icon name="warning" size={wp(6)} color={Globalstyle.redColor} />
+        <Gap width={wp(5)} />
         <Text style={{color: 'black', fontSize: 16}}>
           Izin Kamera Diperlukan
         </Text>
-        <Gap width={20} />
+        <Gap width={wp(5)} />
         <TouchableOpacity>
           <View style={styles.viewModalHeader}>
             <Icon
               name="refresh"
-              size={25}
+              size={wp(6)}
               color={Globalstyle.redColor}
               onPress={async () => {
                 await Linking.openSettings();
@@ -100,13 +104,31 @@ export default function QRCodeScanner({navigation}) {
   return (
     <View style={styles.container}>
       {isFocused && (
-        <Camera
-          style={StyleSheet.absoluteFill}
-          device={device}
-          isActive={isFocused}
-          codeScanner={codeScanner}
-          onError={error => console.log('Camera error:', error)}
-        />
+        <View style={{flex: 1}}>
+          <Camera
+            style={{width: '100%', height: '100%'}}
+            device={device}
+            isActive={isFocused}
+            codeScanner={codeScanner}
+            onError={error => console.log('Camera error:', error)}
+          />
+          <View
+            style={{
+              position: 'absolute',
+              width: wp(80),
+              alignSelf: 'center',
+              top: wp(35),
+            }}>
+            <View
+              style={{
+                borderWidth: wp(0.5),
+                borderRadius: wp(10),
+                borderColor: Globalstyle.redColor,
+                height: wp(80),
+              }}
+            />
+          </View>
+        </View>
       )}
     </View>
   );
@@ -114,29 +136,29 @@ export default function QRCodeScanner({navigation}) {
 
 const styles = StyleSheet.create({
   viewModalPermission: {
-    height: 80,
+    height: wp(20),
     width: '80%',
     backgroundColor: '#e8e8e8',
     flexDirection: 'row',
     justifyContent: 'center',
     alignItems: 'center',
-    borderRadius: 20,
+    borderRadius: wp(5),
   },
   viewLoadingModal: {
     backgroundColor: 'white',
-    width: 200,
-    height: 200,
-    borderRadius: 50,
+    width: wp(50),
+    height: wp(50),
+    borderRadius: wp(12.5),
     justifyContent: 'center',
   },
   viewLoading: {
     flex: 1,
-    backgroundColor: 'black',
+    backgroundColor: Globalstyle.blackColor,
     justifyContent: 'center',
     alignItems: 'center',
   },
   container: {
     flex: 1,
-    backgroundColor: 'black',
+    backgroundColor: Globalstyle.blackColor,
   },
 });

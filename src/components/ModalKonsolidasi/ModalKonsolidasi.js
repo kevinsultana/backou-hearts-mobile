@@ -10,6 +10,7 @@ import {
 import React, {useState} from 'react';
 import Globalstyle from '../../style/globalstyle';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
+import {widthPercentageToDP as wp} from 'react-native-responsive-screen';
 
 export default function ModalKonsolidasi({
   visible,
@@ -37,7 +38,7 @@ export default function ModalKonsolidasi({
       <View style={styles.card}>
         <View style={styles.content}>
           <Text style={styles.textHeader}>{item.PickingListSysNo}</Text>
-          <View style={{flexDirection: 'row', marginBottom: 16}}>
+          <View style={{flexDirection: 'row', marginBottom: wp(4)}}>
             <View style={{flex: 1}}>
               <Text style={styles.textDesc}>{item.OrderTypeDesc}</Text>
               <Text style={styles.textDesc1}>
@@ -50,15 +51,19 @@ export default function ModalKonsolidasi({
             <View style={styles.viewQty}>
               <TouchableOpacity
                 onPress={() => updateQty(index, -1)}
-                style={{marginRight: 8}}>
-                <Icon name="minus-circle-outline" size={16} color={'black'} />
+                style={{marginRight: wp(2)}}>
+                <Icon
+                  name="minus-circle-outline"
+                  size={wp(4)}
+                  color={'black'}
+                />
               </TouchableOpacity>
 
               <Text style={styles.textDesc}>{item.updatedQty}</Text>
               <TouchableOpacity
                 onPress={() => updateQty(index, 1)}
-                style={{marginLeft: 8}}>
-                <Icon name="plus-circle-outline" size={16} color={'black'} />
+                style={{marginLeft: wp(2)}}>
+                <Icon name="plus-circle-outline" size={wp(4)} color={'black'} />
               </TouchableOpacity>
               <Text style={styles.textOF}>of</Text>
               <Text style={styles.textQTY}>
@@ -79,7 +84,8 @@ export default function ModalKonsolidasi({
       transparent={true}>
       <Pressable style={styles.modalBackdrop} onPress={onPressVisible} />
       <View style={styles.modalContainer}>
-        <View style={{borderBottomWidth: 1, borderColor: '#EFEFEF'}}>
+        <View
+          style={{borderBottomWidth: 1, borderColor: Globalstyle.borderColor}}>
           <View style={styles.viewHeader}>
             <Text style={styles.textModalHeader}>Packing 1</Text>
             <Text style={styles.textModalSubHeader}>
@@ -94,7 +100,12 @@ export default function ModalKonsolidasi({
             ListEmptyComponent={<Text>Belum ada item</Text>}
           />
         </View>
-        <View style={{marginHorizontal: 20, marginTop: 30, marginBottom: 20}}>
+        <View
+          style={{
+            marginHorizontal: wp(5),
+            marginTop: wp(7),
+            marginBottom: wp(5),
+          }}>
           <TouchableOpacity style={styles.btnContinue}>
             <Text style={styles.textContinue}>Simpan dan Lanjutkan</Text>
           </TouchableOpacity>
@@ -118,41 +129,41 @@ export default function ModalKonsolidasi({
 const styles = StyleSheet.create({
   textContinue: {
     color: 'white',
-    fontSize: 12,
+    fontSize: wp(3),
     fontWeight: '700',
     fontFamily: 'Roboto',
   },
   btnContinue: {
     backgroundColor: Globalstyle.redColor,
     alignItems: 'center',
-    paddingVertical: 12,
-    paddingHorizontal: 10,
-    borderRadius: 8,
+    paddingVertical: wp(3),
+    paddingHorizontal: wp(2.5),
+    borderRadius: wp(2),
   },
   textModalSubHeader: {
-    fontSize: 12,
+    fontSize: wp(3),
     fontWeight: '400',
     fontFamily: 'Roboto',
     color: 'black',
   },
   textModalHeader: {
-    fontSize: 16,
+    fontSize: wp(4),
     fontWeight: '700',
     fontFamily: 'Roboto',
     color: Globalstyle.redColor,
-    marginBottom: 12,
+    marginBottom: wp(3),
   },
   viewHeader: {
-    marginHorizontal: 20,
-    marginTop: 20,
-    marginBottom: 12,
+    marginHorizontal: wp(5),
+    marginTop: wp(5),
+    marginBottom: wp(3),
   },
   modalContainer: {
     flex: 1,
     backgroundColor: 'white',
-    marginHorizontal: 35,
-    marginVertical: 150,
-    borderRadius: 12,
+    marginHorizontal: wp(9),
+    marginVertical: wp(35),
+    borderRadius: wp(3),
   },
   modalBackdrop: {
     height: '100%',
@@ -162,17 +173,17 @@ const styles = StyleSheet.create({
   },
   textQTY: {
     fontWeight: '400',
-    fontSize: 12,
+    fontSize: wp(3),
     fontFamily: 'Roboto',
-    color: '#B1B1B1',
+    color: Globalstyle.placeholderTextColor,
   },
   textOF: {
     fontWeight: '400',
-    fontSize: 12,
+    fontSize: wp(3),
     fontFamily: 'Roboto',
     color: '#B1B1B1',
-    marginLeft: 8,
-    marginRight: 4,
+    marginLeft: wp(2),
+    marginRight: wp(1),
   },
   viewQty: {
     alignSelf: 'flex-end',
@@ -181,30 +192,30 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   textHeader: {
-    fontSize: 14,
+    fontSize: wp(3.5),
     fontWeight: '700',
     color: 'black',
     fontFamily: 'Roboto',
-    marginBottom: 12,
+    marginBottom: wp(3),
   },
   content: {
-    borderBottomWidth: 1,
+    borderBottomWidth: wp(0.25),
     borderColor: '#EFEFEF',
   },
   card: {
-    paddingHorizontal: 20,
-    paddingTop: 20,
+    paddingHorizontal: wp(5),
+    paddingTop: wp(5),
   },
   textDesc1: {
     fontWeight: '400',
-    fontSize: 12,
+    fontSize: wp(3),
     fontFamily: 'Roboto',
     color: 'black',
-    marginVertical: 8,
+    marginVertical: wp(2),
   },
   textDesc: {
     fontWeight: '400',
-    fontSize: 12,
+    fontSize: wp(3),
     fontFamily: 'Roboto',
     color: 'black',
   },

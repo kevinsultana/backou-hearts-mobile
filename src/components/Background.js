@@ -7,12 +7,17 @@ import {
 
 export default function Background() {
   return (
-    <View style={{flex: 1, justifyContent: 'center', alignItems: 'center'}}>
+    <View
+      style={{
+        flex: 1,
+        justifyContent: 'center',
+        alignItems: 'center',
+      }}>
       <Image
         source={require('../assets/background.png')}
         style={{
           // marginRight: widthPercentageToDP(1),
-          resizeMode: 'cover',
+          resizeMode: 'contain',
           width: '100%',
           height: '100%',
           opacity: 0.5,
