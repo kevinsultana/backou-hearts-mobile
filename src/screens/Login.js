@@ -1,4 +1,11 @@
-import {StyleSheet, Text, TouchableOpacity, View} from 'react-native';
+import {
+  SafeAreaView,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 import React from 'react';
 import LogoApps from '../components/LogoApps';
 import FormInput from '../components/FormInput';
@@ -15,52 +22,65 @@ import {
 
 export default function Login({navigation}) {
   return (
-    <View style={{flex: 1, backgroundColor: 'white'}}>
-      {/* Logo */}
-      <View
-        style={{
-          paddingBottom: hp(10),
-          paddingTop: hp(10),
-          alignItems: 'center',
-        }}>
-        <LogoApps />
-      </View>
+    <SafeAreaView style={{flex: 1, backgroundColor: 'white'}}>
+      <ScrollView showsVerticalScrollIndicator={false}>
+        {/* Logo */}
+        <View
+          style={{
+            paddingBottom: hp(10),
+            paddingTop: hp(10),
+            alignItems: 'center',
+          }}>
+          <LogoApps />
+        </View>
 
-      {/* form input username */}
-      <View style={{marginHorizontal: wp(5)}}>
-        <FormInput
-          title={'User Name'}
-          password={false}
-          placeholder={'Username'}
-        />
+        {/* form input username */}
+        <View style={{marginHorizontal: wp(5)}}>
+          <FormInput
+            title={'User Name'}
+            password={false}
+            placeholder={'Username'}
+          />
 
-        <Gap height={20} />
+          <Gap height={hp(2.5)} />
 
-        {/* forn input password */}
-        <FormInput
-          title={'Password'}
-          password={true}
-          placeholder={'Password'}
-        />
+          {/* forn input password */}
+          <FormInput
+            title={'Password'}
+            password={true}
+            placeholder={'Password'}
+          />
 
-        {/* ForgotPassword */}
-        <TouchableOpacity
-          onPress={() => navigation.navigate('ForgotPassword')}
-          style={{alignSelf: 'flex-end', marginTop: hp(1)}}>
-          <Text style={{color: Globalstyle.redColor}}>Forgot Password?</Text>
-        </TouchableOpacity>
-      </View>
+          {/* ForgotPassword */}
+          <TouchableOpacity
+            onPress={() => navigation.navigate('ForgotPassword')}
+            style={{alignSelf: 'flex-end', marginTop: hp(1)}}>
+            <Text
+              style={{
+                color: Globalstyle.redColor,
+                fontSize: hp(1.2),
+                fontFamily: 'Roboto',
+                fontWeight: '400',
+              }}>
+              Forgot Password?
+            </Text>
+          </TouchableOpacity>
+        </View>
 
-      {/* Login Btn */}
-      <View style={{alignItems: 'center', marginTop: hp(5)}}>
-        <LoginBtn title={'Login'} onPress={() => navigation.navigate('Home')} />
-      </View>
+        {/* Login Btn */}
+        <View style={{alignItems: 'center', marginTop: hp(5)}}>
+          <LoginBtn
+            title={'Login'}
+            onPress={() => navigation.navigate('Home')}
+          />
+        </View>
 
-      {/* logo Bottom */}
-      <View style={{alignItems: 'center', marginTop: hp(19)}}>
-        <BottomLogo />
-      </View>
-    </View>
+        {/* logo Bottom */}
+        <View style={{alignItems: 'center', marginTop: hp(19)}}>
+          <BottomLogo />
+        </View>
+      </ScrollView>
+    </SafeAreaView>
   );
 }
 

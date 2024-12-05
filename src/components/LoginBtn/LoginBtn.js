@@ -4,6 +4,7 @@ import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
+import Globalstyle from '../../style/globalstyle';
 
 export default function LoginBtn({title, onPress, disabled}) {
   return (
@@ -17,10 +18,10 @@ export default function LoginBtn({title, onPress, disabled}) {
 
 const styles = StyleSheet.create({
   btnLogin: {
-    backgroundColor: 'red',
+    backgroundColor: Globalstyle.redColor,
     width: wp(90),
     height: hp(5.5),
-    borderRadius: 12,
+    borderRadius: hp(1.5),
     justifyContent: 'center',
     alignItems: 'center',
   },

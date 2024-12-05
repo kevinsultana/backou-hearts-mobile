@@ -51,7 +51,7 @@ export default function PackingList({navigation}) {
     setLoading(true);
     try {
       const response = await APIURL.post(
-        '/packinglistsummary/list',
+        '/packinglist/list',
         {
           CompanyCode: '104040000',
           StartDate: todaysDate,
@@ -77,11 +77,11 @@ export default function PackingList({navigation}) {
           headers: {
             id: 'hmsi',
             Pwd: 'hmsi:hmsipassword123',
-            ProcFlag: 'GetPackingListSummaryRegister',
+            ProcFlag: 'GetPackingListRegister',
           },
         },
       );
-      const fetchedData = response.data.GetPackingListSummaryRegisterResult;
+      const fetchedData = response.data.GetPackingListRegisterResult;
       setDataPackingList(fetchedData);
       setFilteredData(fetchedData);
       setLoading(false);

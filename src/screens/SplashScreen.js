@@ -1,4 +1,4 @@
-import {Button, StyleSheet, View} from 'react-native';
+import {Button, SafeAreaView, StyleSheet, View} from 'react-native';
 import React from 'react';
 import Background from '../components/Background';
 
@@ -8,7 +8,7 @@ export default function SplashScreen({navigation}) {
   }, 3000);
 
   return (
-    <View style={{flex: 1}}>
+    <SafeAreaView style={{flex: 1}}>
       <Background />
       {/* <Button
         title="tes"
@@ -16,7 +16,7 @@ export default function SplashScreen({navigation}) {
           navigation.navigate('Login');
         }}
       /> */}
-    </View>
+    </SafeAreaView>
   );
 }
 

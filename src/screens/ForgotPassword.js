@@ -1,4 +1,11 @@
-import {StyleSheet, Text, TouchableOpacity, View} from 'react-native';
+import {
+  SafeAreaView,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+  ScrollView,
+} from 'react-native';
 import React from 'react';
 import LogoApps from '../components/LogoApps';
 import FormInput from '../components/FormInput';
@@ -13,55 +20,56 @@ import BottomLogo from '../components/BottomLogo/BottomLogo';
 
 export default function ForgotPassword({navigation}) {
   return (
-    <View style={{flex: 1, backgroundColor: 'white'}}>
-      {/* Logo */}
-      <View
-        style={{
-          paddingBottom: hp(3.5),
-          paddingTop: hp(11),
-          alignItems: 'center',
-        }}>
-        <LogoApps />
-      </View>
+    <SafeAreaView style={{flex: 1, backgroundColor: 'white'}}>
+      <ScrollView showsVerticalScrollIndicator={false}>
+        {/* Logo */}
+        <View
+          style={{
+            paddingBottom: hp(3.5),
+            paddingTop: hp(11),
+            alignItems: 'center',
+          }}>
+          <LogoApps />
+        </View>
 
-      {/* text */}
-      <Text
-        style={{
-          fontSize: hp(2),
-          fontWeight: '400',
-          fontFamily: 'Roboto',
-          color: Globalstyle.greyColor,
-          marginHorizontal: wp(6.5),
-          textAlign: 'center',
-        }}>
-        Masukan Alamat Email Yang Sudah Terdaftar Untuk Mendapatkan Kode
-        Verfikasi asd
-      </Text>
+        {/* text */}
+        <Text
+          style={{
+            fontSize: hp(1.5),
+            fontWeight: '400',
+            fontFamily: 'Roboto',
+            color: Globalstyle.greyColor,
+            marginHorizontal: wp(6),
+            textAlign: 'center',
+          }}>
+          Masukan Alamat Email Yang Sudah Terdaftar Untuk Mendapatkan Kode OTP
+        </Text>
 
-      {/* form Input Email Forgot */}
-      <View style={{marginHorizontal: 16, marginTop: 28}}>
-        <FormInput
-          title={'Email'}
-          password={false}
-          placeholder={'User@gmail.com'}
-        />
-      </View>
+        {/* form Input Email Forgot */}
+        <View style={{marginHorizontal: wp(4), marginTop: hp(3.5)}}>
+          <FormInput
+            title={'Email'}
+            password={false}
+            placeholder={'User@gmail.com'}
+          />
+        </View>
 
-      {/* Login Btn */}
-      <View style={{alignItems: 'center', marginTop: hp(17.5)}}>
-        <LoginBtn
-          title={'Kirim'}
-          onPress={() => {
-            navigation.navigate('VerificationCode');
-          }}
-        />
-      </View>
+        {/* Login Btn */}
+        <View style={{alignItems: 'center', marginTop: hp(17.5)}}>
+          <LoginBtn
+            title={'Kirim'}
+            onPress={() => {
+              navigation.navigate('VerificationCode');
+            }}
+          />
+        </View>
 
-      {/* logo Bottom */}
-      <View style={{alignItems: 'center', marginTop: hp(19)}}>
-        <BottomLogo />
-      </View>
-    </View>
+        {/* logo Bottom */}
+        <View style={{alignItems: 'center', marginTop: hp(19)}}>
+          <BottomLogo />
+        </View>
+      </ScrollView>
+    </SafeAreaView>
   );
 }
 

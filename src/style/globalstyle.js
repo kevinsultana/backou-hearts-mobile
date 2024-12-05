@@ -11,6 +11,8 @@ const Globalstyle = StyleSheet.create({
   blackColor: '#000000',
   lightGreyColor: '#D9D9D9',
   lightWhiteColor: '#F9F9F9',
+  borderColor: '#EFEFEF',
+  placeholderTextColor: '#B1B1B1',
 });
 
 export default Globalstyle;

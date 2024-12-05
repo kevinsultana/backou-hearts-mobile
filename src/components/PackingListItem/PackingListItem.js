@@ -24,7 +24,7 @@ export default function PackingListItem({data, onPressLihat}) {
     const year = date.getFullYear();
     const formattedDate = `${day} ${month} ${year}`;
 
-    const quantity = item.TotalQtyPack;
+    const quantity = item.QtyPack;
     const formattedQuantity = Math.floor(quantity);
 
     return (

@@ -42,9 +42,9 @@ export default function PickingList({navigation, route}) {
     setLoadingData(true);
     try {
       const response = await APIURL.post(
-        '/pickinglistsummary/list',
+        '/pickinglist/list',
         {
-          CompanyCode: '103070000',
+          CompanyCode: '104040000',
           StartDate: todaysDate,
           EndDate: todaysDate,
           LastUpdateDate: '',
@@ -68,12 +68,12 @@ export default function PickingList({navigation, route}) {
           headers: {
             id: 'hmsi',
             Pwd: 'hmsi:hmsipassword123',
-            ProcFlag: 'GetPickingListSummaryRegister',
+            ProcFlag: 'GetPickingListRegister',
           },
         },
       );
-      // console.log(response.data.GetPickingListSummaryRegisterResult);
-      setPickingData(response.data.GetPickingListSummaryRegisterResult);
+      // console.log('respon', response.data.GetPickingListRegisterResult);
+      setPickingData(response.data.GetPickingListRegisterResult);
       setLoadingData(false);
     } catch (error) {
       setLoadingData(false);
@@ -152,7 +152,7 @@ export default function PickingList({navigation, route}) {
   };
 
   useEffect(() => {
-    if (checkedItems.length === pickingData.length) {
+    if (checkedItems?.length === pickingData.length) {
       setSelectAll(true);
     } else {
       setSelectAll(false);

@@ -1,5 +1,9 @@
-import {Image, StyleSheet, Text, View} from 'react-native';
+import {Image, View} from 'react-native';
 import React from 'react';
+import {
+  widthPercentageToDP,
+  heightPercentageToDP,
+} from 'react-native-responsive-screen';
 
 export default function Background() {
   return (
@@ -7,6 +11,7 @@ export default function Background() {
       <Image
         source={require('../assets/background.png')}
         style={{
+          // marginRight: widthPercentageToDP(1),
           resizeMode: 'cover',
           width: '100%',
           height: '100%',
@@ -16,5 +21,3 @@ export default function Background() {
     </View>
   );
 }
-
-const styles = StyleSheet.create({});

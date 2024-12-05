@@ -2,6 +2,10 @@ import {StyleSheet, Text, View} from 'react-native';
 import React from 'react';
 import LogoHino from '../LogoHino';
 import Globalstyle from '../../style/globalstyle';
+import {
+  heightPercentageToDP,
+  widthPercentageToDP,
+} from 'react-native-responsive-screen';
 
 export default function BottomLogo() {
   return (
@@ -16,10 +20,10 @@ export default function BottomLogo() {
 
 const styles = StyleSheet.create({
   text: {
-    fontSize: 10,
+    fontSize: heightPercentageToDP(1.2),
     fontWeight: '400',
     fontFamily: 'Roboto',
     color: Globalstyle.greyColor,
-    marginTop: 21,
+    marginTop: heightPercentageToDP(2.5),
   },
 });

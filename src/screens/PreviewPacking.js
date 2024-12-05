@@ -8,7 +8,7 @@ import BottomAction from '../components/BottomAction/BottomAction';
 
 export default function PreviewPacking({navigation, route}) {
   const dataItems = route.params || {};
-  console.log('preview PACKING DATA', JSON.stringify(dataItems.data, null, 2));
+  // console.log('preview PACKING DATA', JSON.stringify(dataItems.data, null, 2));
 
   return (
     <View style={{flex: 1, backgroundColor: 'white'}}>
