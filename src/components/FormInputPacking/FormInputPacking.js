@@ -12,6 +12,7 @@ export default function FormInputPacking({
   value,
   onChangeText,
   datePicker,
+  keyboardType = 'default',
 }) {
   return (
     <View>
@@ -61,6 +62,7 @@ export default function FormInputPacking({
             width: width,
             color: 'black',
           }}
+          keyboardType={keyboardType}
         />
         <Gap width={wp(2.5)} />
         {width === '50%' && (

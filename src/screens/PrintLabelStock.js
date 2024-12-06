@@ -1,4 +1,4 @@
-import {Button, StyleSheet, Text, View, Alert} from 'react-native';
+import {Button, Text, View, Alert, TextInput, ScrollView} from 'react-native';
 import React, {useCallback, useRef, useState} from 'react';
 import HeaderBar from '../components/HeaderBar/HeaderBar';
 import QRCode from 'react-native-qrcode-svg';
@@ -6,89 +6,156 @@ import {BluetoothEscposPrinter} from 'react-native-bluetooth-escpos-printer';
 import ViewShot from 'react-native-view-shot';
 import RNFS from 'react-native-fs';
 import Barcode from 'react-native-barcode-svg';
+import Gap from '../components/Gap';
+import ModalPrinterSelect from '../components/ModalPrinterSelect/ModalPrinterSelect';
 
 export default function PrintLabelStock({navigation}) {
-  const viewRef = useRef();
+  const viewRefQR = useRef();
+  const viewRefBarCode = useRef();
   const [imagePath, setImagePath] = useState(null);
 
-  const captureAndSave = useCallback(() => {
-    viewRef.current
-      .capture()
-      .then(uri => {
-        const filePath = `${RNFS.DocumentDirectoryPath}/LabelImage.png`;
-        RNFS.moveFile(uri, filePath);
-        setImagePath(filePath);
-        Alert.alert('Sukses', 'Gambar berhasil disimpan.');
-      })
-      .catch(error => {
-        console.error('Error capturing view as image:', error);
-        Alert.alert('Error', 'Gagal menyimpan gambar.');
-      });
-  });
+  const [allowPrint, setAllowPrint] = useState(false);
 
-  const PrintLabel = async () => {
-    if (!imagePath) {
+  const handleConnectionStatus = status => {
+    setAllowPrint(status);
+  };
+
+  const captureAndSaveQR = useCallback(async () => {
+    try {
+      const uri = await viewRefQR.current.capture();
+      const filePath = `${RNFS.DocumentDirectoryPath}/LabelQRImage.png`;
+      await RNFS.moveFile(uri, filePath);
+      setImagePath(filePath); // Simpan path ke state
+      return filePath; // Kembalikan path untuk digunakan langsung
+    } catch (error) {
+      console.error('Error capturing view as image:', error);
+      Alert.alert('Error', 'Gagal menyimpan gambar.');
+      return null;
+    }
+  }, []);
+
+  const captureAndSaveBarCode = useCallback(async () => {
+    try {
+      const uri = await viewRefBarCode.current.capture();
+      const filePath = `${RNFS.DocumentDirectoryPath}/LabelBarcodeImage.png`;
+      await RNFS.moveFile(uri, filePath);
+      setImagePath(filePath); // Simpan path ke state
+      return filePath; // Kembalikan path untuk digunakan langsung
+    } catch (error) {
+      console.error('Error capturing view as image:', error);
+      Alert.alert('Error', 'Gagal menyimpan gambar.');
+      return null;
+    }
+  }, []);
+
+  const PrintLabelQR = async () => {
+    const savedImagePath = await captureAndSaveQR(); // Tunggu sampai selesai
+
+    if (!savedImagePath) {
       Alert.alert('Error', 'Tidak ada gambar yang tersimpan.');
       return;
     }
+
     try {
-      const base64Image = await RNFS.readFile(imagePath, 'base64');
-
+      const base64Image = await RNFS.readFile(savedImagePath, 'base64');
       await BluetoothEscposPrinter.setWidth(800);
-
       await BluetoothEscposPrinter.printPic(base64Image, {
-        width: 550,
-        left: 5,
+        width: 570,
+        left: 0,
       });
+      await BluetoothEscposPrinter.printText('\n\r', {});
+      Alert.alert('Sukses', 'QR Code berhasil dicetak.');
     } catch (error) {
       console.error('Error printing label:', error);
+      Alert.alert('Error', 'Gagal mencetak QR Code.');
     }
   };
 
-  const printQRCode = async () => {
+  const PrintLabelBarCode = async () => {
+    const savedImagePath = await captureAndSaveBarCode(); // Tunggu sampai selesai
+
+    if (!savedImagePath) {
+      Alert.alert('Error', 'Tidak ada gambar yang tersimpan.');
+      return;
+    }
+
     try {
-      await BluetoothEscposPrinter.printQRCode(
-        'A01-1-AA1',
-        200,
-        BluetoothEscposPrinter.ERROR_CORRECTION.L,
-      );
-      await BluetoothEscposPrinter.printerAlign(
-        BluetoothEscposPrinter.ALIGN.CENTER,
-      );
-      await BluetoothEscposPrinter.printText('A01-1-AA1\n\r', {});
-      await BluetoothEscposPrinter.printQRCode(
-        'SPPC/H/08/24/05975',
-        200,
-        BluetoothEscposPrinter.ERROR_CORRECTION.L,
-      );
-      await BluetoothEscposPrinter.printText('6 Agustus 2024\n\r', {});
+      const base64Image = await RNFS.readFile(savedImagePath, 'base64');
+      await BluetoothEscposPrinter.setWidth(800);
+      await BluetoothEscposPrinter.printPic(base64Image, {
+        width: 570,
+        left: 0,
+      });
       await BluetoothEscposPrinter.printText('\n\r', {});
+      Alert.alert('Sukses', 'Barcode berhasil dicetak.');
     } catch (error) {
-      console.error('Error printing QR code:', error);
+      console.error('Error printing label:', error);
+      Alert.alert('Error', 'Gagal mencetak QR Code.');
     }
   };
+
+  const [namaQRCode, setNamaQRCode] = useState('');
+  const [generatedQRCode, setGeneratedQRCode] = useState('---');
+
+  const handleGenerateQRCode = () => {
+    setGeneratedQRCode(namaQRCode);
+    setNamaQRCode('');
+  };
+
+  const [namaBarCode, setNamaBarCode] = useState('');
+  const [kodeBarCode, setKodeBarCode] = useState('');
+  const [generatedBarCode, setGeneratedBarCode] = useState('---');
+  const [generatedNameBarCode, setGeneratedNameBarCode] = useState('');
+
+  const handleGenerateBarCode = () => {
+    setGeneratedBarCode(kodeBarCode);
+    setGeneratedNameBarCode(namaBarCode);
+    setNamaBarCode('');
+    setKodeBarCode('');
+  };
+
+  const [modalPrinterSelect, setModalPrinterSelect] = useState(false);
 
   return (
-    <View style={{flex: 1}}>
-      <HeaderBar onPress={() => navigation.goBack()} />
-      <ViewShot ref={viewRef}>
-        <View
-          ref={viewRef}
+    <ScrollView>
+      <View style={{flex: 1}}>
+        <HeaderBar onPress={() => navigation.goBack()} />
+        <Text
           style={{
-            padding: 20,
-            borderWidth: 2,
-            backgroundColor: 'white',
-            borderColor: 'black',
+            textAlign: 'center',
+            fontWeight: '900',
+            color: 'red',
+            fontSize: 20,
+            backgroundColor: 'black',
+            paddingVertical: 5,
           }}>
+          ESC PRINTER ONLY
+        </Text>
+        <Gap height={5} />
+        <TextInput
+          placeholder="Nama Barang QR COde"
+          value={namaQRCode}
+          onChangeText={text => setNamaQRCode(text)}
+          style={{borderWidth: 3}}
+        />
+        <Gap height={5} />
+        <Button
+          title="Generate QR Code"
+          onPress={handleGenerateQRCode}
+          disabled={!namaQRCode}
+        />
+        <Gap height={5} />
+        <ViewShot ref={viewRefQR}>
           <View
             style={{
+              backgroundColor: 'white',
               alignItems: 'center',
               flexDirection: 'row',
-              borderWidth: 2,
+              borderWidth: 3,
               borderColor: 'black',
               padding: 10,
             }}>
-            <QRCode value="A01-1-AA1" size={100} />
+            <QRCode value={generatedQRCode} size={100} />
             <Text
               style={{
                 marginLeft: 20,
@@ -97,60 +164,86 @@ export default function PrintLabelStock({navigation}) {
                 fontFamily: 'Roboto',
                 fontWeight: 'bold',
               }}>
-              A01-1-AA1
+              {generatedQRCode}
             </Text>
           </View>
-          <View style={{height: 10}} />
+        </ViewShot>
+        <View style={{height: 10}} />
+        <Button
+          title="Print QR Code"
+          onPress={PrintLabelQR}
+          disabled={!allowPrint}
+        />
+        <Gap height={10} />
+        <TextInput
+          placeholder="Kode Barang barcode"
+          value={kodeBarCode}
+          onChangeText={text => setKodeBarCode(text)}
+          style={{borderWidth: 3}}
+        />
+        <TextInput
+          placeholder="Nama Barang barcode"
+          value={namaBarCode}
+          onChangeText={text => setNamaBarCode(text)}
+          style={{borderWidth: 3}}
+        />
+        <Gap height={5} />
+        <Button
+          title="Generate Barcode"
+          onPress={handleGenerateBarCode}
+          disabled={!namaBarCode || !kodeBarCode}
+        />
+        <Gap height={5} />
+        <ViewShot ref={viewRefBarCode}>
           <View
             style={{
               alignItems: 'center',
-              borderWidth: 2,
+              borderWidth: 3,
               borderColor: 'black',
               padding: 10,
               justifyContent: 'center',
+              backgroundColor: 'white',
             }}>
             <Text
               style={{
-                marginLeft: 20,
                 fontSize: 32,
                 color: 'black',
                 fontFamily: 'Roboto',
                 fontWeight: 'bold',
               }}>
-              S4745-01310
+              {generatedBarCode}
             </Text>
             <Text
               style={{
-                marginLeft: 20,
                 fontSize: 22,
                 color: 'black',
                 fontFamily: 'Roboto',
                 fontWeight: 'medium',
               }}>
-              SPRING ASSY BRAKE 07
+              {generatedNameBarCode}
             </Text>
-            <Barcode value="S4745-01310" height={50} maxWidth={280} />
+            <Barcode value={generatedBarCode} height={50} maxWidth={280} />
           </View>
-        </View>
-      </ViewShot>
-      <Button title="Print as image" onPress={PrintLabel} />
-      <Button title="Print as qrCode" onPress={printQRCode} />
-      <Button title="Capture View" onPress={captureAndSave} />
-      <Button title="Connect To Printer" onPress={captureAndSave} />
-      {/* <Modal
-        animationType="slide"
-        transparent={false}
-        visible={modalVisible}
-        onRequestClose={() => {
-          setModalVisible(false);
-        }}
-      /> */}
-      {/* <Button
-        title="Connect To Printer"
-        onPress={() => setModalVisible(true)}
-      /> */}
-    </View>
+        </ViewShot>
+        <Gap height={5} />
+        <Button
+          title="Print BarCode"
+          onPress={PrintLabelBarCode}
+          disabled={!allowPrint}
+        />
+        <Button
+          title="Connect To Printer"
+          onPress={() => setModalPrinterSelect(true)}
+        />
+        <ModalPrinterSelect
+          modalVisible={modalPrinterSelect}
+          onPressVisible={() => setModalPrinterSelect(false)}
+          onPress={() => {
+            setModalPrinterSelect(false);
+          }}
+          connectionStatus={handleConnectionStatus}
+        />
+      </View>
+    </ScrollView>
   );
 }
-
-const styles = StyleSheet.create({});

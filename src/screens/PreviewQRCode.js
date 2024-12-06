@@ -1,19 +1,20 @@
-import {SafeAreaView, StyleSheet, Text, View} from 'react-native';
-import React from 'react';
+import {SafeAreaView, StyleSheet, View} from 'react-native';
+import React, {useState} from 'react';
 import HeaderBar from '../components/HeaderBar/HeaderBar';
 import PackingStats from '../components/PackingStats/PackingStats';
 import BottomAction from '../components/BottomAction/BottomAction';
-import PrintLabelItem from '../components/PrintLabelItem.js/PrintLabelItem';
 import LabelPreview from '../components/LabelPreview/LabelPreview';
-import {
-  widthPercentageToDP as wp,
-  heightPercentageToDP as hp,
-} from 'react-native-responsive-screen';
+import {widthPercentageToDP as wp} from 'react-native-responsive-screen';
 import Globalstyle from '../style/globalstyle';
+import ModalKonfirmasi from '../components/ModalKonfirmasi/ModalKonfirmasi';
+import ModalKonfirmasiSukses from '../components/ModalKonfirmasiSukses/ModalKonfirmasiSukses';
 
 export default function PreviewQRCode({navigation, route}) {
   const dataItems = route.params || [];
   // console.log('previewQRCODE', JSON.stringify(dataItems.data, null, 2));
+
+  const [modalSubmit, setModalSubmit] = useState(false);
+  const [modalSukses, setModalSukses] = useState(false);
 
   return (
     <SafeAreaView style={{flex: 1, backgroundColor: Globalstyle.whiteColor}}>
@@ -30,7 +31,7 @@ export default function PreviewQRCode({navigation, route}) {
 
       <View style={{flex: 1, marginHorizontal: wp(4)}}>
         {/* <PrintLabelItem /> */}
-        <LabelPreview data={dataItems.data} />
+        <LabelPreview data={dataItems.data} saveImage={false} />
       </View>
 
       <View style={{marginHorizontal: wp(4), marginVertical: wp(3.5)}}>
@@ -39,7 +40,39 @@ export default function PreviewQRCode({navigation, route}) {
           textAction={'Submit'}
           onPressBackBtn={() => navigation.goBack()}
           onPress={() => {
-            // navigation.navigate('PreviewQRCode', {data: dataItems.data});
+            setModalSubmit(true);
+          }}
+        />
+      </View>
+
+      <View>
+        <ModalKonfirmasi
+          actionBtnTitle={'Ya, Lanjut'}
+          message={
+            'Apakah Anda Yakin Ingin Menyimpan Data Ini? Pastikan semua informasi sudah benar dan sesuai'
+          }
+          visible={modalSubmit}
+          onPressVisible={() => setModalSubmit(false)}
+          onPressConfirm={() => {
+            // setModalSubmit(false);
+            setModalSukses(true);
+          }}
+        />
+      </View>
+
+      <View>
+        <ModalKonfirmasiSukses
+          title={'Sukses'}
+          visible={modalSukses}
+          onPressVisible={() => setModalSukses(false)}
+          message={
+            'Data Berhasil Tersimpan Bisa Melanjutkan Proses Print QR Code'
+          }
+          actionBtnTitle={'Preview QR Code'}
+          onPressConfirm={() => {
+            setModalSubmit(false);
+            setModalSukses(false);
+            navigation.navigate('PrintPackagingLabel', {data: dataItems.data});
           }}
         />
       </View>

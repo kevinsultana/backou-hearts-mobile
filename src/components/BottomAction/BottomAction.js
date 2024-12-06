@@ -19,6 +19,7 @@ export default function BottomAction({
   onPressBackBtn,
   textAction,
   Arrow,
+  disabled,
 }) {
   const [checked, setChecked] = useState(false);
   return (
@@ -75,10 +76,12 @@ export default function BottomAction({
         )}
         <View style={{flex: 1}}>
           <TouchableOpacity
-            disabled={totalChecked === 0}
+            disabled={totalChecked === 0 || disabled === true}
             onPress={onPress}
             style={
-              totalChecked === 0 ? styles.btnNextDisabled : styles.btnNext
+              totalChecked === 0 || disabled === true
+                ? styles.btnNextDisabled
+                : styles.btnNext
             }>
             <View
               style={{

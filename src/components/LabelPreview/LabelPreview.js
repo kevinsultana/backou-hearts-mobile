@@ -6,7 +6,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import React from 'react';
+import React, {useEffect, useRef, useState} from 'react';
 import Globalstyle from '../../style/globalstyle';
 import Gap from '../Gap';
 import QRCode from 'react-native-qrcode-svg';
@@ -16,9 +16,54 @@ import {
 } from 'react-native-responsive-screen';
 import Barcode from 'react-native-barcode-svg';
 import Icon from 'react-native-vector-icons/Feather';
+import ViewShot from 'react-native-view-shot';
 
-export default function LabelPreview({data}) {
+export default function LabelPreview({data, saveImage, dataImagePrint}) {
   // console.log('data', JSON.stringify(data, null, 2));
+
+  const [Base64Image, setBase64Image] = useState('');
+  const [base64String, setBase64String] = useState('');
+
+  const sendDataImage = () => {
+    if (typeof dataImagePrint === 'function') {
+      dataImagePrint(Base64Image); // Kirim data ke parent
+    }
+  };
+
+  useEffect(() => {
+    setBase64Image(base64String); // Perbarui state
+    sendDataImage(); // Kirim data ke parent;
+  }, [Base64Image]);
+
+  const viewRef = useRef([]);
+
+  const captureAllViews = async () => {
+    try {
+      const base64Images = [];
+      for (let i = 0; i < data.length; i++) {
+        const ref = viewRef.current[i];
+        if (ref) {
+          const base64 = await ref.capture({
+            format: 'png',
+            quality: 1,
+            result: 'base64',
+          });
+          base64Images.push(base64); // Tambahkan hasil Base64 ke array
+        }
+      }
+      // Kirim semua gambar Base64 ke parent
+      if (typeof dataImagePrint === 'function') {
+        dataImagePrint(base64Images);
+      }
+    } catch (error) {
+      console.error('Error capturing views:', error);
+    }
+  };
+
+  useEffect(() => {
+    captureAllViews();
+  }, []);
+
   const renderItem = ({item, index}) => {
     // const tanggal = new Date(item.TanggalPengiriman);
     // const options = {year: 'numeric', month: 'long', day: 'numeric'};
@@ -30,6 +75,7 @@ export default function LabelPreview({data}) {
           borderWidth: wp(0.25),
           borderRadius: wp(3),
           borderColor: Globalstyle.borderColor,
+          marginBottom: wp(4),
         }}>
         <View
           style={{
@@ -45,9 +91,11 @@ export default function LabelPreview({data}) {
               {item.TransactionName} - {item.CustomerName}
             </Text>
           </View>
-          <TouchableOpacity>
-            <Icon name="download" size={wp(6)} color="black" />
-          </TouchableOpacity>
+          {saveImage && (
+            <TouchableOpacity>
+              <Icon name="download" size={wp(6)} color="black" />
+            </TouchableOpacity>
+          )}
         </View>
         <View
           style={{
@@ -55,13 +103,18 @@ export default function LabelPreview({data}) {
             borderColor: Globalstyle.borderColor,
           }}
         />
-        <View style={{marginHorizontal: wp(3.5), backgroundColor: 'white'}}>
+        <ViewShot
+          ref={ref => {
+            if (ref) viewRef.current[index] = ref; // Simpan referensi jika ada
+          }}
+          style={{paddingHorizontal: wp(3.5), backgroundColor: 'white'}}>
           <View
             style={{
               marginVertical: wp(4),
               borderWidth: wp(0.25),
               borderRadius: wp(1),
-              borderColor: 'black',
+              borderColor: Globalstyle.blackColor,
+              backgroundColor: Globalstyle.whiteColor,
             }}>
             {/* header dan Logo container */}
             <View
@@ -117,7 +170,7 @@ export default function LabelPreview({data}) {
             </View>
 
             {/* alamat and Qrcode Container */}
-            <View style={{marginTop: wp(2), borderBottomWidth: wp(0.25)}}>
+            <View style={{marginTop: wp(2)}}>
               {/* alamat */}
               <View
                 style={{
@@ -233,7 +286,11 @@ export default function LabelPreview({data}) {
                   <Barcode
                     maxWidth={wp(43.5)}
                     height={wp(10.5)}
-                    value={item.PackingListDocNo}
+                    value={
+                      item.PackingListDocNo
+                        ? item.PackingListDocNo
+                        : 'Loading...'
+                    }
                     format="CODE128"
                   />
                   <Text
@@ -251,11 +308,17 @@ export default function LabelPreview({data}) {
               </View>
             </View>
           </View>
-        </View>
+        </ViewShot>
       </View>
     );
   };
-  return <FlatList data={data} renderItem={renderItem} />;
+  return (
+    <FlatList
+      showsVerticalScrollIndicator={false}
+      data={data}
+      renderItem={renderItem}
+    />
+  );
 }
 
 const styles = StyleSheet.create({

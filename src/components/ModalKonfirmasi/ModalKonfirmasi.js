@@ -17,6 +17,8 @@ export default function ModalKonfirmasi({
   visible,
   onPressVisible,
   onPressConfirm,
+  message,
+  actionBtnTitle,
 }) {
   return (
     <Modal
@@ -59,8 +61,7 @@ export default function ModalKonfirmasi({
                 fontFamily: 'Roboto',
                 color: 'black',
               }}>
-              Apabila Anda Yakin Telah Mengambil Seluruh Item Yang Ada Pada
-              Dokumen
+              {message}
             </Text>
           </View>
           <View
@@ -89,7 +90,7 @@ export default function ModalKonfirmasi({
                   color: 'white',
                   fontFamily: 'Roboto',
                 }}>
-                Ya, Konfirm
+                {actionBtnTitle}
               </Text>
             </TouchableOpacity>
           </View>

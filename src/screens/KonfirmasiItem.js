@@ -114,6 +114,10 @@ export default function KonfirmasiItem({navigation, route}) {
 
       {/* modal Konfirmasi */}
       <ModalKonfirmasi
+        actionBtnTitle={'Ya, Konfirm'}
+        message={
+          'Apabila Anda Yakin Telah Mengambil Seluruh Item Yang Ada Pada Dokumen'
+        }
         onPressConfirm={() => {
           navigation.navigate('Konsolidasi', {data: updatedItems});
         }}

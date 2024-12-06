@@ -1,5 +1,6 @@
 import {TouchableOpacity, Text, View, StyleSheet} from 'react-native';
 import React from 'react';
+import Globalstyle from '../../style/globalstyle';
 
 const PrinterItemList = ({
   label,
@@ -10,15 +11,59 @@ const PrinterItemList = ({
   color = '#00BCD4',
 }) => {
   return (
-    <View style={styles.container}>
+    <View
+      style={{
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+        backgroundColor: Globalstyle.lightWhiteColor,
+        marginBottom: 12,
+        padding: 12,
+        borderRadius: 4,
+      }}>
       <View>
-        <Text style={styles.label}>{label || 'UNKNOWN'}</Text>
-        <Text>{value}</Text>
+        <Text
+          style={{
+            fontWeight: '400',
+            fontSize: 12,
+            fontFamily: 'Roboto',
+            color: Globalstyle.blackColor,
+          }}>
+          {label || 'UNKNOWN'}
+        </Text>
+        <Text
+          style={{
+            fontWeight: '400',
+            fontSize: 10,
+            fontFamily: 'Roboto',
+            color: Globalstyle.blackColor,
+          }}>
+          Mac address : {value}
+        </Text>
       </View>
-      {connected && <Text style={styles.connected}>Terhubung</Text>}
+      {connected && (
+        <Text
+          style={{
+            fontWeight: '400',
+            fontSize: 14,
+            fontFamily: 'Roboto',
+            color: color,
+          }}>
+          Connected
+        </Text>
+      )}
       {!connected && (
-        <TouchableOpacity onPress={onPress} style={styles.button(color)}>
-          <Text style={styles.actionText}>{actionText}</Text>
+        <TouchableOpacity
+          onPress={onPress}
+          style={{
+            backgroundColor: color,
+            paddingHorizontal: 10,
+            paddingVertical: 8,
+            borderRadius: 4,
+          }}>
+          <Text style={{color: 'white', fontSize: 14, fontFamily: 'Roboto'}}>
+            {actionText}
+          </Text>
         </TouchableOpacity>
       )}
     </View>
@@ -27,23 +72,4 @@ const PrinterItemList = ({
 
 export default PrinterItemList;
 
-const styles = StyleSheet.create({
-  container: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    backgroundColor: '#E7E7E7',
-    marginBottom: 12,
-    padding: 12,
-    borderRadius: 4,
-  },
-  label: {fontWeight: 'bold'},
-  connected: {fontWeight: 'bold', color: '#00BCD4'},
-  button: color => ({
-    backgroundColor: color,
-    paddingHorizontal: 10,
-    paddingVertical: 8,
-    borderRadius: 4,
-  }),
-  actionText: {color: 'white'},
-});
+const styles = StyleSheet.create({});

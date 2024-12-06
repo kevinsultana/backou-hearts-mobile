@@ -13,7 +13,7 @@ import {
 } from 'react-native-responsive-screen';
 import Globalstyle from '../../style/globalstyle';
 
-export default function SearchBar() {
+export default function SearchBar({value, onChangeText}) {
   return (
     <View style={{flexDirection: 'row', alignItems: 'center'}}>
       <View
@@ -38,6 +38,8 @@ export default function SearchBar() {
           placeholder="Search"
           placeholderTextColor={Globalstyle.placeholderTextColor}
           style={{flex: 1, marginRight: wp(1), color: 'black', fontSize: wp(3)}}
+          value={value}
+          onChangeText={onChangeText}
         />
       </View>
     </View>

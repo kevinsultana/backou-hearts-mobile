@@ -15,6 +15,7 @@ import PrintLabelStock from '../screens/PrintLabelStock';
 import ProcessPacking from '../screens/ProcessPacking';
 import PreviewPacking from '../screens/PreviewPacking';
 import PreviewQRCode from '../screens/PreviewQRCode';
+import PrintPackagingLabel from '../screens/PrintPackagingLabel';
 
 export default function Navigator() {
   const Stack = createNativeStackNavigator();
@@ -94,6 +95,11 @@ export default function Navigator() {
         options={{headerShown: false, statusBarColor: '#BE071C'}}
         name="PreviewQRCode"
         component={PreviewQRCode}
+      />
+      <Stack.Screen
+        options={{headerShown: false, statusBarColor: '#BE071C'}}
+        name="PrintPackagingLabel"
+        component={PrintPackagingLabel}
       />
     </Stack.Navigator>
   );

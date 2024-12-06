@@ -28,6 +28,16 @@ export default function PickingList({navigation, route}) {
   const data = route.params;
   // console.log('picking list', data?.qrCode);
 
+  const [inputSearchBar, setInputSearchBar] = useState('');
+
+  const dataFromQrCode = () => {
+    setInputSearchBar(data?.qrCode);
+  };
+
+  useEffect(() => {
+    dataFromQrCode();
+  }, [data]);
+
   const [modalFilter, setModalFilter] = useState(false);
   const [pickingData, setPickingData] = useState([]);
   const [checkedItems, setCheckedItems] = useState([]);
@@ -182,7 +192,10 @@ export default function PickingList({navigation, route}) {
           alignItems: 'center',
         }}>
         <View style={{flex: 1}}>
-          <SearchBar />
+          <SearchBar
+            value={inputSearchBar}
+            onChangeText={text => setInputSearchBar(text)}
+          />
         </View>
         <View style={{marginHorizontal: wp(4)}}>
           <IconCamera onPress={() => navigation.navigate('QRCodeScanner')} />

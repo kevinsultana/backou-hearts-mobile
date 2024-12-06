@@ -273,6 +273,7 @@ export default function DataPacking({dataPackingItem, onDataUpdate}) {
             </View>
             <View style={{marginBottom: wp(4)}}>
               <FormInputPacking
+                keyboardType="numeric"
                 title={'Berat'}
                 width="50%"
                 value={dataInput.Berat}

@@ -1,12 +1,16 @@
 import {
+  DeviceEventEmitter,
   Image,
+  NativeEventEmitter,
+  PermissionsAndroid,
+  Platform,
   SafeAreaView,
   StyleSheet,
   Text,
   TouchableOpacity,
   View,
 } from 'react-native';
-import React from 'react';
+import React, {useCallback, useEffect, useState} from 'react';
 import LogoHeader from '../components/Home/LogoHeader';
 import HeroImage from '../components/Home/HeroImage';
 import TextHeader from '../components/Home/TextHeader';
@@ -16,6 +20,7 @@ import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
+import {BluetoothManager} from 'react-native-bluetooth-escpos-printer';
 
 export default function Home({navigation}) {
   return (
