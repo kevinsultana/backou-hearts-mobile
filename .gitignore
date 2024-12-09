@@ -33,10 +33,10 @@ local.properties
 .cxx/
 *.keystore
 !debug.keystore
-API
-APIURL.js
-APIHeaders.js
-APIUserInfo.js
+# API
+# APIURL.js
+# APIHeaders.js
+# APIUserInfo.js
 
 # node.js
 #
