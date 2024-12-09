@@ -19,6 +19,8 @@ export default function DataKonsolidasiItem(data) {
   const [showMenu, setShowMenu] = useState(null); // Menyimpan state menu per item
   const [selectedItem, setSelectedItem] = useState(null); // Menyimpan item yang dipilih
 
+  // console.log(JSON.stringify(data.data, null, 2));
+
   const handleShowMenu = (item, index) => {
     setSelectedItem(item); // Menyimpan item yang dipilih
     setShowMenu(index); // Menampilkan menu berdasarkan index
@@ -38,6 +40,11 @@ export default function DataKonsolidasiItem(data) {
     handleCloseMenu(); // Menutup menu setelah delete
   };
   const renderItem = ({item, index}) => {
+    // console.log('item', JSON.stringify(item, null, 2));
+    const totalPacked = item.reduce(
+      (total, item) => total + item.TotalPacked,
+      0,
+    );
     return (
       <View
         style={{
@@ -52,15 +59,16 @@ export default function DataKonsolidasiItem(data) {
             alignItems: 'center',
             borderBottomWidth: wp(0.25),
             padding: wp(3),
+            backgroundColor: Globalstyle.lightWhiteColor,
+            borderEndStartRadius: wp(2.5),
+            borderTopStartRadius: wp(2.5),
           }}>
           <View>
             <Text
               style={{fontSize: wp(3.5), fontWeight: '700', color: 'black'}}>
               Packing {index + 1}
             </Text>
-            <Text style={styles.textDesc}>
-              Tesedia {item.TotalSupplyQty - item.updatedQty} Item
-            </Text>
+            <Text style={styles.textDesc}>Total {totalPacked} Item</Text>
           </View>
           <TouchableOpacity onPress={() => handleShowMenu(item, index)}>
             <Icon name="dots-vertical" color="black" size={wp(6)} />
@@ -82,30 +90,42 @@ export default function DataKonsolidasiItem(data) {
           </View>
         )}
 
-        <View
-          style={{
-            flexDirection: 'row',
-            justifyContent: 'space-between',
-            padding: wp(3),
-          }}>
-          <View>
-            <Text
-              style={{fontSize: wp(3.5), fontWeight: '700', color: 'black'}}>
-              {item.PickingListSysNo}
-            </Text>
-            <Text style={styles.textDesc}>{item.OrderTypeDesc}</Text>
-            <Text style={styles.textDesc}>{item.updatedQty} Qty</Text>
-          </View>
-          <TouchableOpacity>
-            <Text
+        <View>
+          {item.map((item, index) => (
+            <View
+              key={index}
               style={{
-                fontSize: wp(3),
-                fontWeight: '400',
-                color: Globalstyle.redColor,
+                flexDirection: 'row',
+                justifyContent: 'space-between',
+                paddingVertical: wp(3),
+                borderTopWidth: index === 0 ? 0 : wp(0.25),
+                borderColor: Globalstyle.borderColor,
+                marginHorizontal: wp(3),
               }}>
-              Delete
-            </Text>
-          </TouchableOpacity>
+              <View>
+                <Text
+                  style={{
+                    fontSize: wp(3.5),
+                    fontWeight: '700',
+                    color: 'black',
+                  }}>
+                  {item.ItemCode}
+                </Text>
+                <Text style={styles.textDesc}>{item.ItemName}</Text>
+                <Text style={styles.textDesc}>{item.TotalPacked} Qty</Text>
+              </View>
+              <TouchableOpacity>
+                <Text
+                  style={{
+                    fontSize: wp(3),
+                    fontWeight: '400',
+                    color: Globalstyle.redColor,
+                  }}>
+                  Delete
+                </Text>
+              </TouchableOpacity>
+            </View>
+          ))}
         </View>
       </View>
     );
@@ -149,6 +169,7 @@ export default function DataKonsolidasiItem(data) {
 
   return (
     <FlatList
+      showsVerticalScrollIndicator={false}
       data={data.data}
       renderItem={renderItem}
       ListEmptyComponent={ListEmptyComponent}

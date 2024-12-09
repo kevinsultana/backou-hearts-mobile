@@ -17,45 +17,72 @@ import {
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
 
-export default function DataPacking({dataPackingItem, onDataUpdate}) {
+export default function DataPacking({
+  dataPackingItem,
+  onDataUpdate,
+  pickingSummaryData,
+}) {
   // console.log('datapacking.js', JSON.stringify(dataPackingItem, null, 2));
+  // console.log(
+  //   'pickingSummaryData',
+  //   JSON.stringify(pickingSummaryData, null, 2),
+  // );
 
-  const [collapse, setCollapse] = useState(true);
-  const [dataInput, setDataInput] = useState({
-    NamaKontak: '',
-    NomorKontak: '',
-    TanggalPengiriman: new Date(),
-    AlamatPengiriman: '',
-    AlamatPengirim: '',
-    Berat: '',
-    Keterangan: '',
-    MetodePengiriman: '',
-    Expedisi: '',
-  });
+  const [collapseStates, setCollapseStates] = useState({});
+  const [dataInputs, setDataInputs] = useState(
+    dataPackingItem.reduce((acc, item, index) => {
+      acc = {...acc, [index]: {item}};
+      return acc;
+    }, {}),
+  );
+  // console.log('dataInputs', JSON.stringify(dataInputs, null, 2));
 
   // const completedData = dataPackingItem.map(item => ({
   //   ...item,
   //   ...dataInput,
   // }));
 
-  // console.log('dataINPUT.js', JSON.stringify(dataInput, null, 2));
-  const handleInputChange = (field, value) => {
-    const updatedData = {...dataInput, [field]: value};
-    setDataInput(updatedData);
-    onDataUpdate(updatedData); // Kirim data ke parent
-    // console.log(updatedData);
+  // console.log('dataINPUT.js', JSON.stringify(dataPackingItem, null, 2));
+
+  // console.log(collapseStates);
+
+  const toggleCollapse = index => {
+    setCollapseStates(prevState => ({
+      ...prevState,
+      [index]: !prevState[index],
+    }));
+  };
+
+  const handleInputChange = (index, field, value) => {
+    setDataInputs(prevState => {
+      const updatedItem = {
+        ...(prevState[index] || {}),
+        [field]: value,
+      };
+      const updatedState = {
+        ...prevState,
+        [index]: updatedItem,
+      };
+      onDataUpdate(updatedState); // Kirim data ke parent
+      return updatedState;
+    });
+  };
+
+  const handleDateChange = (event, selectedDate, index) => {
+    if (selectedDate) {
+      const formattedDate = selectedDate.toISOString().split('T')[0];
+      handleInputChange(index, 'TanggalPengiriman', formattedDate);
+    }
   };
 
   // console.log(dataInput);
 
-  const [valueMetodePengiriman, setValueMetodePengiriman] = useState(null);
   const metodePengiriman = [
     // {label: 'Pilih Pengiriman', value: ''},
     {label: 'Delivery', value: 'Delivery'},
     {label: 'Pickup', value: 'Pickup'},
   ];
 
-  const [valueExpedisi, setValueExpedisi] = useState(null);
   const expedisi = [
     // {label: 'Pilih Expedisi', value: ''},
     {label: 'JNE', value: 'JNE'},
@@ -75,48 +102,60 @@ export default function DataPacking({dataPackingItem, onDataUpdate}) {
     day: 'numeric',
   });
 
-  const onChangeDate = (event, selectedDate) => {
+  const onChangeDate = (event, selectedDate, index) => {
     if (selectedDate) {
-      setDatePicker(selectedDate); // Tetap simpan sebagai objek Date
-      const selectDate = selectedDate.toISOString().split('T')[0]; // Konversi ke string ISO untuk keperluan lain
-      handleInputChange('TanggalPengiriman', selectDate);
+      const formattedDate = selectedDate.toISOString().split('T')[0];
+      handleInputChange(index, 'TanggalPengiriman', formattedDate);
     }
-    setShowDatePicker(false); // Tutup date picker
+    setShowDatePicker(false); // Tutup picker
   };
+
   const renderItem = ({item, index}) => {
     const date = new Date(item.ChangeDateTime);
     const options = {year: 'numeric', month: 'long', day: 'numeric'};
     const formattedDate = date.toLocaleDateString('id-ID', options);
 
+    const isCollapsed = collapseStates[index];
+
+    const totalPacked = item.reduce(
+      (total, item) => total + item.TotalPacked,
+      0,
+    );
+
+    const inputData = dataInputs[index] || {};
+
+    const {TransactionName, CustomerName} = pickingSummaryData[0] || {};
+
     return (
       <View
+        key={index}
         style={{
           borderWidth: wp(0.25),
           borderRadius: wp(3),
           marginBottom: wp(5),
         }}>
-        <Pressable onPress={() => setCollapse(!collapse)}>
+        <Pressable onPress={() => toggleCollapse(index)}>
           <View style={{padding: wp(3)}}>
             <View
               style={{flexDirection: 'row', justifyContent: 'space-between'}}>
               <Text style={styles.textPacking}>Packing {index + 1}</Text>
-              <TouchableOpacity onPress={() => setCollapse(!collapse)}>
+              <TouchableOpacity onPress={() => toggleCollapse(index)}>
                 <Icon
-                  name={collapse ? 'chevron-up' : 'chevron-down'}
+                  name={isCollapsed ? 'chevron-up' : 'chevron-down'}
                   size={wp(6)}
                   color={Globalstyle.redColor}
                 />
               </TouchableOpacity>
             </View>
             <Text style={[styles.textItemForm, {marginTop: hp(1.3)}]}>
-              {item.TransactionName} - {item.CustomerName}
+              {TransactionName} - {CustomerName} - {totalPacked} pcs
             </Text>
           </View>
-          {collapse && <View style={{borderBottomWidth: wp(0.25)}} />}
+          {isCollapsed && <View style={{borderBottomWidth: wp(0.25)}} />}
         </Pressable>
 
         {/* isi */}
-        {collapse && (
+        {isCollapsed && (
           <View style={{marginHorizontal: wp(3), marginTop: wp(4)}}>
             {/* dibuat oleh tanggal */}
             <View
@@ -178,9 +217,9 @@ export default function DataPacking({dataPackingItem, onDataUpdate}) {
                   data={metodePengiriman}
                   labelField={'label'}
                   valueField={'value'}
-                  value={dataInput.MetodePengiriman}
+                  value={inputData.MetodePengiriman}
                   onChange={item => {
-                    handleInputChange('MetodePengiriman', item.value);
+                    handleInputChange(index, 'MetodePengiriman', item.value);
                   }}
                 />
               </View>
@@ -216,9 +255,9 @@ export default function DataPacking({dataPackingItem, onDataUpdate}) {
                   data={expedisi}
                   labelField={'label'}
                   valueField={'value'}
-                  value={dataInput.Expedisi}
+                  value={inputData.Expedisi}
                   onChange={item => {
-                    handleInputChange('Expedisi', item.value);
+                    handleInputChange(index, 'Expedisi', item.value);
                   }}
                 />
               </View>
@@ -228,15 +267,19 @@ export default function DataPacking({dataPackingItem, onDataUpdate}) {
             <View style={{marginBottom: 16}}>
               <FormInputPacking
                 title={'Nama Kontak'}
-                value={dataInput.NamaKontak}
-                onChangeText={value => handleInputChange('NamaKontak', value)}
+                value={inputData.NamaKontak}
+                onChangeText={value =>
+                  handleInputChange(index, 'NamaKontak', value)
+                }
               />
             </View>
             <View style={{marginBottom: wp(4)}}>
               <FormInputPacking
                 title={'Nomor Kontak'}
-                value={dataInput.NomorKontak}
-                onChangeText={value => handleInputChange('NomorKontak', value)}
+                value={inputData.NomorKontak}
+                onChangeText={value =>
+                  handleInputChange(index, 'NomorKontak', value)
+                }
               />
             </View>
             <View
@@ -249,9 +292,9 @@ export default function DataPacking({dataPackingItem, onDataUpdate}) {
                 title={'Tanggal Pengiriman'}
                 width="90%"
                 datePicker={true}
-                value={selectedDate}
+                value={inputData.TanggalPengiriman}
                 onChangeText={value =>
-                  handleInputChange('TanggalPengiriman', value)
+                  handleInputChange(index, 'TanggalPengiriman', value)
                 }
               />
               <TouchableOpacity onPress={() => setShowDatePicker(true)}>
@@ -265,9 +308,9 @@ export default function DataPacking({dataPackingItem, onDataUpdate}) {
             <View style={{marginBottom: wp(4)}}>
               <FormInputPacking
                 title={'Alamat Pengiriman'}
-                value={dataInput.AlamatPengiriman}
+                value={inputData.AlamatPengiriman}
                 onChangeText={value =>
-                  handleInputChange('AlamatPengiriman', value)
+                  handleInputChange(index, 'AlamatPengiriman', value)
                 }
               />
             </View>
@@ -276,24 +319,26 @@ export default function DataPacking({dataPackingItem, onDataUpdate}) {
                 keyboardType="numeric"
                 title={'Berat'}
                 width="50%"
-                value={dataInput.Berat}
-                onChangeText={value => handleInputChange('Berat', value)}
+                value={inputData.Berat}
+                onChangeText={value => handleInputChange(index, 'Berat', value)}
               />
             </View>
             <View style={{marginBottom: wp(4)}}>
               <FormInputPacking
                 title={'Alamat Pengirim'}
-                value={dataInput.AlamatPengirim}
+                value={inputData.AlamatPengirim}
                 onChangeText={value =>
-                  handleInputChange('AlamatPengirim', value)
+                  handleInputChange(index, 'AlamatPengirim', value)
                 }
               />
             </View>
             <View>
               <FormInputPacking
                 title={'Keterangan'}
-                value={dataInput.Keterangan}
-                onChangeText={value => handleInputChange('Keterangan', value)}
+                value={inputData.Keterangan}
+                onChangeText={value =>
+                  handleInputChange(index, 'Keterangan', value)
+                }
               />
             </View>
           </View>
@@ -302,17 +347,17 @@ export default function DataPacking({dataPackingItem, onDataUpdate}) {
         {showDatePicker && (
           <DateTimePicker
             testID="dateTimePicker"
-            value={datePicker}
+            value={new Date(dataInputs[index]?.TanggalPengiriman || new Date())}
             mode={'date'}
             display="default"
-            onChange={onChangeDate}
+            onChange={(event, date) => onChangeDate(event, date, index)}
           />
         )}
 
         {/* action Btn */}
-        {collapse && (
+        {isCollapsed && (
           <View style={{marginVertical: wp(5)}}>
-            <TouchableOpacity>
+            <TouchableOpacity onPress={() => toggleCollapse(index)}>
               <Text
                 style={{
                   fontSize: wp(3),

@@ -18,8 +18,30 @@ import Barcode from 'react-native-barcode-svg';
 import Icon from 'react-native-vector-icons/Feather';
 import ViewShot from 'react-native-view-shot';
 
-export default function LabelPreview({data, saveImage, dataImagePrint}) {
+export default function LabelPreview({
+  processPackingData,
+  packingSummaryData,
+  pickingSummaryData,
+  saveImage,
+  dataImagePrint,
+}) {
+  const {CompanyName, CompAddress1, CompAddress2, CompAddress3} =
+    packingSummaryData[0];
+
+  // console.log(
+  //   'packingSummaryData',
+  //   JSON.stringify(packingSummaryData, null, 2),
+  // );
+
+  const {CustomerName, DlvrAddr, PackListDocNo, SoDocNo, TotalQtyPick} =
+    packingSummaryData[0];
+
+  const {TransactionName} = pickingSummaryData[0];
+
   // console.log('data', JSON.stringify(data, null, 2));
+  const dataFlatlist = Object.values(processPackingData);
+
+  // console.log('dataFlatlist', JSON.stringify(dataFlatlist, null, 2));
 
   const [Base64Image, setBase64Image] = useState('');
   const [base64String, setBase64String] = useState('');
@@ -40,7 +62,7 @@ export default function LabelPreview({data, saveImage, dataImagePrint}) {
   const captureAllViews = async () => {
     try {
       const base64Images = [];
-      for (let i = 0; i < data.length; i++) {
+      for (let i = 0; i < dataFlatlist.length; i++) {
         const ref = viewRef.current[i];
         if (ref) {
           const base64 = await ref.capture({
@@ -65,10 +87,17 @@ export default function LabelPreview({data, saveImage, dataImagePrint}) {
   }, []);
 
   const renderItem = ({item, index}) => {
-    // const tanggal = new Date(item.TanggalPengiriman);
-    // const options = {year: 'numeric', month: 'long', day: 'numeric'};
-    // const formattedDate = tanggal.toLocaleDateString('id-ID', options);
-    // console.log(formattedDate);
+    const tanggal = new Date(item.TanggalPengiriman);
+    const options = {year: 'numeric', month: 'long', day: 'numeric'};
+    const formattedDate = tanggal.toLocaleDateString('id-ID', options);
+
+    const datalength = item.item.length;
+
+    const TotalPacked = item.item.reduce(
+      (total, item) => total + item.TotalPacked,
+      0,
+    );
+
     return (
       <View
         style={{
@@ -88,7 +117,7 @@ export default function LabelPreview({data, saveImage, dataImagePrint}) {
             <Text style={styles.textPacking}>Packing {index + 1}</Text>
             <View style={{marginTop: wp(3)}} />
             <Text style={styles.textDetails}>
-              {item.TransactionName} - {item.CustomerName}
+              {TransactionName} - {CustomerName}
             </Text>
           </View>
           {saveImage && (
@@ -139,7 +168,7 @@ export default function LabelPreview({data, saveImage, dataImagePrint}) {
                     fontFamily: 'Roboto',
                     color: 'black',
                   }}>
-                  {item.CustomerName} "item.wharehouseName"
+                  {CompanyName}
                 </Text>
                 <Text
                   style={{
@@ -151,8 +180,7 @@ export default function LabelPreview({data, saveImage, dataImagePrint}) {
                     fontFamily: 'Roboto',
                     color: 'black',
                   }}>
-                  {item.CustomerCode} "item.wharehouseAddress" Lorem ipsum dolor
-                  sit amet, consectetur adipiscing elit, sed do eiusmod tempor
+                  {CompAddress1} {CompAddress2} {CompAddress3}
                 </Text>
               </View>
 
@@ -196,7 +224,7 @@ export default function LabelPreview({data, saveImage, dataImagePrint}) {
                       color: 'black',
                       fontFamily: 'Roboto',
                     }}>
-                    {item.CompanyName}
+                    {CustomerName}
                   </Text>
                   <Gap marginTop={wp(2)} />
                   <Text
@@ -206,11 +234,14 @@ export default function LabelPreview({data, saveImage, dataImagePrint}) {
                       color: 'black',
                       fontFamily: 'Roboto',
                     }}>
-                    {item.CompanyCode} "item.CompanyAddress" lorem ipsum dolor
-                    sit amet, consectetur
+                    {DlvrAddr}
                   </Text>
                 </View>
-                <View style={{flex: 1, alignItems: 'center'}}>
+                <View
+                  style={{
+                    flex: 1,
+                    alignItems: 'center',
+                  }}>
                   <Text
                     style={{
                       fontSize: wp(2.5),
@@ -218,12 +249,12 @@ export default function LabelPreview({data, saveImage, dataImagePrint}) {
                       color: 'black',
                       fontFamily: 'Roboto',
                     }}>
-                    {item.PackingListDocNo}
+                    {PackListDocNo}
                   </Text>
-                  <View style={{marginVertical: wp(1)}}>
+                  <View style={{marginVertical: wp(2)}}>
                     <QRCode
-                      value={item.PackingListDocNo}
-                      size={wp(12.5)}
+                      value={PackListDocNo}
+                      size={wp(18)}
                       color="black"
                       backgroundColor="white"
                     />
@@ -236,7 +267,7 @@ export default function LabelPreview({data, saveImage, dataImagePrint}) {
                       fontFamily: 'Roboto',
                       marginBottom: wp(2),
                     }}>
-                    {item.TanggalPengiriman}
+                    {formattedDate}
                   </Text>
                 </View>
               </View>
@@ -278,19 +309,15 @@ export default function LabelPreview({data, saveImage, dataImagePrint}) {
                       justifyContent: 'space-between',
                     }}>
                     <Text style={styles.textDescDetail}>{item.Berat} Kg</Text>
-                    <Text style={styles.textDescDetail}>"item.total"</Text>
-                    <Text style={styles.textDescDetail}>'item.Qty'</Text>
+                    <Text style={styles.textDescDetail}>{datalength} pcs</Text>
+                    <Text style={styles.textDescDetail}>{TotalPacked} pcs</Text>
                   </View>
                 </View>
                 <View style={{marginLeft: wp(6)}}>
                   <Barcode
                     maxWidth={wp(43.5)}
                     height={wp(10.5)}
-                    value={
-                      item.PackingListDocNo
-                        ? item.PackingListDocNo
-                        : 'Loading...'
-                    }
+                    value={SoDocNo ? SoDocNo : 'Loading...'}
                     format="CODE128"
                   />
                   <Text
@@ -302,7 +329,7 @@ export default function LabelPreview({data, saveImage, dataImagePrint}) {
                       fontFamily: 'Roboto',
                       color: Globalstyle.blackColor,
                     }}>
-                    {item.PackingListDocNo}
+                    {SoDocNo}
                   </Text>
                 </View>
               </View>
@@ -315,7 +342,7 @@ export default function LabelPreview({data, saveImage, dataImagePrint}) {
   return (
     <FlatList
       showsVerticalScrollIndicator={false}
-      data={data}
+      data={dataFlatlist}
       renderItem={renderItem}
     />
   );

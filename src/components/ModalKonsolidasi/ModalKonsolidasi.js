@@ -18,34 +18,71 @@ export default function ModalKonsolidasi({
   data,
   konsolidasiData,
 }) {
-  const DataItems = data.data;
+  const [modifiedData, setModifiedData] = useState(
+    data.map(item => ({...item, packedQty: 0})),
+  );
+  const [DataKonsolidasi, setDataKonsolidasi] = useState([]);
+  const [packingIndex, setPackingIndex] = useState(1);
 
-  const [modifiedData, setModifiedData] = useState(DataItems);
+  // console.log('datakonsolidasi', JSON.stringify(DataKonsolidasi, null, 2));
 
   const updateQty = (index, change) => {
     const newData = [...modifiedData];
-    newData[index].updatedQty = Math.max(0, newData[index].updatedQty + change);
-    setModifiedData(newData);
+    const item = newData[index];
+    // Pastikan jumlah yang dimasukkan tidak melebihi PackingQty
+    const newPackedQty = Math.max(0, item.packedQty + change);
+    if (newPackedQty <= Math.floor(item.PackingQty)) {
+      newData[index].packedQty = newPackedQty;
+      setModifiedData(newData);
+    }
+  };
+
+  const handleSaveAndContinue = () => {
+    const currentPacking = modifiedData
+      .filter(item => item.packedQty > 0) // Ambil item dengan packedQty > 0
+      .map(item => ({
+        ItemName: item.ItemName,
+        ItemCode: item.ItemCode,
+        TotalPacked: item.packedQty,
+      }));
+
+    if (currentPacking.length > 0) {
+      setDataKonsolidasi(prev => [...prev, currentPacking]); // Tambahkan ke konsolidasi
+    }
+
+    // Kurangi PackingQty sesuai packedQty dan reset packedQty
+    const updatedData = modifiedData.map(item => ({
+      ...item,
+      PackingQty: item.PackingQty - item.packedQty,
+      packedQty: 0,
+    }));
+    setModifiedData(updatedData.filter(item => item.PackingQty > 0)); // Hapus item yang PackingQty-nya habis
+    setPackingIndex(prev => prev + 1); // Naikkan indeks packing
+    konsolidasiData(DataKonsolidasi);
   };
 
   const handleSave = () => {
-    konsolidasiData(modifiedData);
-    onPressVisible(); // Tutup modal setelah data disimpan
+    if (modifiedData.length === 0) {
+      konsolidasiData(DataKonsolidasi); // Kirim data konsolidasi ke parent
+      onPressVisible(); // Tutup modal
+    } else {
+      alert('Masih ada item yang belum selesai dipacking.');
+    }
   };
 
   const renderItem = ({item, index}) => {
     return (
       <View style={styles.card}>
         <View style={styles.content}>
-          <Text style={styles.textHeader}>{item.PickingListSysNo}</Text>
+          <Text style={styles.textHeader}>{item.ItemCode}</Text>
           <View style={{flexDirection: 'row', marginBottom: wp(4)}}>
             <View style={{flex: 1}}>
-              <Text style={styles.textDesc}>{item.OrderTypeDesc}</Text>
+              <Text style={styles.textDesc}>{item.ItemName}</Text>
               <Text style={styles.textDesc1}>
-                A01 - 1 - AA2 - ({item.WhCode})
+                {item.LocationCode} - ({item.WhCode})
               </Text>
               <Text style={styles.textDesc}>
-                {Math.floor(item.TotalPackingQty)} Qty
+                {Math.floor(item.PackingQty)} Qty Tersisa
               </Text>
             </View>
             <View style={styles.viewQty}>
@@ -59,16 +96,14 @@ export default function ModalKonsolidasi({
                 />
               </TouchableOpacity>
 
-              <Text style={styles.textDesc}>{item.updatedQty}</Text>
+              <Text style={styles.textDesc}>{item.packedQty}</Text>
               <TouchableOpacity
                 onPress={() => updateQty(index, 1)}
                 style={{marginLeft: wp(2)}}>
                 <Icon name="plus-circle-outline" size={wp(4)} color={'black'} />
               </TouchableOpacity>
               <Text style={styles.textOF}>of</Text>
-              <Text style={styles.textQTY}>
-                {Math.floor(item.TotalPackingQty)}
-              </Text>
+              <Text style={styles.textQTY}>{Math.floor(item.PackingQty)}</Text>
             </View>
           </View>
         </View>
@@ -87,15 +122,15 @@ export default function ModalKonsolidasi({
         <View
           style={{borderBottomWidth: 1, borderColor: Globalstyle.borderColor}}>
           <View style={styles.viewHeader}>
-            <Text style={styles.textModalHeader}>Packing 1</Text>
+            <Text style={styles.textModalHeader}>Packing {packingIndex}</Text>
             <Text style={styles.textModalSubHeader}>
-              Pilih item dan atur untuk Packing 1
+              Pilih item dan atur untuk Packing {packingIndex}
             </Text>
           </View>
         </View>
         <View style={{flex: 1}}>
           <FlatList
-            data={DataItems}
+            data={modifiedData}
             renderItem={renderItem}
             ListEmptyComponent={<Text>Belum ada item</Text>}
           />
@@ -106,7 +141,9 @@ export default function ModalKonsolidasi({
             marginTop: wp(7),
             marginBottom: wp(5),
           }}>
-          <TouchableOpacity style={styles.btnContinue}>
+          <TouchableOpacity
+            onPress={handleSaveAndContinue}
+            style={styles.btnContinue}>
             <Text style={styles.textContinue}>Simpan dan Lanjutkan</Text>
           </TouchableOpacity>
           <TouchableOpacity

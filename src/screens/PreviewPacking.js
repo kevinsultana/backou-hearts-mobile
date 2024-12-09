@@ -11,8 +11,21 @@ import {
 } from 'react-native-responsive-screen';
 
 export default function PreviewPacking({navigation, route}) {
-  const dataItems = route.params || {};
-  // console.log('preview PACKING DATA', JSON.stringify(dataItems.data, null, 2));
+  const {processPackingData, dataItems, pickingSummaryData, dataPacking} =
+    route.params || {};
+  // console.log(
+  //   'processPackingData',
+  //   JSON.stringify(processPackingData, null, 2),
+  // );
+  // console.log('dataItems', JSON.stringify(dataItems, null, 2));
+  // console.log(
+  //   'pickingSummaryData',
+  //   JSON.stringify(pickingSummaryData, null, 2),
+  // );
+  // console.log(
+  //   'dataPacking',
+  //   JSON.stringify(dataPacking, null, 2),
+  // );
 
   return (
     <SafeAreaView style={{flex: 1, backgroundColor: Globalstyle.whiteColor}}>
@@ -51,7 +64,10 @@ export default function PreviewPacking({navigation, route}) {
       </View>
 
       <View style={{marginHorizontal: wp(4), flex: 1}}>
-        <DataPreviewPacking data={dataItems.data} />
+        <DataPreviewPacking
+          processPackingData={processPackingData}
+          pickingSummaryData={pickingSummaryData}
+        />
       </View>
 
       <View style={{marginHorizontal: wp(4), marginVertical: wp(3.5)}}>
@@ -60,7 +76,12 @@ export default function PreviewPacking({navigation, route}) {
           textAction={'Preview QR Code'}
           onPressBackBtn={() => navigation.goBack()}
           onPress={() => {
-            navigation.navigate('PreviewQRCode', {data: dataItems.data});
+            navigation.navigate('PreviewQRCode', {
+              processPackingData: processPackingData,
+              dataItems: dataItems,
+              pickingSummaryData: pickingSummaryData,
+              dataPacking: dataPacking,
+            });
           }}
         />
       </View>

@@ -56,7 +56,7 @@ export default function PackingList({navigation}) {
         'packinglistsummary/list',
         {
           CompanyCode: '104040000',
-          StartDate: todaysDate,
+          StartDate: lastWeekDate,
           EndDate: todaysDate,
           LastUpdateDate: '',
           PackListDocNo: '',

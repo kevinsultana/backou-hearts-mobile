@@ -14,7 +14,14 @@ import RNFS from 'react-native-fs';
 import {BluetoothTscPrinter} from 'react-native-bluetooth-escpos-printer';
 
 export default function PrintPackagingLabel({navigation, route}) {
-  const dataItems = route.params || [];
+  const {
+    processPackingData,
+    dataItems,
+    pickingSummaryData,
+    dataPacking,
+    packingSummaryData,
+  } = route.params || {};
+
   //   console.log('print lsbrl', JSON.stringify(dataItems.data, null, 2));
 
   const [modalPrinterSelect, setModalPrinterSelect] = useState(false);
@@ -76,7 +83,9 @@ export default function PrintPackagingLabel({navigation, route}) {
       <View style={{marginTop: wp(5), marginHorizontal: wp(4), flex: 1}}>
         <LabelPreview
           dataImagePrint={handleDataImagePrint}
-          data={dataItems.data}
+          processPackingData={processPackingData}
+          packingSummaryData={packingSummaryData}
+          pickingSummaryData={pickingSummaryData}
           saveImage={true}
         />
       </View>

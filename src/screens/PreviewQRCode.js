@@ -1,5 +1,5 @@
-import {SafeAreaView, StyleSheet, View} from 'react-native';
-import React, {useState} from 'react';
+import {ActivityIndicator, SafeAreaView, StyleSheet, View} from 'react-native';
+import React, {useEffect, useState} from 'react';
 import HeaderBar from '../components/HeaderBar/HeaderBar';
 import PackingStats from '../components/PackingStats/PackingStats';
 import BottomAction from '../components/BottomAction/BottomAction';
@@ -8,10 +8,77 @@ import {widthPercentageToDP as wp} from 'react-native-responsive-screen';
 import Globalstyle from '../style/globalstyle';
 import ModalKonfirmasi from '../components/ModalKonfirmasi/ModalKonfirmasi';
 import ModalKonfirmasiSukses from '../components/ModalKonfirmasiSukses/ModalKonfirmasiSukses';
+import APIURL from '../API/APIURL';
+import APIUserInfo from '../API/APIUserInfo';
 
 export default function PreviewQRCode({navigation, route}) {
-  const dataItems = route.params || [];
-  // console.log('previewQRCODE', JSON.stringify(dataItems.data, null, 2));
+  const {processPackingData, dataItems, pickingSummaryData, dataPacking} =
+    route.params || {};
+  // console.log('dataItems', JSON.stringify(dataItems, null, 2));
+  // console.log(
+  //   'processPackingData',
+  //   JSON.stringify(processPackingData, null, 2),
+  // );
+  // console.log(
+  //   'pickingSummaryData',
+  //   JSON.stringify(pickingSummaryData, null, 2),
+  // );
+  // console.log('dataPacking', JSON.stringify(dataPacking, null, 2));
+  const date = new Date();
+  const todaysDate = date.toISOString().split('T')[0];
+
+  const [packingSummaryData, setPackingSummaryData] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  // console.log(
+  //   'packingSummaryData',
+  //   JSON.stringify(packingSummaryData, null, 2),
+  // );
+
+  const getPackingSummaryData = async () => {
+    const PackingListDocNo = pickingSummaryData[0].PackingListDocNo;
+    // console.log('PackingListDocNo', PackingListDocNo);
+    try {
+      const response = await APIURL.post(
+        '/packinglistsummary/list',
+        {
+          CompanyCode: '104040000',
+          StartDate: todaysDate,
+          EndDate: todaysDate,
+          LastUpdateDate: '',
+          PackListDocNo: PackingListDocNo,
+          PackListSysNo: '',
+          SoDocNo: '',
+          SoSysNo: '',
+          // WhsGroup: '',
+          // WhsCode: '',
+          // ProfitCenter: '',
+          Status: '',
+          DealerRepCode: '',
+          UserInfo: [APIUserInfo],
+        },
+        {
+          headers: {
+            id: 'hmsi',
+            Pwd: 'hmsi:hmsipassword123',
+            ProcFlag: 'GetPackingListSummaryRegister',
+          },
+        },
+      );
+      setPackingSummaryData(response.data.GetPackingListSummaryRegisterResult);
+    } catch (error) {
+      if (isAxiosError(error)) {
+        console.log('error axios', error.response.data);
+      }
+      console.log(error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    getPackingSummaryData();
+  }, []);
 
   const [modalSubmit, setModalSubmit] = useState(false);
   const [modalSukses, setModalSukses] = useState(false);
@@ -31,7 +98,20 @@ export default function PreviewQRCode({navigation, route}) {
 
       <View style={{flex: 1, marginHorizontal: wp(4)}}>
         {/* <PrintLabelItem /> */}
-        <LabelPreview data={dataItems.data} saveImage={false} />
+        {loading ? (
+          <ActivityIndicator
+            animating={true}
+            size="large"
+            color={Globalstyle.redColor}
+          />
+        ) : (
+          <LabelPreview
+            processPackingData={processPackingData}
+            packingSummaryData={packingSummaryData}
+            pickingSummaryData={pickingSummaryData}
+            saveImage={false}
+          />
+        )}
       </View>
 
       <View style={{marginHorizontal: wp(4), marginVertical: wp(3.5)}}>
@@ -72,7 +152,13 @@ export default function PreviewQRCode({navigation, route}) {
           onPressConfirm={() => {
             setModalSubmit(false);
             setModalSukses(false);
-            navigation.navigate('PrintPackagingLabel', {data: dataItems.data});
+            navigation.navigate('PrintPackagingLabel', {
+              processPackingData: processPackingData,
+              dataItems: dataItems,
+              pickingSummaryData: pickingSummaryData,
+              dataPacking: dataPacking,
+              packingSummaryData: packingSummaryData,
+            });
           }}
         />
       </View>

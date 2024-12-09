@@ -13,19 +13,38 @@ import {
 import Globalstyle from '../style/globalstyle';
 
 export default function Konsolidasi({navigation, route}) {
-  const dataItems = route.params || {};
-  // console.log('konsolidasi', JSON.stringify(data, null, 2));
+  const {dataItems, pickingSummaryData} = route.params || [];
+
+  // console.log(
+  //   'konsolidasi picking sumary data',
+  //   JSON.stringify(pickingSummaryData, null, 2),
+  // );
+
+  // console.log('konsolidasi item data', JSON.stringify(dataItems, null, 2));
+
+  const formattedDataModalKonsolidasi = dataItems.map(item => ({
+    ItemCode: item.ItemCode,
+    ItemName: item.ItemName,
+    LocationCode: item.LocationCode,
+    WhCode: item.WhCode,
+    DemandQty: item.DemandQty,
+    SupplyQty: item.SupplyQty,
+    PackingQty: item.PackingQty,
+    ConfirmItemQty: item.ConfirmItemQty,
+  }));
+
+  // console.log(
+  //   'formatdata: ',
+  //   JSON.stringify(formattedDataModalKonsolidasi, null, 2),
+  // );
+
   const [modalVisible, setModalVisible] = useState(false);
 
-  const [data, setData] = useState(dataItems.data);
+  const [data, setData] = useState([]);
 
   // console.log('data baru', JSON.stringify(data, null, 2));
 
-  const updateData = newData => {
-    setData(newData);
-  };
-
-  // console.log('data', JSON.stringify(data, null, 2));
+  // console.log('data update konsolidasi', JSON.stringify(data, null, 2));
 
   return (
     <SafeAreaView style={{backgroundColor: Globalstyle.whiteColor, flex: 1}}>
@@ -49,10 +68,10 @@ export default function Konsolidasi({navigation, route}) {
       {/* modal konsolidasi item */}
       <View>
         <ModalKonsolidasi
-          data={dataItems}
+          data={formattedDataModalKonsolidasi}
           visible={modalVisible}
           onPressVisible={() => setModalVisible(false)}
-          konsolidasiData={updateData}
+          konsolidasiData={data => setData(data)}
         />
       </View>
 
@@ -67,7 +86,13 @@ export default function Konsolidasi({navigation, route}) {
           backBtn={true}
           textAction={'Confirm Data Packing'}
           onPressBackBtn={() => navigation.goBack()}
-          onPress={() => navigation.navigate('ProcessPacking', {data: data})}
+          onPress={() =>
+            navigation.navigate('ProcessPacking', {
+              dataPacking: data,
+              dataItems: dataItems,
+              pickingSummaryData: pickingSummaryData,
+            })
+          }
         />
       </View>
     </SafeAreaView>

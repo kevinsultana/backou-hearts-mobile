@@ -24,7 +24,7 @@ export default function KonsolidasiItemPacking({onPress}) {
             color: Globalstyle.redColor,
             fontFamily: 'Roboto',
           }}>
-          Konsoldasi Item Packing
+          Konsolidasi Item Packing
         </Text>
       </View>
       <Icon name="plus-circle" size={wp(5)} color={Globalstyle.redColor} />

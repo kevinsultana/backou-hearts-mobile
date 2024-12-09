@@ -50,6 +50,7 @@ export default function PickingList({navigation, route}) {
 
   const date = new Date();
   const todaysDate = date.toISOString().split('T')[0];
+  // console.log(todaysDate);
 
   const lastWeek = new Date(date);
   lastWeek.setDate(lastWeek.getDate() - 7);

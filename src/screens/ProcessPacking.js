@@ -5,7 +5,7 @@ import {
   Text,
   View,
 } from 'react-native';
-import React, {useState} from 'react';
+import React, {useContext, useState} from 'react';
 import HeaderBar from '../components/HeaderBar/HeaderBar';
 import PackingStats from '../components/PackingStats/PackingStats';
 import DataPacking from '../components/DataPacking/DataPacking';
@@ -17,21 +17,26 @@ import {
 } from 'react-native-responsive-screen';
 
 export default function ProcessPacking({navigation, route}) {
-  const dataItems = route.params || {};
+  const {dataItems, dataPacking, pickingSummaryData} = route.params || {};
 
-  // console.log('dataItems', JSON.stringify(dataItems.data, null, 2));
+  // console.log('dataPacking', JSON.stringify(dataPacking, null, 2));
+  // console.log('dataItem', JSON.stringify(dataItems, null, 2));
 
-  const [packingData, setPackingData] = useState(dataItems.data || []);
+  const [packingData, setPackingData] = useState(dataPacking || []);
   const [processPackingData, setProcessPackingData] = useState([
-    dataItems.data,
+    // dataItems.data,
   ]);
 
-  // console.log('processpacking', JSON.stringify(processPackingData, null, 2));
+  // console.log('packingData', JSON.stringify(packingData, null, 2));
+  // console.log(
+  //   'processPackingData',
+  //   JSON.stringify(processPackingData, null, 2),
+  // );
 
-  const completedData = packingData.map(item => ({
-    ...item,
-    ...processPackingData,
-  }));
+  // const completedData = packingData.map(item => ({
+  //   ...item,
+  //   ...processPackingData,
+  // }));
 
   // console.log('completedData', JSON.stringify(completedData, null, 2));
 
@@ -55,6 +60,7 @@ export default function ProcessPacking({navigation, route}) {
         <DataPacking
           dataPackingItem={packingData}
           onDataUpdate={handleDataUpdate}
+          pickingSummaryData={pickingSummaryData}
         />
       </View>
 
@@ -66,7 +72,12 @@ export default function ProcessPacking({navigation, route}) {
             textAction={'Preview Data'}
             onPressBackBtn={() => navigation.goBack()}
             onPress={() => {
-              navigation.navigate('PreviewPacking', {data: completedData});
+              navigation.navigate('PreviewPacking', {
+                processPackingData: processPackingData,
+                dataItems: dataItems,
+                pickingSummaryData: pickingSummaryData,
+                dataPacking: dataPacking,
+              });
             }}
           />
         </View>

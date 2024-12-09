@@ -15,8 +15,18 @@ import {
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
 
-export default function DataPreviewPacking({data}) {
-  // console.log(JSON.stringify(data, null, 2));
+export default function DataPreviewPacking({
+  processPackingData,
+  pickingSummaryData,
+}) {
+  // console.log(
+  //   'datapreviewpacking flatlist',
+  //   JSON.stringify(processPackingData, null, 2),
+  // );
+
+  const data = Object.values(processPackingData);
+
+  // console.log('newdata', JSON.stringify(data, null, 2));
 
   const [collapse, setCollapse] = useState(false);
 
@@ -24,6 +34,8 @@ export default function DataPreviewPacking({data}) {
     const date = new Date(item.TanggalPengiriman);
     const options = {year: 'numeric', month: 'long', day: 'numeric'};
     const formattedDate = date.toLocaleDateString('id-ID', options);
+
+    const {TransactionName, CustomerName} = pickingSummaryData[0] || {};
 
     return (
       <View
@@ -47,7 +59,7 @@ export default function DataPreviewPacking({data}) {
               </TouchableOpacity>
             </View>
             <Text style={[styles.textItemForm, {marginTop: wp(3)}]}>
-              {item.TransactionName} - {item.CustomerName}
+              {TransactionName} - {CustomerName}
             </Text>
           </View>
           {collapse && (
@@ -73,16 +85,22 @@ export default function DataPreviewPacking({data}) {
               <IconAnt name="edit" size={wp(5)} color={Globalstyle.redColor} />
             </View>
             <View style={{padding: wp(2)}}>
-              <Text style={styles.textListItems}>{item.PickingListSysNo}</Text>
-              <View
-                style={{
-                  flexDirection: 'row',
-                  justifyContent: 'space-between',
-                  marginTop: wp(3),
-                }}>
-                <Text style={styles.textItemForm}>{item.OrderTypeDesc}</Text>
-                <Text style={styles.textItemForm}>{item.updatedQty} Qty</Text>
-              </View>
+              {item.item.map((subItem, subIndex) => (
+                <View key={subIndex} style={{marginBottom: wp(4)}}>
+                  <Text style={styles.textListItems}>{subItem.ItemCode}</Text>
+                  <View
+                    style={{
+                      flexDirection: 'row',
+                      justifyContent: 'space-between',
+                      marginTop: wp(3),
+                    }}>
+                    <Text style={styles.textItemForm}>{subItem.ItemName}</Text>
+                    <Text style={styles.textItemForm}>
+                      {subItem.TotalPacked} Qty
+                    </Text>
+                  </View>
+                </View>
+              ))}
             </View>
             <View
               style={{

@@ -274,7 +274,11 @@ export default function ModalPrinterSelect({
       visible={modalVisible}
       onRequestClose={onPressVisible}>
       <View style={{flex: 1}}>
-        <HeaderBar onPress={() => {}} />
+        <HeaderBar
+          onPress={() => {
+            onPressVisible;
+          }}
+        />
         <ScrollView
           style={{flex: 1, paddingTop: wp(5), paddingHorizontal: wp(4)}}>
           <Text style={[styles.textHeader, {fontSize: wp(4)}]}>Bluetooth</Text>
@@ -374,7 +378,7 @@ export default function ModalPrinterSelect({
             })}
           </View>
         </ScrollView>
-        <View style={{marginHorizontal: wp(4)}}>
+        <View style={{marginHorizontal: wp(4), marginVertical: wp(3.5)}}>
           <BottomAction
             backBtn={true}
             textAction={'Print QR Code'}

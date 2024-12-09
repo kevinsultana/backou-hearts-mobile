@@ -1,5 +1,11 @@
-import {SafeAreaView, StyleSheet, Text, View} from 'react-native';
-import React, {useState} from 'react';
+import {
+  ActivityIndicator,
+  SafeAreaView,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
+import React, {useEffect, useState} from 'react';
 import HeaderBar from '../components/HeaderBar/HeaderBar';
 import PackingStats from '../components/PackingStats/PackingStats';
 import SearchBar from '../components/SearchBar/SearchBar';
@@ -13,29 +19,110 @@ import {
 } from 'react-native-responsive-screen';
 import BottomAction from '../components/BottomAction/BottomAction';
 import ModalKonfirmasi from '../components/ModalKonfirmasi/ModalKonfirmasi';
+import APIURL from '../API/APIURL';
+import APIUserInfo from '../API/APIUserInfo';
+import Globalstyle from '../style/globalstyle';
 
 export default function KonfirmasiItem({navigation, route}) {
   const {checkedItemsData} = route.params || [];
-  const [updatedItems, setUpdatedItems] = useState(checkedItemsData);
+  const [updatedItems, setUpdatedItems] = useState([]);
 
   // console.log(
-  //   'Received checkedItemsData in KonfirmasiItem:',
-  //   JSON.stringify(checkedItemsData, null, 2),
-  // );
-
-  // console.log(
-  //   'Received checkedItemsData in KonfirmasiItem:',
+  //   'Updated Items in KonfirmasiItem:',
   //   JSON.stringify(updatedItems, null, 2),
   // );
+  // console.log(JSON.stringify(pickingData, null, 2));
+  // console.log('checkedItemsData', JSON.stringify(checkedItemsData, null, 2));
+
+  const totalPickingItem = checkedItemsData.reduce(
+    (total, item) => total + Math.floor(item.TotalSupplyQty),
+    0,
+  );
+
+  const totalConfirmItem = updatedItems.reduce(
+    (total, item) => total + Math.floor(item.ConfirmItemQty),
+    0,
+  );
+
+  const date = new Date();
+  const todaysDate = date.toISOString().split('T')[0];
+
+  const lastWeek = new Date(date);
+  lastWeek.setDate(lastWeek.getDate() - 7);
+  const lastWeekDate = lastWeek.toISOString().split('T')[0];
+
+  const [loadingData, setLoadingData] = useState(false);
+  const [pickingData, setPickingData] = useState([]);
+
+  const GetPickingListData = async data => {
+    setLoadingData(true);
+
+    try {
+      // Gunakan Promise.all untuk menjalankan panggilan API paralel
+      const responses = await Promise.all(
+        checkedItemsData.map(async item => {
+          const response = await APIURL.post(
+            '/pickinglist/list',
+            {
+              CompanyCode: '104040000',
+              StartDate: lastWeekDate,
+              EndDate: todaysDate,
+              LastUpdateDate: '',
+              PickingListDocNo: item.PickingListDocNo,
+              PickingListSysNo: '',
+              SoDocNo: '',
+              SoSysNo: '',
+              WhsGroup: '',
+              WhsCode: '',
+              ProfitCenter: '',
+              Status: '',
+              DealerRepCode: '',
+              UserInfo: [APIUserInfo],
+            },
+            {
+              headers: {
+                id: 'hmsi',
+                Pwd: 'hmsi:hmsipassword123',
+                ProcFlag: 'GetPickingListRegister',
+              },
+            },
+          );
+          return response.data.GetPickingListRegisterResult;
+        }),
+      );
+
+      const combinedResults = responses.flat();
+      setPickingData(combinedResults);
+
+      setLoadingData(false);
+    } catch (error) {
+      setLoadingData(false);
+
+      if (isAxiosError(error)) {
+        console.log('error axios', error.response?.data);
+      }
+      console.log(error);
+    }
+  };
+
+  useEffect(() => {
+    GetPickingListData();
+  }, []);
 
   const handleUpdateQuantity = updatedItem => {
-    setUpdatedItems(prevItems =>
-      prevItems.map(item =>
-        item.PickingListSysNo === updatedItem.PickingListSysNo
-          ? updatedItem
-          : item,
-      ),
-    );
+    setUpdatedItems(prevItems => {
+      const existingItemIndex = prevItems.findIndex(
+        item => item.ItemCode === updatedItem.ItemCode,
+      );
+
+      if (existingItemIndex >= 0) {
+        const newItems = [...prevItems];
+        newItems[existingItemIndex] = updatedItem;
+        return newItems;
+      } else {
+        return [...prevItems, updatedItem];
+      }
+    });
   };
 
   const [modalFilter, setModalFilter] = useState(false);
@@ -80,20 +167,22 @@ export default function KonfirmasiItem({navigation, route}) {
       </View>
 
       {/* data konfirmasi Item */}
-      <View style={{marginHorizontal: wp(4)}}>
+      <View style={{marginHorizontal: wp(4), flex: 1}}>
+        {loadingData && (
+          <View>
+            <Gap height={wp(10)} />
+            <ActivityIndicator size={'large'} color={Globalstyle.redColor} />
+          </View>
+        )}
         <DataKonfirmasiItem
           onUpdateQuantity={handleUpdateQuantity}
-          data={checkedItemsData}
+          data={pickingData}
         />
       </View>
 
       {/* Bottom Action */}
       <View
         style={{
-          position: 'absolute',
-          bottom: 0,
-          left: 0,
-          right: 0,
           height: hp(9),
           backgroundColor: 'white',
           paddingHorizontal: wp(4),
@@ -109,6 +198,7 @@ export default function KonfirmasiItem({navigation, route}) {
           }}
           textAction={'Next'}
           Arrow={true}
+          disabled={totalPickingItem <= totalConfirmItem ? false : true}
         />
       </View>
 
@@ -119,7 +209,10 @@ export default function KonfirmasiItem({navigation, route}) {
           'Apabila Anda Yakin Telah Mengambil Seluruh Item Yang Ada Pada Dokumen'
         }
         onPressConfirm={() => {
-          navigation.navigate('Konsolidasi', {data: updatedItems});
+          navigation.navigate('Konsolidasi', {
+            dataItems: updatedItems,
+            pickingSummaryData: checkedItemsData,
+          });
         }}
         visible={modalKonfirmasi}
         onPressVisible={() => {

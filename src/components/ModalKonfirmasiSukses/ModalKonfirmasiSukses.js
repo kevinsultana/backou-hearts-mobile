@@ -29,9 +29,21 @@ export default function ModalKonfirmasiSukses({
 }) {
   const [sukses, setSukses] = useState(true);
 
-  setTimeout(() => {
-    setSukses(false);
-  }, 5000);
+  const [time, setTime] = useState(5);
+
+  useEffect(() => {
+    let interval;
+
+    if (sukses && time > 0) {
+      interval = setInterval(() => {
+        setTime(prevTime => prevTime - 1);
+      }, 1000);
+    } else if (time === 0) {
+      clearInterval(interval);
+      setSukses(false);
+    }
+    return () => clearInterval(interval);
+  }, [sukses, time]);
 
   return (
     <Modal
@@ -144,12 +156,12 @@ export default function ModalKonfirmasiSukses({
             <TouchableOpacity
               disabled={sukses}
               onPress={onPressConfirm}
-              style={styles.btnYes}>
+              style={sukses ? styles.btnNo : styles.btnYes}>
               <Text
                 style={{
                   fontSize: wp(3),
                   fontWeight: '400',
-                  color: 'white',
+                  color: sukses ? Globalstyle.redColor : Globalstyle.whiteColor,
                   fontFamily: 'Roboto',
                   textAlign: 'center',
                 }}>
@@ -175,7 +187,7 @@ const styles = StyleSheet.create({
     borderWidth: wp(0.25),
     paddingVertical: wp(3),
     borderRadius: wp(2),
-    borderColor: Globalstyle.borderColor,
+    borderColor: Globalstyle.redColor,
   },
   modalContainer: {
     flex: 1,
