@@ -1,4 +1,12 @@
-import {Button, Text, View, Alert, TextInput, ScrollView} from 'react-native';
+import {
+  Button,
+  Text,
+  View,
+  Alert,
+  TextInput,
+  ScrollView,
+  ActivityIndicator,
+} from 'react-native';
 import React, {useCallback, useRef, useState} from 'react';
 import HeaderBar from '../components/HeaderBar/HeaderBar';
 import QRCode from 'react-native-qrcode-svg';
@@ -8,6 +16,7 @@ import RNFS from 'react-native-fs';
 import Barcode from 'react-native-barcode-svg';
 import Gap from '../components/Gap';
 import ModalPrinterSelect from '../components/ModalPrinterSelect/ModalPrinterSelect';
+import ImageResizer from 'react-native-image-resizer';
 
 export default function PrintLabelStock({navigation}) {
   const viewRefQR = useRef();
@@ -24,7 +33,15 @@ export default function PrintLabelStock({navigation}) {
     try {
       const uri = await viewRefQR.current.capture();
       const filePath = `${RNFS.DocumentDirectoryPath}/LabelQRImage.png`;
-      await RNFS.moveFile(uri, filePath);
+      const rotatedImage = await ImageResizer.createResizedImage(
+        uri,
+        800,
+        1000,
+        'PNG',
+        100,
+        90,
+      );
+      await RNFS.moveFile(rotatedImage.uri, filePath);
       setImagePath(filePath); // Simpan path ke state
       return filePath; // Kembalikan path untuk digunakan langsung
     } catch (error) {
@@ -37,8 +54,17 @@ export default function PrintLabelStock({navigation}) {
   const captureAndSaveBarCode = useCallback(async () => {
     try {
       const uri = await viewRefBarCode.current.capture();
+      console.log(typeof uri);
       const filePath = `${RNFS.DocumentDirectoryPath}/LabelBarcodeImage.png`;
-      await RNFS.moveFile(uri, filePath);
+      const rotatedImage = await ImageResizer.createResizedImage(
+        uri,
+        800,
+        1000,
+        'PNG',
+        100,
+        90,
+      );
+      await RNFS.moveFile(rotatedImage.uri, filePath);
       setImagePath(filePath); // Simpan path ke state
       return filePath; // Kembalikan path untuk digunakan langsung
     } catch (error) {
@@ -55,13 +81,12 @@ export default function PrintLabelStock({navigation}) {
       Alert.alert('Error', 'Tidak ada gambar yang tersimpan.');
       return;
     }
-
     try {
       const base64Image = await RNFS.readFile(savedImagePath, 'base64');
       await BluetoothEscposPrinter.setWidth(800);
       await BluetoothEscposPrinter.printPic(base64Image, {
-        width: 570,
-        left: 0,
+        width: 220,
+        left: 170,
       });
       await BluetoothEscposPrinter.printText('\n\r', {});
       Alert.alert('Sukses', 'QR Code berhasil dicetak.');
@@ -70,7 +95,6 @@ export default function PrintLabelStock({navigation}) {
       Alert.alert('Error', 'Gagal mencetak QR Code.');
     }
   };
-
   const PrintLabelBarCode = async () => {
     const savedImagePath = await captureAndSaveBarCode(); // Tunggu sampai selesai
 
@@ -83,8 +107,8 @@ export default function PrintLabelStock({navigation}) {
       const base64Image = await RNFS.readFile(savedImagePath, 'base64');
       await BluetoothEscposPrinter.setWidth(800);
       await BluetoothEscposPrinter.printPic(base64Image, {
-        width: 570,
-        left: 0,
+        width: 220,
+        left: 170,
       });
       await BluetoothEscposPrinter.printText('\n\r', {});
       Alert.alert('Sukses', 'Barcode berhasil dicetak.');
@@ -145,7 +169,8 @@ export default function PrintLabelStock({navigation}) {
           disabled={!namaQRCode}
         />
         <Gap height={5} />
-        <ViewShot ref={viewRefQR}>
+
+        <ViewShot style={{backgroundColor: 'white'}} ref={viewRefQR}>
           <View
             style={{
               backgroundColor: 'white',
