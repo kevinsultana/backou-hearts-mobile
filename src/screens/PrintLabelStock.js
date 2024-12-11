@@ -54,7 +54,6 @@ export default function PrintLabelStock({navigation}) {
   const captureAndSaveBarCode = useCallback(async () => {
     try {
       const uri = await viewRefBarCode.current.capture();
-      console.log(typeof uri);
       const filePath = `${RNFS.DocumentDirectoryPath}/LabelBarcodeImage.png`;
       const rotatedImage = await ImageResizer.createResizedImage(
         uri,
