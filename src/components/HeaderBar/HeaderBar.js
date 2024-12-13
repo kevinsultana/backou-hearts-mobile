@@ -1,7 +1,6 @@
 import {StyleSheet, Text, TouchableOpacity, View} from 'react-native';
 import React from 'react';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
-import {getFontFamily} from '../../../assets/fonts/helper';
 import Globalstyle from '../../style/globalstyle';
 import {
   widthPercentageToDP as wp,
@@ -27,7 +26,8 @@ export default function HeaderBar({onPress}) {
         style={{
           color: 'white',
           fontSize: hp(2),
-          fontFamily: getFontFamily('Roboto', '700'),
+          fontFamily: 'Roboto',
+          fontWeight: '700',
           marginLeft: wp(3),
         }}>
         Packing Process

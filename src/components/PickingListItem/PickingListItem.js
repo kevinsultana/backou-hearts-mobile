@@ -1,6 +1,5 @@
 import {FlatList, StyleSheet, Text, TouchableOpacity, View} from 'react-native';
 import React from 'react';
-import {getFontFamily} from '../../../assets/fonts/helper';
 import Gap from '../Gap';
 import {Checkbox} from 'react-native-paper';
 import Globalstyle from '../../style/globalstyle';
@@ -58,7 +57,7 @@ export default function PickingListItem({data, onCheckItem, checkedItems}) {
               <Text
                 style={{
                   fontSize: wp(3),
-                  fontFamily: getFontFamily('Roboto'),
+                  fontFamily: 'Roboto',
                   fontWeight: '400',
                   color: Globalstyle.placeholderTextColor,
                 }}>
@@ -107,13 +106,13 @@ const styles = StyleSheet.create({
   },
   textDate: {
     fontSize: wp(3),
-    fontFamily: getFontFamily('Roboto'),
+    fontFamily: 'Roboto',
     fontWeight: '400',
     color: Globalstyle.blackColor,
   },
   textOrderNumber: {
     fontSize: wp(3.5),
-    fontfamily: getFontFamily('Roboto'),
+    fontFamily: 'Roboto',
     fontWeight: '700',
     color: Globalstyle.blackColor,
   },

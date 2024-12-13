@@ -1,7 +1,6 @@
 import React, {useState} from 'react';
 import {StyleSheet, Text, View} from 'react-native';
 import {Dropdown} from 'react-native-element-dropdown';
-import {getFontFamily} from '../../../assets/fonts/helper';
 
 import Globalstyle from '../../style/globalstyle';
 import {
@@ -90,16 +89,19 @@ const styles = StyleSheet.create({
     zIndex: 1,
     fontSize: 12,
     paddingHorizontal: 3,
-    fontFamily: getFontFamily('Roboto', '400'),
+    fontFamily: 'Roboto',
+    fontWeight: '400',
   },
   placeholderStyle: {
     fontSize: widthPercentageToDP(3),
-    fontFamily: getFontFamily('Roboto', '400'),
+    fontFamily: 'Roboto',
+    fontWeight: '400',
     color: '#B1B1B1',
   },
   selectedTextStyle: {
     fontSize: widthPercentageToDP(3),
-    fontFamily: getFontFamily('Roboto', '400'),
+    fontFamily: 'Roboto',
+    fontWeight: '400',
   },
   iconStyle: {
     width: 20,
@@ -108,7 +110,8 @@ const styles = StyleSheet.create({
   inputSearchStyle: {
     height: 40,
     fontSize: 12,
-    fontFamily: getFontFamily('Roboto', '400'),
+    fontFamily: 'Roboto',
+    fontWeight: '400',
     color: 'aqua',
   },
 });

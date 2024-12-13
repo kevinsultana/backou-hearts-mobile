@@ -1,6 +1,5 @@
 import {StyleSheet, Text, View} from 'react-native';
 import React from 'react';
-import {getFontFamily} from '../../../assets/fonts/helper';
 import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
@@ -27,10 +26,12 @@ export default function TextHeader({type, title, color = 'black'}) {
 const styles = StyleSheet.create({
   textHeader1: {
     fontSize: hp(2),
-    fontFamily: getFontFamily('Roboto', '700'),
+    fontFamily: 'Roboto',
+    fontWeight: '700',
   },
   textHeader2: {
     fontSize: hp(1.6),
-    fontFamily: getFontFamily('Roboto', '400'),
+    fontFamily: 'Roboto',
+    fontWeight: '400',
   },
 });

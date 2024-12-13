@@ -7,7 +7,6 @@ import {
   View,
 } from 'react-native';
 import React from 'react';
-import {getFontFamily} from '../../../assets/fonts/helper';
 import Gap from '../Gap';
 import Globalstyle from '../../style/globalstyle';
 import {
@@ -43,7 +42,7 @@ export default function PackingListItem({data, onPressLihat}) {
           <Text
             style={{
               fontSize: hp(1.5),
-              fontFamily: getFontFamily('Roboto'),
+              fontFamily: 'Roboto',
               fontWeight: '400',
               color:
                 item.PackListStatusDesc === 'Close'
@@ -115,7 +114,8 @@ export default function PackingListItem({data, onPressLihat}) {
         <Text
           style={{
             fontSize: hp(1.6),
-            fontFamily: getFontFamily('Roboto'),
+            fontFamily: 'Roboto',
+            fontWeight: '400',
             textAlign: 'center',
           }}>
           Data Belum Tersedia,
@@ -123,7 +123,8 @@ export default function PackingListItem({data, onPressLihat}) {
         <Text
           style={{
             fontSize: hp(1.6),
-            fontFamily: getFontFamily('Roboto'),
+            fontFamily: 'Roboto',
+            fontWeight: '400',
             textAlign: 'center',
           }}>
           Silakan Buat Item Packing Terlebih Dahulu
@@ -150,7 +151,7 @@ export default function PackingListItem({data, onPressLihat}) {
 const styles = StyleSheet.create({
   btnEdit: {
     fontSize: hp(1.5),
-    fontFamily: getFontFamily('Roboto'),
+    fontFamily: 'Roboto',
     fontWeight: '400',
     color: Globalstyle.redColor,
   },
@@ -161,13 +162,13 @@ const styles = StyleSheet.create({
   },
   textDate: {
     fontSize: hp(1.5),
-    fontFamily: getFontFamily('Roboto'),
+    fontFamily: 'Roboto',
     fontWeight: '400',
     color: 'black',
   },
   textOrderNumber: {
     fontSize: hp(2),
-    fontfamily: getFontFamily('Roboto'),
+    fontFamily: 'Roboto',
     fontWeight: '700',
     color: 'black',
   },

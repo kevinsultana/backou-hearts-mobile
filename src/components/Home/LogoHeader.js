@@ -1,6 +1,5 @@
 import {Image, StyleSheet, Text, View} from 'react-native';
 import React from 'react';
-import {getFontFamily} from '../../../assets/fonts/helper';
 import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
@@ -22,7 +21,8 @@ export default function LogoHeader() {
           style={{
             fontSize: hp(1.5),
             color: 'black',
-            fontFamily: getFontFamily('Roboto', '400'),
+            fontFamily: 'Roboto',
+            fontWeight: '400',
           }}>
           Welcome,
         </Text>
@@ -30,7 +30,8 @@ export default function LogoHeader() {
           style={{
             fontSize: hp(2),
             color: 'black',
-            fontFamily: getFontFamily('Roboto', '700'),
+            fontFamily: 'Roboto',
+            fontWeight: '700',
           }}>
           Ery Wibowo
         </Text>

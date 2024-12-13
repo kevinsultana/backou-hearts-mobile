@@ -7,7 +7,6 @@ import {
   View,
 } from 'react-native';
 import React, {useState} from 'react';
-import {getFontFamily} from '../../../assets/fonts/helper';
 // import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import Icon from 'react-native-vector-icons/Octicons';
 
@@ -287,7 +286,7 @@ const styles = StyleSheet.create({
   modalTitle: {
     fontWeight: '700',
     fontSize: hp(2.5),
-    fontFamily: getFontFamily('Roboto'),
+    fontFamily: 'Roboto',
     color: 'black',
   },
   resetText: {
@@ -301,9 +300,9 @@ const styles = StyleSheet.create({
   },
   sectionTitle: {
     fontSize: hp(1.8),
-    fontFamily: getFontFamily('Roboto'),
-    color: 'black',
+    fontFamily: 'Roboto',
     fontWeight: '400',
+    color: 'black',
   },
   radioGroup: {
     marginVertical: hp(1.2),

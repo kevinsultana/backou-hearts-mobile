@@ -1,7 +1,6 @@
 import {StyleSheet, Text, TouchableOpacity, View} from 'react-native';
 import React from 'react';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
-import {getFontFamily} from '../../../assets/fonts/helper';
 import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
@@ -27,7 +26,8 @@ export default function MenuNavigation({icon, title, onPress}) {
           style={{
             textAlign: 'center',
             fontSize: hp(1.5),
-            fontFamily: getFontFamily('Roboto', '400'),
+            fontFamily: 'Roboto',
+            fontWeight: '400',
             color: 'black',
           }}>
           {title}
