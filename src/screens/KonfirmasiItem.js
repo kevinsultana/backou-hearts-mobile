@@ -22,6 +22,7 @@ import ModalKonfirmasi from '../components/ModalKonfirmasi/ModalKonfirmasi';
 import APIURL from '../API/APIURL';
 import APIUserInfo from '../API/APIUserInfo';
 import Globalstyle from '../style/globalstyle';
+import {isAxiosError} from 'axios';
 
 export default function KonfirmasiItem({navigation, route}) {
   const {checkedItemsData} = route.params || [];
@@ -209,6 +210,7 @@ export default function KonfirmasiItem({navigation, route}) {
           'Apabila Anda Yakin Telah Mengambil Seluruh Item Yang Ada Pada Dokumen'
         }
         onPressConfirm={() => {
+          setModalKonfirmasi(false);
           navigation.navigate('Konsolidasi', {
             dataItems: updatedItems,
             pickingSummaryData: checkedItemsData,
