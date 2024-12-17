@@ -42,10 +42,10 @@ export default function ModalPrinterSelect({
   const wp = widthPercentageToDP;
   const hp = heightPercentageToDP;
 
-  //   console.log('pairedDevices', JSON.stringify(pairedDevices, null, 2));
-  //   console.log('foundDs', JSON.stringify(foundDs, null, 2));
-  //   console.log('bleOpend', bleOpend);
-  //   console.log(name);
+    // console.log('pairedDevices', JSON.stringify(pairedDevices, null, 2));
+    // console.log('foundDs', JSON.stringify(foundDs, null, 2));
+    // console.log('bleOpend', bleOpend);
+    // console.log(name);
   // console.log(boundAddress);
 
   useEffect(() => {
@@ -179,36 +179,41 @@ export default function ModalPrinterSelect({
   );
 
   const scan = useCallback(() => {
-    try {
-      async function blueTooth() {
-        const permissions = {
-          title: 'My Hino meminta izin untuk mengakses bluetooth',
-          message:
-            'My Hino memerlukan akses ke bluetooth untuk proses koneksi ke bluetooth printer',
-          buttonNeutral: 'Lain Waktu',
-          buttonNegative: 'Tidak',
-          buttonPositive: 'Boleh',
-        };
+    if (Platform.OS === 'android') {
+      try {
+        async function blueTooth() {
+          const permissions = {
+            title: 'My Hino meminta izin untuk mengakses bluetooth',
+            message:
+              'My Hino memerlukan akses ke bluetooth untuk proses koneksi ke bluetooth printer',
+            buttonNeutral: 'Lain Waktu',
+            buttonNegative: 'Tidak',
+            buttonPositive: 'Boleh',
+          };
 
-        const bluetoothConnectGranted = await PermissionsAndroid.request(
-          PermissionsAndroid.PERMISSIONS.BLUETOOTH_CONNECT,
-          permissions,
-        );
-        if (bluetoothConnectGranted === PermissionsAndroid.RESULTS.GRANTED) {
-          const bluetoothScanGranted = await PermissionsAndroid.request(
-            PermissionsAndroid.PERMISSIONS.BLUETOOTH_SCAN,
+          const bluetoothConnectGranted = await PermissionsAndroid.request(
+            PermissionsAndroid.PERMISSIONS.BLUETOOTH_CONNECT,
             permissions,
           );
-          if (bluetoothScanGranted === PermissionsAndroid.RESULTS.GRANTED) {
-            scanDevices();
+          if (bluetoothConnectGranted === PermissionsAndroid.RESULTS.GRANTED) {
+            const bluetoothScanGranted = await PermissionsAndroid.request(
+              PermissionsAndroid.PERMISSIONS.BLUETOOTH_SCAN,
+              permissions,
+            );
+            if (bluetoothScanGranted === PermissionsAndroid.RESULTS.GRANTED) {
+              scanDevices();
+            }
+          } else {
+            // ignore akses ditolak
           }
-        } else {
-          // ignore akses ditolak
         }
+        blueTooth();
+      } catch (err) {
+        console.warn(err);
       }
-      blueTooth();
-    } catch (err) {
-      console.warn(err);
+    } else {
+      // For iOS, handle scanning logic here
+      scanDevices();
     }
   }, [scanDevices]);
 
@@ -229,7 +234,7 @@ export default function ModalPrinterSelect({
 
   const unPair = address => {
     setLoading(true);
-    BluetoothManager.unpaire(address).then(
+    BluetoothManager.unPair(address).then(
       s => {
         setLoading(false);
         setBoundAddress('');
@@ -269,11 +274,11 @@ export default function ModalPrinterSelect({
 
   return (
     <Modal
-      animationType="fade"
+      animationType="slide"
       transparent={false}
       visible={modalVisible}
       onRequestClose={onPressVisible}>
-      <View style={{flex: 1}}>
+      <SafeAreaView style={{flex: 1}}>
         <HeaderBar
           onPress={() => {
             onPressVisible;
@@ -363,7 +368,7 @@ export default function ModalPrinterSelect({
           ) : null}
 
           <View style={{flex: 1}}>
-            {pairedDevices.map((item, index) => {
+            {foundDs.map((item, index) => {
               return (
                 <PrinterItemList
                   key={index}
@@ -377,6 +382,7 @@ export default function ModalPrinterSelect({
               );
             })}
           </View>
+          <Button title='scan' onPress={()=>scanDevices()} />
         </ScrollView>
         <View style={{marginHorizontal: wp(4), marginVertical: wp(3.5)}}>
           <BottomAction
@@ -387,7 +393,7 @@ export default function ModalPrinterSelect({
             onPress={onPress}
           />
         </View>
-      </View>
+      </SafeAreaView>
     </Modal>
   );
 }

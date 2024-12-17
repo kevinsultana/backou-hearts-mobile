@@ -23,6 +23,7 @@
     "react-native-fs": "^2.20.0",
     "react-native-image-resizer": "^1.4.5",
     "react-native-paper": "^5.12.5",
+    "react-native-permissions": "^5.2.1",
     "react-native-qrcode-svg": "^6.3.12",
     "react-native-reanimated": "^3.16.1",
     "react-native-reanimated-table": "^0.0.2",
@@ -31,7 +32,7 @@
     "react-native-screens": "^3.34.0",
     "react-native-svg": "^15.8.0",
     "react-native-vector-icons": "^10.2.0",
-    "react-native-view-shot": "^4.0.0",
+    "react-native-view-shot": "^4.0.3",
     "react-native-vision-camera": "^4.6.1"
   },
   "devDependencies": {

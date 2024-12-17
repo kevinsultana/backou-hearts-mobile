@@ -80,7 +80,7 @@ export default function PreviewQRCode({navigation, route}) {
     getPackingSummaryData();
   }, []);
 
-  const [modalSubmit, setModalSubmit] = useState(false);
+  const [modalSubmit, setModalSubmit] = useState(null);
   const [modalSukses, setModalSukses] = useState(false);
 
   return (
@@ -134,7 +134,7 @@ export default function PreviewQRCode({navigation, route}) {
           visible={modalSubmit}
           onPressVisible={() => setModalSubmit(false)}
           onPressConfirm={() => {
-            // setModalSubmit(false);
+            setModalSubmit(false);
             setModalSukses(true);
           }}
         />
