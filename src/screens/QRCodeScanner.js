@@ -7,6 +7,7 @@ import {
   ActivityIndicator,
   TouchableOpacity,
   Linking,
+  Platform,
 } from 'react-native';
 import React, {useState, useEffect} from 'react';
 import {
@@ -19,6 +20,7 @@ import {useIsFocused} from '@react-navigation/native';
 import Icon from 'react-native-vector-icons/MaterialIcons';
 import Gap from '../components/Gap';
 import Globalstyle from '../style/globalstyle';
+import {PERMISSIONS, check, request, RESULTS} from 'react-native-permissions';
 import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
@@ -32,13 +34,29 @@ export default function QRCodeScanner({navigation}) {
 
   async function checkCameraPermission() {
     try {
-      const granted = await PermissionsAndroid.request(
-        PermissionsAndroid.PERMISSIONS.CAMERA,
-      );
-      if (granted === PermissionsAndroid.RESULTS.GRANTED) {
-        setHasPermission(true);
-      } else {
-        console.log('Camera permission denied');
+      if (Platform.OS === 'android') {
+        const granted = await PermissionsAndroid.request(
+          PermissionsAndroid.PERMISSIONS.CAMERA,
+        );
+        if (granted === PermissionsAndroid.RESULTS.GRANTED) {
+          setHasPermission(true);
+        } else {
+          console.log('Camera permission denied');
+        }
+      } else if (Platform.OS === 'ios') {
+        const permissionStatus = await check(PERMISSIONS.IOS.CAMERA);
+        if (permissionStatus === RESULTS.GRANTED) {
+          setHasPermission(true);
+        } else if (permissionStatus === RESULTS.DENIED) {
+          const requestStatus = await request(PERMISSIONS.IOS.CAMERA);
+          if (requestStatus === RESULTS.GRANTED) {
+            setHasPermission(true);
+          } else {
+            setHasPermission(false);
+          }
+        } else {
+          setHasPermission(false);
+        }
       }
     } catch (error) {
       console.log('error check camera permission:', error);

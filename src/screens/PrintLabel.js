@@ -360,14 +360,14 @@
 //   },
 // });
 
-import {StyleSheet, Text, View} from 'react-native';
+import {SafeAreaView, StyleSheet, Text, View} from 'react-native';
 import React from 'react';
 
 export default function PrintLabel() {
   return (
-    <View>
+    <SafeAreaView>
       <Text>PrintLabel</Text>
-    </View>
+    </SafeAreaView>
   );
 }
 

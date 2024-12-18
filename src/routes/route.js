@@ -1,21 +1,21 @@
 import {createNativeStackNavigator} from '@react-navigation/native-stack';
 
-import SplashScreen from '../Screens/SplashScreen';
-import Login from '../Screens/Login';
-import PackingList from '../Screens/PackingList';
-import PickingList from '../Screens/PickingList';
-import ForgotPassword from '../Screens/ForgotPassword';
-import VerificationCode from '../Screens/VerificationCode';
-import KonfirmasiItem from '../Screens/KonfirmasiItem';
-import Konsolidasi from '../Screens/Konsolidasi';
-import PrintLabel from '../Screens/PrintLabel';
-import QRCodeScanner from '../Screens/QRCodeScanner';
-import PrintLabelStock from '../Screens/PrintLabelStock';
-import ProcessPacking from '../Screens/ProcessPacking';
-import PreviewPacking from '../Screens/PreviewPacking';
-import PreviewQRCode from '../Screens/PreviewQRCode';
-import PrintPackagingLabel from '../Screens/PrintPackagingLabel';
-import Home from '../Screens/Home';
+import PackingList from '../screens/PackingList';
+import PickingList from '../screens/PickingList';
+import ForgotPassword from '../screens/ForgotPassword';
+import VerificationCode from '../screens/VerificationCode';
+import KonfirmasiItem from '../screens/KonfirmasiItem';
+import Konsolidasi from '../screens/Konsolidasi';
+import PrintLabel from '../screens/PrintLabel';
+import QRCodeScanner from '../screens/QRCodeScanner';
+import PrintLabelStock from '../screens/PrintLabelStock';
+import ProcessPacking from '../screens/ProcessPacking';
+import PreviewPacking from '../screens/PreviewPacking';
+import PreviewQRCode from '../screens/PreviewQRCode';
+import PrintPackagingLabel from '../screens/PrintPackagingLabel';
+import Home from '../screens/Home';
+import SplashScreen from '../screens/SplashScreen';
+import Login from '../screens/Login';
 
 export default function Navigator() {
   const Stack = createNativeStackNavigator();
@@ -42,62 +42,106 @@ export default function Navigator() {
         component={VerificationCode}
       />
       <Stack.Screen
-        options={{headerShown: false}}
+        options={{headerShown: false, statusBarStyle: 'dark'}}
         name="Home"
         component={Home}
       />
       <Stack.Screen
-        options={{headerShown: false, statusBarColor: '#BE071C'}}
+        options={{
+          headerShown: false,
+          statusBarBackgroundColor: '#BE071C',
+          statusBarStyle: 'dark',
+        }}
         name="PackingList"
         component={PackingList}
       />
       <Stack.Screen
-        options={{headerShown: false, statusBarColor: '#BE071C'}}
+        options={{
+          headerShown: false,
+          statusBarBackgroundColor: '#BE071C',
+          statusBarStyle: 'dark',
+        }}
         name="PickingList"
         component={PickingList}
       />
       <Stack.Screen
-        options={{headerShown: false, statusBarColor: '#BE071C'}}
+        options={{
+          headerShown: false,
+          statusBarBackgroundColor: '#BE071C',
+          statusBarStyle: 'dark',
+        }}
         name="KonfirmasiItem"
         component={KonfirmasiItem}
       />
       <Stack.Screen
-        options={{headerShown: false, statusBarColor: '#BE071C'}}
+        options={{
+          headerShown: false,
+          statusBarBackgroundColor: '#BE071C',
+          statusBarStyle: 'dark',
+        }}
         name="Konsolidasi"
         component={Konsolidasi}
       />
       <Stack.Screen
-        options={{headerShown: false, statusBarColor: '#BE071C'}}
+        options={{
+          headerShown: false,
+          statusBarBackgroundColor: '#BE071C',
+          statusBarStyle: 'dark',
+        }}
         name="PrintLabel"
         component={PrintLabel}
       />
       <Stack.Screen
-        options={{headerShown: false, statusBarColor: '#BE071C'}}
+        options={{
+          headerShown: false,
+          statusBarBackgroundColor: '#BE071C',
+          statusBarStyle: 'dark',
+        }}
         name="QRCodeScanner"
         component={QRCodeScanner}
       />
       <Stack.Screen
-        options={{headerShown: false, statusBarColor: '#BE071C'}}
+        options={{
+          headerShown: false,
+          statusBarBackgroundColor: '#BE071C',
+          statusBarStyle: 'dark',
+        }}
         name="PrintLabelStock"
         component={PrintLabelStock}
       />
       <Stack.Screen
-        options={{headerShown: false, statusBarColor: '#BE071C'}}
+        options={{
+          headerShown: false,
+          statusBarBackgroundColor: '#BE071C',
+          statusBarStyle: 'dark',
+        }}
         name="ProcessPacking"
         component={ProcessPacking}
       />
       <Stack.Screen
-        options={{headerShown: false, statusBarColor: '#BE071C'}}
+        options={{
+          headerShown: false,
+          statusBarBackgroundColor: '#BE071C',
+          statusBarStyle: 'dark',
+        }}
         name="PreviewPacking"
         component={PreviewPacking}
       />
       <Stack.Screen
-        options={{headerShown: false, statusBarColor: '#BE071C'}}
+        options={{
+          headerShown: false,
+          statusBarBackgroundColor: '#BE071C',
+          statusBarStyle: 'dark',
+        }}
         name="PreviewQRCode"
         component={PreviewQRCode}
       />
       <Stack.Screen
-        options={{headerShown: false, statusBarColor: '#BE071C'}}
+        options={{
+          headerShown: false,
+          statusBarBackgroundColor: '#BE071C',
+          statusBarStyle: 'dark',
+        }}
         name="PrintPackagingLabel"
         component={PrintPackagingLabel}
       />

@@ -6,6 +6,7 @@ import {
   TextInput,
   ScrollView,
   ActivityIndicator,
+  SafeAreaView,
 } from 'react-native';
 import React, {useCallback, useRef, useState} from 'react';
 import HeaderBar from '../components/HeaderBar/HeaderBar';
@@ -141,133 +142,135 @@ export default function PrintLabelStock({navigation}) {
 
   return (
     <ScrollView>
-      <View style={{flex: 1}}>
-        <HeaderBar onPress={() => navigation.goBack()} />
-        <Text
-          style={{
-            textAlign: 'center',
-            fontWeight: '900',
-            color: 'red',
-            fontSize: 20,
-            backgroundColor: 'black',
-            paddingVertical: 5,
-          }}>
-          ESC PRINTER ONLY
-        </Text>
-        <Gap height={5} />
-        <TextInput
-          placeholder="Nama Barang QR COde"
-          value={namaQRCode}
-          onChangeText={text => setNamaQRCode(text)}
-          style={{borderWidth: 3}}
-        />
-        <Gap height={5} />
-        <Button
-          title="Generate QR Code"
-          onPress={handleGenerateQRCode}
-          disabled={!namaQRCode}
-        />
-        <Gap height={5} />
+      <SafeAreaView>
+        <View style={{flex: 1}}>
+          <HeaderBar onPress={() => navigation.goBack()} />
+          <Text
+            style={{
+              textAlign: 'center',
+              fontWeight: '900',
+              color: 'red',
+              fontSize: 20,
+              backgroundColor: 'black',
+              paddingVertical: 5,
+            }}>
+            ESC PRINTER ONLY
+          </Text>
+          <Gap height={5} />
+          <TextInput
+            placeholder="Nama Barang QR COde"
+            value={namaQRCode}
+            onChangeText={text => setNamaQRCode(text)}
+            style={{borderWidth: 3}}
+          />
+          <Gap height={5} />
+          <Button
+            title="Generate QR Code"
+            onPress={handleGenerateQRCode}
+            disabled={!namaQRCode}
+          />
+          <Gap height={5} />
 
-        <ViewShot style={{backgroundColor: 'white'}} ref={viewRefQR}>
-          <View
-            style={{
-              backgroundColor: 'white',
-              alignItems: 'center',
-              flexDirection: 'row',
-              borderWidth: 3,
-              borderColor: 'black',
-              padding: 10,
-            }}>
-            <QRCode value={generatedQRCode} size={100} />
-            <Text
+          <ViewShot style={{backgroundColor: 'white'}} ref={viewRefQR}>
+            <View
               style={{
-                marginLeft: 20,
-                fontSize: 32,
-                color: 'black',
-                fontFamily: 'Roboto',
-                fontWeight: 'bold',
+                backgroundColor: 'white',
+                alignItems: 'center',
+                flexDirection: 'row',
+                borderWidth: 3,
+                borderColor: 'black',
+                padding: 10,
               }}>
-              {generatedQRCode}
-            </Text>
-          </View>
-        </ViewShot>
-        <View style={{height: 10}} />
-        <Button
-          title="Print QR Code"
-          onPress={PrintLabelQR}
-          disabled={!allowPrint}
-        />
-        <Gap height={10} />
-        <TextInput
-          placeholder="Kode Barang barcode"
-          value={kodeBarCode}
-          onChangeText={text => setKodeBarCode(text)}
-          style={{borderWidth: 3}}
-        />
-        <TextInput
-          placeholder="Nama Barang barcode"
-          value={namaBarCode}
-          onChangeText={text => setNamaBarCode(text)}
-          style={{borderWidth: 3}}
-        />
-        <Gap height={5} />
-        <Button
-          title="Generate Barcode"
-          onPress={handleGenerateBarCode}
-          disabled={!namaBarCode || !kodeBarCode}
-        />
-        <Gap height={5} />
-        <ViewShot ref={viewRefBarCode}>
-          <View
-            style={{
-              alignItems: 'center',
-              borderWidth: 3,
-              borderColor: 'black',
-              padding: 10,
-              justifyContent: 'center',
-              backgroundColor: 'white',
-            }}>
-            <Text
+              <QRCode value={generatedQRCode} size={100} />
+              <Text
+                style={{
+                  marginLeft: 20,
+                  fontSize: 32,
+                  color: 'black',
+                  fontFamily: 'Roboto',
+                  fontWeight: 'bold',
+                }}>
+                {generatedQRCode}
+              </Text>
+            </View>
+          </ViewShot>
+          <View style={{height: 10}} />
+          <Button
+            title="Print QR Code"
+            onPress={PrintLabelQR}
+            disabled={!allowPrint}
+          />
+          <Gap height={10} />
+          <TextInput
+            placeholder="Kode Barang barcode"
+            value={kodeBarCode}
+            onChangeText={text => setKodeBarCode(text)}
+            style={{borderWidth: 3}}
+          />
+          <TextInput
+            placeholder="Nama Barang barcode"
+            value={namaBarCode}
+            onChangeText={text => setNamaBarCode(text)}
+            style={{borderWidth: 3}}
+          />
+          <Gap height={5} />
+          <Button
+            title="Generate Barcode"
+            onPress={handleGenerateBarCode}
+            disabled={!namaBarCode || !kodeBarCode}
+          />
+          <Gap height={5} />
+          <ViewShot ref={viewRefBarCode}>
+            <View
               style={{
-                fontSize: 32,
-                color: 'black',
-                fontFamily: 'Roboto',
-                fontWeight: 'bold',
+                alignItems: 'center',
+                borderWidth: 3,
+                borderColor: 'black',
+                padding: 10,
+                justifyContent: 'center',
+                backgroundColor: 'white',
               }}>
-              {generatedBarCode}
-            </Text>
-            <Text
-              style={{
-                fontSize: 22,
-                color: 'black',
-                fontFamily: 'Roboto',
-                fontWeight: 'medium',
-              }}>
-              {generatedNameBarCode}
-            </Text>
-            <Barcode value={generatedBarCode} height={50} maxWidth={280} />
-          </View>
-        </ViewShot>
-        <Gap height={5} />
-        <Button
-          title="Print BarCode"
-          onPress={PrintLabelBarCode}
-          disabled={!allowPrint}
-        />
-        <Button
-          title="Connect To Printer"
-          onPress={() => setModalPrinterSelect(true)}
-        />
-        <ModalPrinterSelect
-          modalVisible={modalPrinterSelect}
-          onPressVisible={() => setModalPrinterSelect(false)}
-          onPress={() => {
-            setModalPrinterSelect(false);
-          }}
-          connectionStatus={handleConnectionStatus}
-        />
-      </View>
+              <Text
+                style={{
+                  fontSize: 32,
+                  color: 'black',
+                  fontFamily: 'Roboto',
+                  fontWeight: 'bold',
+                }}>
+                {generatedBarCode}
+              </Text>
+              <Text
+                style={{
+                  fontSize: 22,
+                  color: 'black',
+                  fontFamily: 'Roboto',
+                  fontWeight: 'medium',
+                }}>
+                {generatedNameBarCode}
+              </Text>
+              <Barcode value={generatedBarCode} height={50} maxWidth={280} />
+            </View>
+          </ViewShot>
+          <Gap height={5} />
+          <Button
+            title="Print BarCode"
+            onPress={PrintLabelBarCode}
+            disabled={!allowPrint}
+          />
+          <Button
+            title="Connect To Printer"
+            onPress={() => setModalPrinterSelect(true)}
+          />
+          <ModalPrinterSelect
+            modalVisible={modalPrinterSelect}
+            onPressVisible={() => setModalPrinterSelect(false)}
+            onPress={() => {
+              setModalPrinterSelect(false);
+            }}
+            connectionStatus={handleConnectionStatus}
+          />
+        </View>
+      </SafeAreaView>
     </ScrollView>
   );
 }
