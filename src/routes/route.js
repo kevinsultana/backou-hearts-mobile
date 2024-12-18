@@ -42,7 +42,11 @@ export default function Navigator() {
         component={VerificationCode}
       />
       <Stack.Screen
-        options={{headerShown: false, statusBarStyle: 'dark'}}
+        options={{
+          headerShown: false,
+          statusBarBackgroundColor: 'white',
+          statusBarStyle: 'dark',
+        }}
         name="Home"
         component={Home}
       />
