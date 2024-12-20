@@ -23,7 +23,7 @@ export default function PackingListItem({data, onPressLihat}) {
     const year = date.getFullYear();
     const formattedDate = `${day} ${month} ${year}`;
 
-    const quantity = item.QtyPack;
+    const quantity = item.TotalQtyPack;
     const formattedQuantity = Math.floor(quantity);
 
     return (
@@ -87,7 +87,7 @@ export default function PackingListItem({data, onPressLihat}) {
           <TouchableOpacity>
             <Text style={styles.btnEdit}>Ubah</Text>
           </TouchableOpacity>
-          <TouchableOpacity onPress={onPressLihat}>
+          <TouchableOpacity onPress={() => onPressLihat(item)}>
             <Text style={styles.btnEdit}>Lihat</Text>
           </TouchableOpacity>
         </View>

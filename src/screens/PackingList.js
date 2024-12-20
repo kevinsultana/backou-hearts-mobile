@@ -1,5 +1,5 @@
 import {ActivityIndicator, SafeAreaView, StyleSheet, View} from 'react-native';
-import React, {useEffect, useState} from 'react';
+import React, {useContext, useEffect, useState} from 'react';
 import HeaderBar from '../components/HeaderBar/HeaderBar';
 import SearchBar from '../components/SearchBar/SearchBar';
 import DataPicker from '../components/DataPicker/DataPicker';
@@ -14,8 +14,9 @@ import {
 import Globalstyle from '../style/globalstyle';
 import {isAxiosError} from 'axios';
 import APIURL from '../API/APIURL';
-import APIHeadersPacking from '../API/APIHeaders';
 import APIUserInfo from '../API/APIUserInfo';
+import APIHeaders from '../API/APIHeaders';
+import {GlobalContext} from '../context/GlobalContext';
 
 export default function PackingList({navigation}) {
   const [modalFilter, setModalFilter] = useState(false);
@@ -33,10 +34,19 @@ export default function PackingList({navigation}) {
 
   const sortDataPackingList = (data, field, order) => {
     return data.sort((a, b) => {
-      const valA =
-        field === 'Tanggal Packing' ? new Date(a.PackListDate) : a.CustomerName;
-      const valB =
-        field === 'Tanggal Packing' ? new Date(b.PackListDate) : b.CustomerName;
+      let valA, valB;
+
+      if (field === 'PackListDate') {
+        valA = new Date(a.PackListDate);
+        valB = new Date(b.PackListDate);
+      } else if (field === 'PackListDocNo') {
+        valA = a.PackListDocNo.toLowerCase();
+        valB = b.PackListDocNo.toLowerCase();
+      } else if (field === 'CustomerName') {
+        valA = a.CustomerName.toLowerCase();
+        valB = b.CustomerName.toLowerCase();
+      }
+
       if (order === 'A-Z') return valA > valB ? 1 : -1;
       else return valA < valB ? 1 : -1;
     });
@@ -71,11 +81,7 @@ export default function PackingList({navigation}) {
           UserInfo: [APIUserInfo],
         },
         {
-          headers: {
-            id: 'hmsi',
-            Pwd: 'hmsi:hmsipassword123',
-            ProcFlag: 'GetPackingListSummaryRegister',
-          },
+          headers: APIHeaders.APIHeaders.packingSummary,
         },
       );
       const fetchedData = response.data.GetPackingListSummaryRegisterResult;
@@ -117,6 +123,9 @@ export default function PackingList({navigation}) {
     }
   }, [filterField, filterOption]);
 
+  // const [first, setfirst] = useState({});
+  // console.log('first', first);
+
   return (
     <SafeAreaView style={styles.screen}>
       {/* header Navigation */}
@@ -153,7 +162,10 @@ export default function PackingList({navigation}) {
         )}
         <PackingListItem
           data={filteredData}
-          onPressLihat={() => navigation.navigate('PickingList')}
+          onPressLihat={
+            () => navigation.navigate('PickingList')
+            //  data => setfirst(data)
+          }
         />
       </View>
 

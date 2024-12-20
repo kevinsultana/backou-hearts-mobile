@@ -1,7 +1,7 @@
-const APIHeadersPacking = {
+const APIHeadersPackingSummary = {
   id: 'hmsi',
   Pwd: 'hmsi:hmsipassword123',
-  ProcFlag: 'GetPackingListRegister',
+  ProcFlag: 'GetPackingListSummaryRegister',
 };
 
 const APIHeadersPicking = {
@@ -10,4 +10,17 @@ const APIHeadersPicking = {
   ProcFlag: 'GetPickingListRegister',
 };
 
-export default {APIHeadersPacking, APIHeadersPicking};
+const APIHeaders = {
+  packingSummary: {
+    id: 'hmsi',
+    Pwd: 'hmsi:hmsipassword123',
+    ProcFlag: 'GetPackingListSummaryRegister',
+  },
+  pickingSummary: {
+    id: 'hmsi',
+    Pwd: 'hmsi:hmsipassword123',
+    ProcFlag: 'GetPickingListRegister',
+  },
+};
+
+export default {APIHeadersPackingSummary, APIHeadersPicking, APIHeaders};

@@ -10,9 +10,7 @@ import React from 'react';
 import LogoApps from '../components/LogoApps';
 import FormInput from '../components/FormInput';
 import Gap from '../components/Gap';
-import Motto from '../components/Motto';
 import LoginBtn from '../components/LoginBtn/LoginBtn';
-import LogoHino from '../components/LogoHino';
 import Globalstyle from '../style/globalstyle';
 import BottomLogo from '../components/BottomLogo/BottomLogo';
 import {

@@ -1,11 +1,14 @@
 import {NavigationContainer} from '@react-navigation/native';
 
 import Navigator from './routes/route';
+import {GlobalProvider} from './context/GlobalContext';
 
 export default function App() {
   return (
-    <NavigationContainer>
-      <Navigator />
-    </NavigationContainer>
+    <GlobalProvider>
+      <NavigationContainer>
+        <Navigator />
+      </NavigationContainer>
+    </GlobalProvider>
   );
 }
