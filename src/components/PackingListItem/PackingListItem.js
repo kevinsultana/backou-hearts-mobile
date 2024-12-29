@@ -15,6 +15,7 @@ import {
 } from 'react-native-responsive-screen';
 
 export default function PackingListItem({data, onPressLihat}) {
+  // console.log('data', JSON.stringify(data, null, 2));
   const renderItem = ({item}) => {
     const originalDate = item.PackListDate;
     const date = new Date(originalDate);
@@ -72,7 +73,7 @@ export default function PackingListItem({data, onPressLihat}) {
         </View>
         <View style={{flexDirection: 'row', justifyContent: 'space-between'}}>
           <Text style={styles.textDate}>
-            {item.DlvrCp} - {item.DlvrPhoneNo}
+            {item.CustomerName} - {item.DlvrPhoneNo}
           </Text>
           <Text style={styles.textDate}>{formattedQuantity} Quantity</Text>
         </View>

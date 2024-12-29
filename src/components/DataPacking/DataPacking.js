@@ -69,10 +69,11 @@ export default function DataPacking({
   };
 
   const handleDateChange = (event, selectedDate, index) => {
-    if (selectedDate) {
+    if (event.type === 'set' && selectedDate) {
       const formattedDate = selectedDate.toISOString().split('T')[0];
       handleInputChange(index, 'TanggalPengiriman', formattedDate);
     }
+    setDatePickerState({show: false, activeIndex: null});
   };
 
   // console.log(dataInput);
@@ -91,23 +92,37 @@ export default function DataPacking({
     {label: 'Cargo', value: 'Cargo'},
   ];
 
-  const [showDatePicker, setShowDatePicker] = useState(false);
-  const [datePicker, setDatePicker] = useState(new Date());
-
-  // console.log(datePicker);
-
-  const selectedDate = datePicker.toLocaleDateString('id-ID', {
-    year: 'numeric',
-    month: 'long',
-    day: 'numeric',
+  const [datePickerState, setDatePickerState] = useState({
+    show: false,
+    selectedDate: new Date(),
+    activeIndex: null,
   });
+  const showDatePicker = index => {
+    setDatePickerState({
+      show: true,
+      activeIndex: index,
+    });
+  };
+  // const [showDatePicker, setShowDatePicker] = useState(false);
+  // const [datePicker, setDatePicker] = useState(new Date());
 
-  const onChangeDate = (event, selectedDate, index) => {
-    if (selectedDate) {
-      const formattedDate = selectedDate.toISOString().split('T')[0];
-      handleInputChange(index, 'TanggalPengiriman', formattedDate);
+  // // console.log(datePicker);
+
+  // const selectedDate = datePicker.toLocaleDateString('id-ID', {
+  //   year: 'numeric',
+  //   month: 'long',
+  //   day: 'numeric',
+  // });
+
+  const onChangeDate = (event, date) => {
+    if (date) {
+      handleInputChange(
+        datePickerState.activeIndex,
+        'TanggalPengiriman',
+        date.toISOString().split('T')[0],
+      ); // Format ISO
     }
-    setShowDatePicker(false); // Tutup picker
+    setDatePickerState({show: false, activeIndex: null});
   };
 
   const renderItem = ({item, index}) => {
@@ -297,7 +312,7 @@ export default function DataPacking({
                   handleInputChange(index, 'TanggalPengiriman', value)
                 }
               />
-              <TouchableOpacity onPress={() => setShowDatePicker(true)}>
+              <TouchableOpacity onPress={() => showDatePicker(index)}>
                 <Icon
                   name="calendar-sharp"
                   size={wp(5)}
@@ -344,16 +359,6 @@ export default function DataPacking({
           </View>
         )}
 
-        {showDatePicker && (
-          <DateTimePicker
-            testID="dateTimePicker"
-            value={new Date(dataInputs[index]?.TanggalPengiriman || new Date())}
-            mode={'date'}
-            display="default"
-            onChange={(event, date) => onChangeDate(event, date, index)}
-          />
-        )}
-
         {/* action Btn */}
         {isCollapsed && (
           <View style={{marginVertical: wp(5)}}>
@@ -375,11 +380,30 @@ export default function DataPacking({
     );
   };
   return (
-    <FlatList
-      showsVerticalScrollIndicator={false}
-      data={dataPackingItem}
-      renderItem={renderItem}
-    />
+    <View>
+      <FlatList
+        showsVerticalScrollIndicator={false}
+        data={dataPackingItem}
+        renderItem={renderItem}
+      />
+      {datePickerState.show && (
+        <DateTimePicker
+          testID="dateTimePicker"
+          value={
+            dataInputs[datePickerState.activeIndex].TanggalPengiriman
+              ? new Date(
+                  dataInputs[datePickerState.activeIndex].TanggalPengiriman,
+                )
+              : new Date()
+          }
+          mode={'date'}
+          display="default"
+          onChange={(event, date) =>
+            handleDateChange(event, date, datePickerState.activeIndex)
+          }
+        />
+      )}
+    </View>
   );
 }
 

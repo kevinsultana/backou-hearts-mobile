@@ -127,7 +127,9 @@ export default function DataKonfirmasiItem({data, onUpdateQuantity}) {
                 }}>
                 <View style={{flex: 1}}>
                   <Text style={styles.itemName}>{item.ItemName}</Text>
-                  <Text style={styles.itemDetails}>{item.WhCode}</Text>
+                  <Text style={styles.itemDetails}>
+                    {item.LocationCode} - {item.WhCode}
+                  </Text>
                 </View>
                 <View
                   style={{

@@ -16,6 +16,7 @@ import PrintPackagingLabel from '../screens/PrintPackagingLabel';
 import Home from '../screens/Home';
 import SplashScreen from '../screens/SplashScreen';
 import Login from '../screens/Login';
+import NewPassword from '../screens/NewPassword';
 
 export default function Navigator() {
   const Stack = createNativeStackNavigator();
@@ -30,6 +31,11 @@ export default function Navigator() {
         options={{headerShown: false, statusBarHidden: true}}
         name="Login"
         component={Login}
+      />
+      <Stack.Screen
+        options={{headerShown: false, statusBarHidden: true}}
+        name="NewPassword"
+        component={NewPassword}
       />
       <Stack.Screen
         options={{headerShown: false, statusBarHidden: true}}

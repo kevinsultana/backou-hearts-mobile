@@ -128,7 +128,7 @@ export default function QRCodeScanner({navigation}) {
             device={device}
             isActive={isFocused}
             codeScanner={codeScanner}
-            onError={error => console.log('Camera error:', error)}
+            // onError={error => console.log('Camera error:', error)}
           />
           <View
             style={{

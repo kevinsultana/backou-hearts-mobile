@@ -63,7 +63,7 @@ export default function PickingList({navigation, route}) {
         '/pickinglistsummary/list',
         {
           CompanyCode: '104040000',
-          StartDate: todaysDate,
+          StartDate: lastWeekDate,
           EndDate: todaysDate,
           LastUpdateDate: '',
           PickingListDocNo: '',

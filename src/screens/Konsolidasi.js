@@ -42,6 +42,9 @@ export default function Konsolidasi({navigation, route}) {
 
   const [data, setData] = useState([]);
 
+  const [finishedKonsolidasi, setfinishedKonsolidasi] = useState([]);
+  // console.log('finished konsolidasi', finishedKonsolidasi);
+
   // console.log('data baru', JSON.stringify(data, null, 2));
 
   // console.log('data update konsolidasi', JSON.stringify(data, null, 2));
@@ -72,6 +75,7 @@ export default function Konsolidasi({navigation, route}) {
           visible={modalVisible}
           onPressVisible={() => setModalVisible(false)}
           konsolidasiData={data => setData(data)}
+          finishedKonsolidasi={data => setfinishedKonsolidasi(data)}
         />
       </View>
 
@@ -82,18 +86,23 @@ export default function Konsolidasi({navigation, route}) {
 
       {/* Bottom Action */}
       <View style={{marginHorizontal: wp(4), marginVertical: wp(3.5)}}>
-        <BottomAction
-          backBtn={true}
-          textAction={'Confirm Data Packing'}
-          onPressBackBtn={() => navigation.goBack()}
-          onPress={() =>
-            navigation.navigate('ProcessPacking', {
-              dataPacking: data,
-              dataItems: dataItems,
-              pickingSummaryData: pickingSummaryData,
-            })
-          }
-        />
+        {data.length === 0 ? (
+          <View />
+        ) : (
+          <BottomAction
+            backBtn={true}
+            textAction={'Confirm Data Packing'}
+            onPressBackBtn={() => navigation.goBack()}
+            disabled={finishedKonsolidasi.length > 0}
+            onPress={() =>
+              navigation.navigate('ProcessPacking', {
+                dataPacking: data,
+                dataItems: dataItems,
+                pickingSummaryData: pickingSummaryData,
+              })
+            }
+          />
+        )}
       </View>
     </SafeAreaView>
   );

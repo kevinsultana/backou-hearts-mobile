@@ -27,6 +27,8 @@ export default function PackingList({navigation}) {
   const [filterOption, setFilterOption] = useState(null);
   const [filterField, setFilterField] = useState(null);
 
+  const {setPackingListSummary} = useContext(GlobalContext);
+
   const handleSelectFilter = (sortOption, sortField) => {
     setFilterOption(sortOption);
     setFilterField(sortField);
@@ -87,12 +89,13 @@ export default function PackingList({navigation}) {
       const fetchedData = response.data.GetPackingListSummaryRegisterResult;
       setDataPackingList(fetchedData);
       setFilteredData(fetchedData);
+      setPackingListSummary(fetchedData);
       setLoading(false);
     } catch (error) {
       setLoading(false);
 
       if (isAxiosError(error)) {
-        console.log('error axios', error.response);
+        console.log('error axios', error);
       } else console.log('error syntax', error);
     }
   };

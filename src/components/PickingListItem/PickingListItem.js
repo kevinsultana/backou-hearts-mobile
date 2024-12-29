@@ -9,6 +9,7 @@ import {
 } from 'react-native-responsive-screen';
 
 export default function PickingListItem({data, onCheckItem, checkedItems}) {
+  // console.log(JSON.stringify(data, null, 2));
   const renderItem = ({item, index}) => {
     const originalDate = item.PickingListDate;
     const date = new Date(originalDate);
@@ -66,7 +67,9 @@ export default function PickingListItem({data, onCheckItem, checkedItems}) {
             </View>
 
             <View style={styles.detailContainer}>
-              <Text style={styles.textDate}>{item.CustomerName}</Text>
+              <Text style={styles.textCustomer}>
+                {item.TransactionName} - {item.CustomerName}
+              </Text>
               <Text style={styles.textDate}>{item.TotalPickingLine} Item</Text>
             </View>
             <View
@@ -100,6 +103,14 @@ export default function PickingListItem({data, onCheckItem, checkedItems}) {
 }
 
 const styles = StyleSheet.create({
+  textCustomer: {
+    fontSize: wp(3),
+    fontFamily: 'Roboto',
+    fontWeight: '400',
+    color: Globalstyle.blackColor,
+    flex: 1,
+    marginRight: wp(3),
+  },
   detailContainer: {
     flexDirection: 'row',
     justifyContent: 'space-between',

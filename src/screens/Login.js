@@ -1,4 +1,5 @@
 import {
+  ActivityIndicator,
   SafeAreaView,
   ScrollView,
   StyleSheet,
@@ -6,7 +7,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import React from 'react';
+import React, {useState} from 'react';
 import LogoApps from '../components/LogoApps';
 import FormInput from '../components/FormInput';
 import Gap from '../components/Gap';
@@ -19,6 +20,18 @@ import {
 } from 'react-native-responsive-screen';
 
 export default function Login({navigation}) {
+  const [userName, setUserName] = useState('');
+  const [password, setPassword] = useState('');
+  const [loading, setLoading] = useState(false);
+
+  const login = async () => {
+    setLoading(true);
+    setTimeout(() => {
+      setLoading(false);
+      navigation.navigate('Home');
+    }, 2000);
+  };
+
   return (
     <SafeAreaView style={{flex: 1, backgroundColor: 'white'}}>
       <ScrollView showsVerticalScrollIndicator={false}>
@@ -38,6 +51,7 @@ export default function Login({navigation}) {
             title={'User Name'}
             password={false}
             placeholder={'Username'}
+            onChangeText={text => setUserName(text)}
           />
 
           <Gap height={hp(2.5)} />
@@ -47,6 +61,7 @@ export default function Login({navigation}) {
             title={'Password'}
             password={true}
             placeholder={'Password'}
+            onChangeText={text => setPassword(text)}
           />
 
           {/* ForgotPassword */}
@@ -68,8 +83,19 @@ export default function Login({navigation}) {
         {/* Login Btn */}
         <View style={{alignItems: 'center', marginTop: hp(5)}}>
           <LoginBtn
-            title={'Login'}
-            onPress={() => navigation.navigate('Home')}
+            title={
+              loading ? (
+                <ActivityIndicator
+                  animating={true}
+                  size={'large'}
+                  color={'white'}
+                />
+              ) : (
+                'Login'
+              )
+            }
+            onPress={() => login()}
+            // disabled={userName === '' || password === ''}
           />
         </View>
 

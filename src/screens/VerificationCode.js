@@ -19,7 +19,7 @@ import {
 import BottomLogo from '../components/BottomLogo/BottomLogo';
 import Gap from '../components/Gap';
 
-export default function VerificationCode() {
+export default function VerificationCode({navigation}) {
   const [time, setTime] = useState(5);
   const [isRunning, setIsRunning] = useState(true);
 
@@ -87,7 +87,11 @@ export default function VerificationCode() {
 
         {/* Login Btn */}
         <View style={{alignItems: 'center', marginTop: hp(18.5)}}>
-          <LoginBtn disabled={false} title={'Verifikasi'} />
+          <LoginBtn
+            onPress={() => navigation.navigate('NewPassword')}
+            disabled={false}
+            title={'Verifikasi'}
+          />
         </View>
 
         <View style={{alignItems: 'center', marginTop: hp(6.5)}}>

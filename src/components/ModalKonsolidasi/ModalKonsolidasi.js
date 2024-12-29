@@ -17,6 +17,7 @@ export default function ModalKonsolidasi({
   onPressVisible,
   data,
   konsolidasiData,
+  finishedKonsolidasi,
 }) {
   const [modifiedData, setModifiedData] = useState(
     data.map(item => ({...item, packedQty: 0})),
@@ -25,6 +26,9 @@ export default function ModalKonsolidasi({
   const [packingIndex, setPackingIndex] = useState(1);
 
   // console.log('datakonsolidasi', JSON.stringify(DataKonsolidasi, null, 2));
+  const konsolidasi = () => {
+    finishedKonsolidasi(modifiedData);
+  };
 
   const updateQty = (index, change) => {
     const newData = [...modifiedData];
@@ -59,15 +63,22 @@ export default function ModalKonsolidasi({
     setModifiedData(updatedData.filter(item => item.PackingQty > 0)); // Hapus item yang PackingQty-nya habis
     setPackingIndex(prev => prev + 1); // Naikkan indeks packing
     konsolidasiData(DataKonsolidasi);
+    konsolidasi();
   };
 
+  // const handleSave = () => {
+  //   if (modifiedData.length === 0) {
+  //     konsolidasiData(DataKonsolidasi); // Kirim data konsolidasi ke parent
+  //     onPressVisible(); // Tutup modal
+  //   } else {
+  //     alert('Masih ada item yang belum selesai dipacking.');
+  //   }
+  // };
+
   const handleSave = () => {
-    if (modifiedData.length === 0) {
-      konsolidasiData(DataKonsolidasi); // Kirim data konsolidasi ke parent
-      onPressVisible(); // Tutup modal
-    } else {
-      alert('Masih ada item yang belum selesai dipacking.');
-    }
+    konsolidasiData(DataKonsolidasi);
+    konsolidasi();
+    onPressVisible();
   };
 
   const renderItem = ({item, index}) => {
@@ -132,7 +143,24 @@ export default function ModalKonsolidasi({
           <FlatList
             data={modifiedData}
             renderItem={renderItem}
-            ListEmptyComponent={<Text>Belum ada item</Text>}
+            ListEmptyComponent={
+              <View
+                style={{
+                  flex: 1,
+                  justifyContent: 'center',
+                  marginHorizontal: wp(20),
+                  marginVertical: wp(40),
+                }}>
+                <Text
+                  style={{
+                    textAlign: 'center',
+                    color: 'black',
+                    fontSize: wp(3),
+                  }}>
+                  Item Sudah Terpacking Semua Silahkn Klik Simpan
+                </Text>
+              </View>
+            }
           />
         </View>
         <View
