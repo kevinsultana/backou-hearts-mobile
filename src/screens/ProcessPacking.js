@@ -21,11 +21,13 @@ export default function ProcessPacking({navigation, route}) {
 
   // console.log('dataPacking', JSON.stringify(dataPacking, null, 2));
   // console.log('dataItem', JSON.stringify(dataItems, null, 2));
+  // console.log(
+  //   'pickingSummaryData',
+  //   JSON.stringify(pickingSummaryData, null, 2),
+  // );
 
   const [packingData, setPackingData] = useState(dataPacking || []);
-  const [processPackingData, setProcessPackingData] = useState([
-    // dataItems.data,
-  ]);
+  const [processPackingData, setProcessPackingData] = useState([]);
 
   // console.log('packingData', JSON.stringify(packingData, null, 2));
   // console.log(
@@ -33,10 +35,14 @@ export default function ProcessPacking({navigation, route}) {
   //   JSON.stringify(processPackingData, null, 2),
   // );
 
-  // const completedData = packingData.map(item => ({
-  //   ...item,
-  //   ...processPackingData,
-  // }));
+  const completedData = packingData.map((packingGroup, index) => {
+    const processData = processPackingData[index] || {};
+    index;
+    return {
+      ...processData,
+      ItemPacked: [...packingGroup],
+    };
+  });
 
   // console.log('completedData', JSON.stringify(completedData, null, 2));
 
@@ -77,6 +83,7 @@ export default function ProcessPacking({navigation, route}) {
                 dataItems: dataItems,
                 pickingSummaryData: pickingSummaryData,
                 dataPacking: dataPacking,
+                completedData: completedData,
               });
             }}
           />

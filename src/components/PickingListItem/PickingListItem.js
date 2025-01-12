@@ -18,8 +18,12 @@ export default function PickingListItem({data, onCheckItem, checkedItems}) {
     const year = date.getFullYear();
     const formattedDate = `${day} ${month} ${year}`;
 
-    const quantity = item.TotalPackingQty;
-    const formattedQuantity = Math.floor(quantity);
+    const quantity =
+      Math.floor(item.TotalSupplyQty) - Math.floor(item.TotalPackingQty);
+    const formattedQuantity = quantity;
+
+    // const setOrder = item.SetOrder;
+    // console.log(setOrder  );
     return (
       <View
         key={item.PackingListSysNo}
@@ -37,6 +41,7 @@ export default function PickingListItem({data, onCheckItem, checkedItems}) {
             margin: wp(3),
           }}>
           <Checkbox
+            disabled={formattedQuantity === 0}
             color={Globalstyle.redColor}
             status={
               checkedItems.includes(item.PickingListDocNo)

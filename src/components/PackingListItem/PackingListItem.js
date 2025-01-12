@@ -68,12 +68,12 @@ export default function PackingListItem({data, onPressLihat}) {
         <Text style={styles.textDate}>{formattedDate}</Text>
 
         <View style={styles.detailContainer}>
-          <Text style={styles.textDate}>{item.CompanyName}</Text>
+          <Text style={styles.textDate}>{item.CustomerName}</Text>
           <Text style={styles.textDate}>{item.TotalPackListLine} Item</Text>
         </View>
         <View style={{flexDirection: 'row', justifyContent: 'space-between'}}>
           <Text style={styles.textDate}>
-            {item.CustomerName} - {item.DlvrPhoneNo}
+            {item.DlvrCp} - {item.DlvrPhoneNo}
           </Text>
           <Text style={styles.textDate}>{formattedQuantity} Quantity</Text>
         </View>

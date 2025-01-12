@@ -19,7 +19,17 @@ const APIHeaders = {
   pickingSummary: {
     id: 'hmsi',
     Pwd: 'hmsi:hmsipassword123',
-    ProcFlag: 'GetPickingListRegister',
+    ProcFlag: 'GetPickingListSummaryRegister',
+  },
+  expeditionMaster: {
+    id: 'hmsi',
+    Pwd: 'hmsi:hmsipassword123',
+    ProcFlag: 'GetExpeditionMaster',
+  },
+  packinglist: {
+    id: 'hmsi',
+    Pwd: 'hmsi:hmsipassword123',
+    ProcFlag: 'GetPackingListRegister',
   },
 };
 

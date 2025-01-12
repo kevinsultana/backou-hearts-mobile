@@ -20,9 +20,14 @@ export default function PrintPackagingLabel({navigation, route}) {
     pickingSummaryData,
     dataPacking,
     packingSummaryData,
+    completedData,
   } = route.params || {};
 
   //   console.log('print lsbrl', JSON.stringify(dataItems.data, null, 2));
+  // console.log(
+  //   'picking summary data',
+  //   JSON.stringify(pickingSummaryData, null, 2),
+  // );
 
   const [modalPrinterSelect, setModalPrinterSelect] = useState(false);
   const [modalProsesPrint, setModalProsesPrint] = useState(false);
@@ -77,13 +82,15 @@ export default function PrintPackagingLabel({navigation, route}) {
     }
   };
 
+  console.log('packingSummaryData', packingSummaryData);
+
   return (
     <SafeAreaView style={{flex: 1, backgroundColor: Globalstyle.whiteColor}}>
       <HeaderBar onPress={() => navigation.goBack()} />
       <View style={{marginTop: wp(5), marginHorizontal: wp(4), flex: 1}}>
         <LabelPreview
           dataImagePrint={handleDataImagePrint}
-          processPackingData={processPackingData}
+          processPackingData={completedData}
           packingSummaryData={packingSummaryData}
           pickingSummaryData={pickingSummaryData}
           saveImage={true}

@@ -34,6 +34,10 @@ export default function PackingList({navigation}) {
     setFilterField(sortField);
   };
 
+  useEffect(() => {
+    handleSelectFilter('A-Z', 'PackListDocNo');
+  }, []);
+
   const sortDataPackingList = (data, field, order) => {
     return data.sort((a, b) => {
       let valA, valB;
@@ -48,7 +52,6 @@ export default function PackingList({navigation}) {
         valA = a.CustomerName.toLowerCase();
         valB = b.CustomerName.toLowerCase();
       }
-
       if (order === 'A-Z') return valA > valB ? 1 : -1;
       else return valA < valB ? 1 : -1;
     });
@@ -58,7 +61,7 @@ export default function PackingList({navigation}) {
   const todaysDate = date.toISOString().split('T')[0];
 
   const lastWeek = new Date(date);
-  lastWeek.setDate(lastWeek.getDate() - 7);
+  lastWeek.setDate(lastWeek.getDate() - 31);
   const lastWeekDate = lastWeek.toISOString().split('T')[0];
 
   const getDataPackingList = async () => {
@@ -67,8 +70,8 @@ export default function PackingList({navigation}) {
       const response = await APIURL.post(
         'packinglistsummary/list',
         {
-          CompanyCode: '104040000',
-          StartDate: lastWeekDate,
+          CompanyCode: '102041000',
+          StartDate: '2025-01-01',
           EndDate: todaysDate,
           LastUpdateDate: '',
           PackListDocNo: '',
@@ -79,7 +82,7 @@ export default function PackingList({navigation}) {
           WhsCode: '',
           ProfitCenter: '',
           Status: '',
-          DealerRepCode: '11030',
+          DealerRepCode: '01030',
           UserInfo: [APIUserInfo],
         },
         {
@@ -126,8 +129,22 @@ export default function PackingList({navigation}) {
     }
   }, [filterField, filterOption]);
 
-  // const [first, setfirst] = useState({});
-  // console.log('first', first);
+  const [searchQuery, setSearchQuery] = useState('');
+
+  const flterDataBySearch = query => {
+    setSearchQuery(query);
+    if (query) {
+      const filtered = dataPackingList.filter(
+        item =>
+          item.PackListDocNo.toLowerCase().includes(query.toLowerCase()) ||
+          item.CustomerName.toLowerCase().includes(query.toLowerCase()) ||
+          item.DlvrCp.toLowerCase().includes(query.toLowerCase()),
+      );
+      setFilteredData(filtered);
+    } else {
+      setFilteredData(dataPackingList);
+    }
+  };
 
   return (
     <SafeAreaView style={styles.screen}>
@@ -138,7 +155,7 @@ export default function PackingList({navigation}) {
       <View style={styles.searchBarContainer}>
         <View style={styles.searchBarView}>
           <View style={{width: '45%'}}>
-            <SearchBar />
+            <SearchBar value={searchQuery} onChangeText={flterDataBySearch} />
           </View>
           <View style={{width: '45%'}}>
             <DataPicker onSelectStatus={filterDataByStatus} />
@@ -152,6 +169,7 @@ export default function PackingList({navigation}) {
       {/* modal filter */}
       <View>
         <ModalFilter
+          noPickinglist={false}
           onSelectFilter={handleSelectFilter}
           onPressVisible={() => setModalFilter(false)}
           visible={modalFilter}
@@ -166,7 +184,7 @@ export default function PackingList({navigation}) {
         <PackingListItem
           data={filteredData}
           onPressLihat={
-            () => navigation.navigate('PickingList')
+            item => navigation.navigate('DataDokumenPacking', {data: item})
             //  data => setfirst(data)
           }
         />

@@ -93,7 +93,7 @@ export default function QRCodeScanner({navigation}) {
   );
 
   const codeScanner = useCodeScanner({
-    codeTypes: ['qr'],
+    codeTypes: ['qr', 'ean-13'],
     onCodeScanned: codes => {
       if (!scanned) {
         setScanned(true);
@@ -103,7 +103,7 @@ export default function QRCodeScanner({navigation}) {
   });
   const onCodeRead = value => {
     if (value) {
-      navigation.navigate('PickingList', {qrCode: value});
+      navigation.replace('PickingList', {qrCode: value});
     }
   };
 

@@ -27,7 +27,9 @@ export default function DataKonfirmasiItem({data, onUpdateQuantity}) {
       setExpandedItems(data.map(item => item.ItemCode));
       setQuantities(
         data.reduce((acc, item) => {
-          acc[item.ItemCode] = 0;
+          const maxQuantity =
+            Math.floor(item.SupplyQty) - Math.floor(item.PackingQty);
+          acc[item.ItemCode] = maxQuantity;
           return acc;
         }, {}),
       );
@@ -55,7 +57,7 @@ export default function DataKonfirmasiItem({data, onUpdateQuantity}) {
       if (onUpdateQuantity) {
         onUpdateQuantity(updatedItem);
       }
-      if (Math.floor(newQuantity) >= Math.floor(item.PackingQty)) {
+      if (Math.floor(newQuantity) >= Math.floor(item.DemandQty)) {
         setExpandedItems(prevExpandedItems =>
           prevExpandedItems.filter(expandedId => expandedId !== item.ItemCode),
         );
@@ -66,7 +68,7 @@ export default function DataKonfirmasiItem({data, onUpdateQuantity}) {
 
   const incrementQuantity = item => {
     const currentQuantity = Number(quantities[item.ItemCode]) || 0;
-    const maxQuantity = Number(item.DemandQty) || 0;
+    const maxQuantity = Number(item.SupplyQty) - Number(item.PackingQty) || 0;
 
     const newQuantity = Math.min(currentQuantity + 1, maxQuantity);
     updateQuantity(item, newQuantity);
@@ -79,9 +81,32 @@ export default function DataKonfirmasiItem({data, onUpdateQuantity}) {
     updateQuantity(item, newQuantity);
   };
 
+  const groupByPickingListDocNo = data => {
+    const groupedData = {};
+    data.forEach(item => {
+      if (!groupedData[item.PickingListDocNo]) {
+        groupedData[item.PickingListDocNo] = [];
+      }
+      groupedData[item.PickingListDocNo].push(item);
+    });
+    return Object.keys(groupedData).map(key => ({
+      PickingListDocNo: key,
+      items: groupedData[key],
+    }));
+  };
+
+  const groupedData = groupByPickingListDocNo(data);
+
+  // console.log('groupedData', JSON.stringify(groupedData, null, 2));
+
   const renderItem = ({item}) => {
     const isExpanded = expandedItems.includes(item.ItemCode);
+
+    const totalQty = Math.floor(item.SupplyQty) - Math.floor(item.PackingQty);
     const quantity = quantities[item.ItemCode] || 0;
+
+    // console.log(totalQty);
+    // item.quantity = 0 maka jgn di tampilkan di flatlistnya
 
     return (
       <View style={styles.card}>
@@ -92,7 +117,7 @@ export default function DataKonfirmasiItem({data, onUpdateQuantity}) {
             <View style={{flexDirection: 'row', alignItems: 'center'}}>
               <Text style={styles.title}>{item.PickingListDocNo}</Text>
               <Gap width={wp(4)} />
-              {Math.floor(quantity) === Math.floor(item.PackingQty) && (
+              {Math.floor(quantity) === Math.floor(item.DemandQty) && (
                 <Icon name="check-circle-outline" size={wp(8)} color="green" />
               )}
             </View>
@@ -136,28 +161,34 @@ export default function DataKonfirmasiItem({data, onUpdateQuantity}) {
                     alignItems: 'flex-end',
                     flexDirection: 'row',
                   }}>
-                  <TouchableOpacity onPress={() => decrementQuantity(item)}>
+                  <TouchableOpacity
+                    onPress={() => decrementQuantity(item)}
+                    // onPressIn={() => handleDecrrement(item)}
+                    // onPressOut={stopAutoUpdate}
+                  >
                     <Icon
                       name="minus-circle-outline"
-                      size={wp(3.5)}
+                      size={wp(4)}
                       color="black"
                     />
                   </TouchableOpacity>
                   <Text style={styles.quantityTextChange}>
                     {Math.floor(quantity)}
                   </Text>
-                  <TouchableOpacity onPress={() => incrementQuantity(item)}>
+                  <TouchableOpacity
+                    onPress={() => incrementQuantity(item)}
+                    // onPressIn={() => handleIncrement(item)}
+                    // onPressOut={stopAutoUpdate}
+                  >
                     <Icon
                       name="plus-circle-outline"
-                      size={wp(3.5)}
+                      size={wp(4)}
                       color="black"
                     />
                   </TouchableOpacity>
                   <Gap width={wp(2)} />
                   <Text style={styles.quantityText}>of </Text>
-                  <Text style={styles.quantityText}>
-                    {Math.floor(item.PackingQty)}
-                  </Text>
+                  <Text style={styles.quantityText}>{totalQty}</Text>
                 </View>
               </View>
             </View>

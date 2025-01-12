@@ -1,60 +1,81 @@
+import React, {useEffect, useState} from 'react';
 import {
   ActivityIndicator,
+  Alert,
   SafeAreaView,
   StyleSheet,
-  Text,
   View,
 } from 'react-native';
-import React, {useEffect, useState} from 'react';
+import {
+  widthPercentageToDP as wp,
+  heightPercentageToDP as hp,
+} from 'react-native-responsive-screen';
 import HeaderBar from '../components/HeaderBar/HeaderBar';
 import PackingStats from '../components/PackingStats/PackingStats';
 import SearchBar from '../components/SearchBar/SearchBar';
 import ModalFilter from '../components/ModalFilter/ModalFilter';
 import PickingListItem from '../components/PickingListItem/PickingListItem';
-import {
-  widthPercentageToDP as wp,
-  heightPercentageToDP as hp,
-} from 'react-native-responsive-screen';
 import BottomAction from '../components/BottomAction/BottomAction';
-import {isAxiosError} from 'axios';
-import APIURL from '../API/APIURL';
 import IconFilter from '../components/IconFilter/IconFilter';
-import Gap from '../components/Gap';
 import IconCamera from '../components/IconCamera/IconCamera';
+import Gap from '../components/Gap';
 import Globalstyle from '../style/globalstyle';
+import APIURL from '../API/APIURL';
 import APIUserInfo from '../API/APIUserInfo';
+import APIHeaders from '../API/APIHeaders';
+import {isAxiosError} from 'axios';
+import ModalCamera from '../components/ModalCamera/ModalCamera';
 
 export default function PickingList({navigation, route}) {
-  const data = route.params;
-  // console.log('picking list', data?.qrCode);
-
-  const [inputSearchBar, setInputSearchBar] = useState('');
-
-  const dataFromQrCode = () => {
-    setInputSearchBar(data?.qrCode);
-  };
-
-  useEffect(() => {
-    dataFromQrCode();
-  }, [data]);
+  const data = route.params?.qrCode;
 
   const [modalFilter, setModalFilter] = useState(false);
   const [pickingData, setPickingData] = useState([]);
+  const [originalData, setOriginalData] = useState([]);
   const [checkedItems, setCheckedItems] = useState([]);
   const [selectAll, setSelectAll] = useState(false);
-
   const [loadingData, setLoadingData] = useState(false);
-
   const [sortOption, setSortOption] = useState('A-Z');
-  const [sortField, setSortField] = useState('Nomor Packing');
+  const [sortField, setSortField] = useState('PickingListDocNo');
+  const [searchQuery, setSearchQuery] = useState('');
 
-  const date = new Date();
-  const todaysDate = date.toISOString().split('T')[0];
-  // console.log(todaysDate);
+  const todaysDate = new Date().toISOString().split('T')[0];
 
-  const lastWeek = new Date(date);
-  lastWeek.setDate(lastWeek.getDate() - 7);
-  const lastWeekDate = lastWeek.toISOString().split('T')[0];
+  const sortData = (data, field, order) => {
+    return data.sort((a, b) => {
+      let valA, valB;
+
+      switch (field) {
+        case 'PickingListDocNo':
+          valA = a.PickingListDocNo.toLowerCase();
+          valB = b.PickingListDocNo.toLowerCase();
+          break;
+        case 'SoDocNo':
+          valA = a.SoDocNo.toLowerCase();
+          valB = b.SoDocNo.toLowerCase();
+          break;
+        case 'CustomerName':
+          valA = a.CustomerName.toLowerCase();
+          valB = b.CustomerName.toLowerCase();
+          break;
+        case 'Tanggal Packing':
+          valA = new Date(a.PickingListDate);
+          valB = new Date(b.PickingListDate);
+          break;
+        default:
+          valA = a[field];
+          valB = b[field];
+      }
+
+      return order === 'A-Z' ? (valA > valB ? 1 : -1) : valA < valB ? 1 : -1;
+    });
+  };
+
+  const handleSelectFilter = (selectedSortOption, selectedSortField) => {
+    setSortOption(selectedSortOption);
+    setSortField(selectedSortField);
+    setModalFilter(false);
+  };
 
   const GetPickingListData = async () => {
     setLoadingData(true);
@@ -62,8 +83,8 @@ export default function PickingList({navigation, route}) {
       const response = await APIURL.post(
         '/pickinglistsummary/list',
         {
-          CompanyCode: '104040000',
-          StartDate: lastWeekDate,
+          CompanyCode: '102041000',
+          StartDate: '2024-12-01',
           EndDate: todaysDate,
           LastUpdateDate: '',
           PickingListDocNo: '',
@@ -78,34 +99,21 @@ export default function PickingList({navigation, route}) {
           UserInfo: [APIUserInfo],
         },
         {
-          headers: {
-            id: 'hmsi',
-            Pwd: 'hmsi:hmsipassword123',
-            ProcFlag: 'GetPickingListSummaryRegister',
-          },
+          headers: APIHeaders.APIHeaders.pickingSummary,
         },
       );
-      setPickingData(response.data.GetPickingListSummaryRegisterResult);
-      setLoadingData(false);
+      const fetchedData = response.data.GetPickingListSummaryRegisterResult;
+      setOriginalData(fetchedData);
+      setPickingData(sortData([...fetchedData], 'PickingListDocNo', 'A-Z'));
     } catch (error) {
-      setLoadingData(false);
-
       if (isAxiosError(error)) {
-        console.log('error axios', error.response.data);
+        console.error('Axios Error:', error.response.data);
+      } else {
+        console.error(error);
       }
-      console.log(error);
+    } finally {
+      setLoadingData(false);
     }
-  };
-
-  const sortData = (data, field, order) => {
-    return data.sort((a, b) => {
-      const valA =
-        field === 'Tanggal Packing' ? new Date(a.PackListDate) : a.CustomerName;
-      const valB =
-        field === 'Tanggal Packing' ? new Date(b.PackListDate) : b.CustomerName;
-      if (order === 'A-Z') return valA > valB ? 1 : -1;
-      else return valA < valB ? 1 : -1;
-    });
   };
 
   useEffect(() => {
@@ -114,78 +122,50 @@ export default function PickingList({navigation, route}) {
 
   useEffect(() => {
     if (sortField && sortOption) {
-      const sortedData = sortData([...pickingData], sortField, sortOption);
-      setPickingData(sortedData);
+      setPickingData(sortData([...pickingData], sortField, sortOption));
     }
   }, [sortOption, sortField]);
 
-  const handleSelectFilter = (selectedSortOption, selectedSortField) => {
-    setSortOption(selectedSortOption);
-    setSortField(selectedSortField);
-    setModalFilter(false);
-  };
-
-  // const handleCheckItem = itemId => {
-  //   setCheckedItems(prevCheckedItems => {
-  //     if (prevCheckedItems.includes(itemId)) {
-  //       return prevCheckedItems.filter(id => id !== itemId);
-  //     } else {
-  //       return [...prevCheckedItems, itemId];
-  //     }
-  //   });
-  // };
-
-  const handleCheckItem = itemId => {
-    setCheckedItems(prevCheckedItems => {
-      const updatedCheckedItems = prevCheckedItems.includes(itemId)
-        ? prevCheckedItems.filter(id => id !== itemId)
-        : [...prevCheckedItems, itemId];
-
-      return updatedCheckedItems;
-    });
-  };
-
-  const handleNavigateToKonfirmasiItem = () => {
-    const checkedItemsData = pickingData.filter(item =>
-      checkedItems.includes(item.PickingListDocNo),
-    );
-
-    navigation.navigate('KonfirmasiItem', {checkedItemsData});
-  };
-
-  const handleSelectAll = () => {
-    if (selectAll) {
-      setCheckedItems([]);
-    } else {
-      const allItemIds = pickingData.map(item => item.PickingListDocNo);
-      setCheckedItems(allItemIds);
-    }
-    setSelectAll(!selectAll);
-  };
+  const [scanQRData, setScanQRData] = useState('');
 
   useEffect(() => {
-    if (checkedItems?.length === pickingData.length) {
-      setSelectAll(true);
-    } else {
-      setSelectAll(false);
+    if (scanQRData) {
+      Alert.alert('QR Code berhasil di scan', scanQRData);
+      const sortQRdata = [
+        ...pickingData.filter(item => item.PickingListDocNo === scanQRData),
+        ...pickingData.filter(item => item.PickingListDocNo !== scanQRData),
+      ];
+      setPickingData(sortQRdata);
     }
-  }, [checkedItems, pickingData]);
+  }, [scanQRData]);
+
+  const filterDataBySearch = query => {
+    setSearchQuery(query);
+    if (query) {
+      const filtered = originalData.filter(
+        item =>
+          item.PickingListDocNo.toLowerCase().includes(query.toLowerCase()) ||
+          item.CustomerName.toLowerCase().includes(query.toLowerCase()) ||
+          item.TransactionName.toLowerCase().includes(query.toLowerCase()) ||
+          item.SoDocNo.toLowerCase().includes(query.toLowerCase()),
+      );
+      setPickingData(filtered);
+    } else {
+      setPickingData(originalData);
+    }
+  };
+
+  const [modalCameraVisible, setModalCameraVisible] = useState(false);
+  // console.log(checkedItems);
 
   return (
     <SafeAreaView style={{backgroundColor: 'white', flex: 1}}>
       <HeaderBar onPress={() => navigation.goBack()} />
 
-      {/* pakcing stats */}
-      <View
-        style={{
-          marginTop: hp(2.5),
-          marginBottom: hp(1.5),
-          marginHorizontal: wp(6.5),
-        }}>
+      <View style={styles.statsContainer}>
         <PackingStats currentStep={1} />
       </View>
 
-      {/* serachbar */}
       <View
         style={{
           marginHorizontal: wp(4),
@@ -193,55 +173,78 @@ export default function PickingList({navigation, route}) {
           alignItems: 'center',
         }}>
         <View style={{flex: 1}}>
-          <SearchBar
-            value={inputSearchBar}
-            onChangeText={text => setInputSearchBar(text)}
-          />
+          <SearchBar value={searchQuery} onChangeText={filterDataBySearch} />
         </View>
         <View style={{marginHorizontal: wp(4)}}>
-          <IconCamera onPress={() => navigation.navigate('QRCodeScanner')} />
+          <IconCamera onPress={() => setModalCameraVisible(true)} />
         </View>
         <View>
           <IconFilter onPress={() => setModalFilter(true)} />
         </View>
       </View>
 
-      {/* modal filter */}
-      <View>
-        <ModalFilter
-          noSalesOrder={true}
-          visible={modalFilter}
-          onPressVisible={() => setModalFilter(false)}
-          onSelectFilter={handleSelectFilter}
-        />
-      </View>
+      <ModalCamera
+        visible={modalCameraVisible}
+        onPressVisible={() => setModalCameraVisible(false)}
+        scannedData={data => {
+          if (data) {
+            setScanQRData(data);
+          } else {
+            console.log('data tidak valid');
+          }
+        }}
+      />
 
-      {/* picking list Item */}
-      <View style={{marginHorizontal: 16}}>
+      <ModalFilter
+        noSalesOrder={true}
+        noPickinglist={true}
+        visible={modalFilter}
+        onPressVisible={() => setModalFilter(false)}
+        onSelectFilter={handleSelectFilter}
+      />
+
+      <View style={styles.pickingListContainer}>
         {loadingData ? (
           <View>
-            <Gap height={wp(10)} />
-            <ActivityIndicator size={'large'} color={Globalstyle.redColor} />
+            <Gap height={wp(5)} />
+            <ActivityIndicator size="large" color={Globalstyle.redColor} />
           </View>
         ) : (
           <PickingListItem
-            onCheckItem={handleCheckItem}
+            onCheckItem={itemId => {
+              setCheckedItems(prev =>
+                prev.includes(itemId)
+                  ? prev.filter(id => id !== itemId)
+                  : [...prev, itemId],
+              );
+            }}
             checkedItems={checkedItems}
             data={pickingData}
           />
         )}
       </View>
 
-      {/* Bottom Action */}
       <View style={styles.botAction}>
         <BottomAction
           checkBox={true}
           textTotal={true}
           totalChecked={checkedItems.length}
-          onPress={handleNavigateToKonfirmasiItem}
-          selectAll={selectAll}
-          onSelectAll={handleSelectAll}
-          textAction={'Next'}
+          onPress={() => {
+            const checkedItemsData = pickingData.filter(item =>
+              checkedItems.includes(item.PickingListDocNo),
+            );
+            navigation.navigate('KonfirmasiItem', {checkedItemsData});
+          }}
+          // selectAll={selectAll}
+          // onSelectAll={() => {
+          //   if (selectAll) {
+          //     setCheckedItems([]);
+          //   } else {
+          //     setCheckedItems(pickingData.map(item => item.PickingListDocNo));
+          //   }
+          //   setSelectAll(!selectAll);
+          // }}
+          textAction="Next"
           Arrow={true}
         />
       </View>
@@ -250,6 +253,14 @@ export default function PickingList({navigation, route}) {
 }
 
 const styles = StyleSheet.create({
+  statsContainer: {
+    marginTop: hp(2.5),
+    marginBottom: hp(1.5),
+    marginHorizontal: wp(6.5),
+  },
+  pickingListContainer: {
+    marginHorizontal: 16,
+  },
   botAction: {
     position: 'absolute',
     bottom: 0,

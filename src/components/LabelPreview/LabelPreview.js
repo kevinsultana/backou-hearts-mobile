@@ -24,19 +24,22 @@ export default function LabelPreview({
   pickingSummaryData,
   saveImage,
   dataImagePrint,
+  completedData,
 }) {
-  const {CompanyName, CompAddress1, CompAddress2, CompAddress3} =
-    packingSummaryData[0];
+  // const {CompanyName, CompAddress1, CompAddress2, CompAddress3} =
+  //   packingSummaryData[0];
 
   // console.log(
   //   'packingSummaryData',
   //   JSON.stringify(packingSummaryData, null, 2),
   // );
 
-  const {CustomerName, DlvrAddr, PackListDocNo, SoDocNo, TotalQtyPick} =
-    packingSummaryData[0];
+  // console.log(JSON.stringify(processPackingData, null, 2));
 
-  const {TransactionName} = pickingSummaryData[0];
+  const {TransactionName, CustomerName, CompanyName, WhAddress, SoDocNo} =
+    pickingSummaryData[0];
+
+  // const {TransactionName} = pickingSummaryData[0];
 
   // console.log('data', JSON.stringify(data, null, 2));
   const dataFlatlist = Object.values(processPackingData);
@@ -91,13 +94,15 @@ export default function LabelPreview({
     const options = {year: 'numeric', month: 'long', day: 'numeric'};
     const formattedDate = tanggal.toLocaleDateString('id-ID', options);
 
-    const datalength = item.item.length;
+    const datalength = item.ItemPacked.length;
+    // console.log('datalength', datalength);
 
-    const TotalPacked = item.item.reduce(
+    const TotalPacked = item.ItemPacked.reduce(
       (total, item) => total + item.TotalPacked,
       0,
     );
 
+    // console.log('TotalPacked', TotalPacked);
     return (
       <View
         style={{
@@ -180,7 +185,8 @@ export default function LabelPreview({
                     fontFamily: 'Roboto',
                     color: 'black',
                   }}>
-                  {CompAddress1} {CompAddress2} {CompAddress3}
+                  {WhAddress}
+                  {/* {CompAddress1} {CompAddress2} {CompAddress3} */}
                 </Text>
               </View>
 
@@ -225,6 +231,7 @@ export default function LabelPreview({
                       fontFamily: 'Roboto',
                     }}>
                     {CustomerName}
+                    {/* {CustomerName} */}
                   </Text>
                   <Gap marginTop={wp(2)} />
                   <Text
@@ -234,7 +241,8 @@ export default function LabelPreview({
                       color: 'black',
                       fontFamily: 'Roboto',
                     }}>
-                    {DlvrAddr}
+                    {item.AlamatPengiriman}
+                    {/* {DlvrAddr} */}
                   </Text>
                 </View>
                 <View
@@ -249,11 +257,12 @@ export default function LabelPreview({
                       color: 'black',
                       fontFamily: 'Roboto',
                     }}>
-                    {PackListDocNo}
+                    Packlisdocno
+                    {/* {PackListDocNo} */}
                   </Text>
                   <View style={{marginVertical: wp(2)}}>
                     <QRCode
-                      value={PackListDocNo}
+                      value={'1234'}
                       size={wp(18)}
                       color="black"
                       backgroundColor="white"
@@ -309,11 +318,11 @@ export default function LabelPreview({
                       justifyContent: 'space-between',
                     }}>
                     <Text style={styles.textDescDetail}>{item.Berat} Kg</Text>
-                    <Text style={styles.textDescDetail}>{datalength} pcs</Text>
+                    <Text style={styles.textDescDetail}>{datalength} Item</Text>
                     <Text style={styles.textDescDetail}>{TotalPacked} pcs</Text>
                   </View>
                 </View>
-                <View style={{marginLeft: wp(6)}}>
+                <View style={{marginHorizontal: wp(10)}}>
                   <Barcode
                     maxWidth={wp(43.5)}
                     height={wp(10.5)}

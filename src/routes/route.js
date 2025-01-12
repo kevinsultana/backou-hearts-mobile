@@ -17,11 +17,12 @@ import Home from '../screens/Home';
 import SplashScreen from '../screens/SplashScreen';
 import Login from '../screens/Login';
 import NewPassword from '../screens/NewPassword';
+import DataDokumenPacking from '../screens/DataDokumenPacking';
 
 export default function Navigator() {
   const Stack = createNativeStackNavigator();
   return (
-    <Stack.Navigator initialRouteName="SplashScreen">
+    <Stack.Navigator initialRouteName="Login">
       <Stack.Screen
         options={{headerShown: false, statusBarHidden: true}}
         name="SplashScreen"
@@ -51,7 +52,7 @@ export default function Navigator() {
         options={{
           headerShown: false,
           statusBarBackgroundColor: 'white',
-          statusBarStyle: 'dark',
+          statusBarStyle: 'light',
         }}
         name="Home"
         component={Home}
@@ -60,7 +61,7 @@ export default function Navigator() {
         options={{
           headerShown: false,
           statusBarBackgroundColor: '#BE071C',
-          statusBarStyle: 'dark',
+          statusBarStyle: 'light',
         }}
         name="PackingList"
         component={PackingList}
@@ -69,7 +70,7 @@ export default function Navigator() {
         options={{
           headerShown: false,
           statusBarBackgroundColor: '#BE071C',
-          statusBarStyle: 'dark',
+          statusBarStyle: 'light',
         }}
         name="PickingList"
         component={PickingList}
@@ -78,7 +79,7 @@ export default function Navigator() {
         options={{
           headerShown: false,
           statusBarBackgroundColor: '#BE071C',
-          statusBarStyle: 'dark',
+          statusBarStyle: 'light',
         }}
         name="KonfirmasiItem"
         component={KonfirmasiItem}
@@ -87,7 +88,7 @@ export default function Navigator() {
         options={{
           headerShown: false,
           statusBarBackgroundColor: '#BE071C',
-          statusBarStyle: 'dark',
+          statusBarStyle: 'light',
         }}
         name="Konsolidasi"
         component={Konsolidasi}
@@ -96,7 +97,7 @@ export default function Navigator() {
         options={{
           headerShown: false,
           statusBarBackgroundColor: '#BE071C',
-          statusBarStyle: 'dark',
+          statusBarStyle: 'light',
         }}
         name="PrintLabel"
         component={PrintLabel}
@@ -105,7 +106,7 @@ export default function Navigator() {
         options={{
           headerShown: false,
           statusBarBackgroundColor: '#BE071C',
-          statusBarStyle: 'dark',
+          statusBarStyle: 'light',
         }}
         name="QRCodeScanner"
         component={QRCodeScanner}
@@ -114,7 +115,7 @@ export default function Navigator() {
         options={{
           headerShown: false,
           statusBarBackgroundColor: '#BE071C',
-          statusBarStyle: 'dark',
+          statusBarStyle: 'light',
         }}
         name="PrintLabelStock"
         component={PrintLabelStock}
@@ -123,7 +124,7 @@ export default function Navigator() {
         options={{
           headerShown: false,
           statusBarBackgroundColor: '#BE071C',
-          statusBarStyle: 'dark',
+          statusBarStyle: 'light',
         }}
         name="ProcessPacking"
         component={ProcessPacking}
@@ -132,7 +133,7 @@ export default function Navigator() {
         options={{
           headerShown: false,
           statusBarBackgroundColor: '#BE071C',
-          statusBarStyle: 'dark',
+          statusBarStyle: 'light',
         }}
         name="PreviewPacking"
         component={PreviewPacking}
@@ -141,7 +142,7 @@ export default function Navigator() {
         options={{
           headerShown: false,
           statusBarBackgroundColor: '#BE071C',
-          statusBarStyle: 'dark',
+          statusBarStyle: 'light',
         }}
         name="PreviewQRCode"
         component={PreviewQRCode}
@@ -150,10 +151,19 @@ export default function Navigator() {
         options={{
           headerShown: false,
           statusBarBackgroundColor: '#BE071C',
-          statusBarStyle: 'dark',
+          statusBarStyle: 'light',
         }}
         name="PrintPackagingLabel"
         component={PrintPackagingLabel}
+      />
+      <Stack.Screen
+        options={{
+          headerShown: false,
+          statusBarBackgroundColor: '#BE071C',
+          statusBarStyle: 'light',
+        }}
+        name="DataDokumenPacking"
+        component={DataDokumenPacking}
       />
     </Stack.Navigator>
   );

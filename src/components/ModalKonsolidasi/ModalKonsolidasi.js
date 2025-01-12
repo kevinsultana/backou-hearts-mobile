@@ -20,8 +20,14 @@ export default function ModalKonsolidasi({
   finishedKonsolidasi,
 }) {
   const [modifiedData, setModifiedData] = useState(
-    data.map(item => ({...item, packedQty: 0})),
+    data.map(item => ({...item, PackedQty: 0})),
   );
+
+  // const filterEmptyConfirm = data.filter(item => item.ConfirmItemQty === 0);
+  // console.log(filterEmptyConfirm);
+
+  // console.log('modifieddata', JSON.stringify(modifiedData, null, 2));
+
   const [DataKonsolidasi, setDataKonsolidasi] = useState([]);
   const [packingIndex, setPackingIndex] = useState(1);
 
@@ -29,39 +35,41 @@ export default function ModalKonsolidasi({
   const konsolidasi = () => {
     finishedKonsolidasi(modifiedData);
   };
-
   const updateQty = (index, change) => {
     const newData = [...modifiedData];
     const item = newData[index];
     // Pastikan jumlah yang dimasukkan tidak melebihi PackingQty
-    const newPackedQty = Math.max(0, item.packedQty + change);
-    if (newPackedQty <= Math.floor(item.PackingQty)) {
-      newData[index].packedQty = newPackedQty;
+    const newPackedQty = Math.max(0, item.PackedQty + change);
+    if (newPackedQty <= Math.floor(item.ConfirmItemQty)) {
+      newData[index].PackedQty = newPackedQty;
       setModifiedData(newData);
     }
   };
 
   const handleSaveAndContinue = () => {
     const currentPacking = modifiedData
-      .filter(item => item.packedQty > 0) // Ambil item dengan packedQty > 0
+      .filter(item => item.PackedQty > 0)
       .map(item => ({
         ItemName: item.ItemName,
         ItemCode: item.ItemCode,
-        TotalPacked: item.packedQty,
+        TotalPacked: item.PackedQty,
       }));
 
+    // console.log(currentPacking);
+
     if (currentPacking.length > 0) {
-      setDataKonsolidasi(prev => [...prev, currentPacking]); // Tambahkan ke konsolidasi
+      setDataKonsolidasi(prev => [...prev, currentPacking]);
     }
 
-    // Kurangi PackingQty sesuai packedQty dan reset packedQty
-    const updatedData = modifiedData.map(item => ({
-      ...item,
-      PackingQty: item.PackingQty - item.packedQty,
-      packedQty: 0,
-    }));
-    setModifiedData(updatedData.filter(item => item.PackingQty > 0)); // Hapus item yang PackingQty-nya habis
-    setPackingIndex(prev => prev + 1); // Naikkan indeks packing
+    const updatedData = modifiedData
+      .map(item => ({
+        ...item,
+        ConfirmItemQty: Math.max(0, item.ConfirmItemQty - item.PackedQty),
+        PackedQty: 0,
+      }))
+      .filter(item => item.ConfirmItemQty > 0);
+    setModifiedData(updatedData);
+    setPackingIndex(prev => prev + 1);
     konsolidasiData(DataKonsolidasi);
     konsolidasi();
   };
@@ -93,7 +101,7 @@ export default function ModalKonsolidasi({
                 {item.LocationCode} - ({item.WhCode})
               </Text>
               <Text style={styles.textDesc}>
-                {Math.floor(item.PackingQty)} Qty Tersisa
+                {Math.floor(item.ConfirmItemQty)} Qty Tersisa
               </Text>
             </View>
             <View style={styles.viewQty}>
@@ -107,14 +115,16 @@ export default function ModalKonsolidasi({
                 />
               </TouchableOpacity>
 
-              <Text style={styles.textDesc}>{item.packedQty}</Text>
+              <Text style={styles.textDesc}>{item.PackedQty}</Text>
               <TouchableOpacity
                 onPress={() => updateQty(index, 1)}
                 style={{marginLeft: wp(2)}}>
                 <Icon name="plus-circle-outline" size={wp(4)} color={'black'} />
               </TouchableOpacity>
               <Text style={styles.textOF}>of</Text>
-              <Text style={styles.textQTY}>{Math.floor(item.PackingQty)}</Text>
+              <Text style={styles.textQTY}>
+                {Math.floor(item.ConfirmItemQty)}
+              </Text>
             </View>
           </View>
         </View>
@@ -157,7 +167,7 @@ export default function ModalKonsolidasi({
                     color: 'black',
                     fontSize: wp(3),
                   }}>
-                  Item Sudah Terpacking Semua Silahkn Klik Simpan
+                  Item Sudah Terpacking Semua Silahkan Klik Simpan
                 </Text>
               </View>
             }
@@ -171,6 +181,7 @@ export default function ModalKonsolidasi({
           }}>
           <TouchableOpacity
             onPress={handleSaveAndContinue}
+            disabled={modifiedData[0]?.PackedQty === 0 ? true : false}
             style={styles.btnContinue}>
             <Text style={styles.textContinue}>Simpan dan Lanjutkan</Text>
           </TouchableOpacity>

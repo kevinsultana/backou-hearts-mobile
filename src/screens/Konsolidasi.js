@@ -22,16 +22,16 @@ export default function Konsolidasi({navigation, route}) {
 
   // console.log('konsolidasi item data', JSON.stringify(dataItems, null, 2));
 
-  const formattedDataModalKonsolidasi = dataItems.map(item => ({
-    ItemCode: item.ItemCode,
-    ItemName: item.ItemName,
-    LocationCode: item.LocationCode,
-    WhCode: item.WhCode,
-    DemandQty: item.DemandQty,
-    SupplyQty: item.SupplyQty,
-    PackingQty: item.PackingQty,
-    ConfirmItemQty: item.ConfirmItemQty,
-  }));
+  // const formattedDataModalKonsolidasi = dataItems.map(item => ({
+  //   ItemCode: item.ItemCode,
+  //   ItemName: item.ItemName,
+  //   LocationCode: item.LocationCode,
+  //   WhCode: item.WhCode,
+  //   DemandQty: item.DemandQty,
+  //   SupplyQty: item.SupplyQty,
+  //   PackingQty: item.PackingQty,
+  //   ConfirmItemQty: item.ConfirmItemQty,
+  // }));
 
   // console.log(
   //   'formatdata: ',
@@ -43,11 +43,13 @@ export default function Konsolidasi({navigation, route}) {
   const [data, setData] = useState([]);
 
   const [finishedKonsolidasi, setfinishedKonsolidasi] = useState([]);
-  // console.log('finished konsolidasi', finishedKonsolidasi);
 
   // console.log('data baru', JSON.stringify(data, null, 2));
+  // console.log('data baru', JSON.stringify(dataItems, null, 2));
 
   // console.log('data update konsolidasi', JSON.stringify(data, null, 2));
+  // console.log('test data delete', JSON.stringify(data, null, 2));
+  // console.log('test', JSON.stringify(pickingSummaryData, null, 2));
 
   return (
     <SafeAreaView style={{backgroundColor: Globalstyle.whiteColor, flex: 1}}>
@@ -71,7 +73,7 @@ export default function Konsolidasi({navigation, route}) {
       {/* modal konsolidasi item */}
       <View>
         <ModalKonsolidasi
-          data={formattedDataModalKonsolidasi}
+          data={dataItems}
           visible={modalVisible}
           onPressVisible={() => setModalVisible(false)}
           konsolidasiData={data => setData(data)}

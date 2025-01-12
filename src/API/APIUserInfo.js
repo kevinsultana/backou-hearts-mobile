@@ -1,6 +1,6 @@
 const APIUserInfo = {
-  LoginID: '38834',
-  Password: 'P4ssw0rd-01',
+  LoginID: 'MYHINO001',
+  Password: 'password123',
 };
 
 export default APIUserInfo;

@@ -13,8 +13,8 @@ export default function BottomAction({
   checkBox,
   textTotal,
   totalChecked,
-  selectAll,
-  onSelectAll,
+  // selectAll,
+  // onSelectAll,
   backBtn,
   onPressBackBtn,
   textAction,
@@ -27,25 +27,25 @@ export default function BottomAction({
       <View style={styles.container}>
         {checkBox && (
           <View style={styles.checkBoxContainer}>
-            <Checkbox
+            {/* <Checkbox
               color={Globalstyle.redColor}
               status={selectAll ? 'checked' : 'unchecked'}
               onPress={onSelectAll}
-            />
+            /> */}
             <Text
               style={{
                 fontSize: wp(3),
-                fontWeight: '400',
+                fontWeight: '600',
                 fontFamily: 'Roboto',
                 color: Globalstyle.blackColor,
                 marginLeft: wp(1),
               }}>
-              Pilih Semua
+              Picking List yang di Pilih
             </Text>
           </View>
         )}
         {textTotal && (
-          <View style={{marginLeft: wp(9)}}>
+          <View style={{marginLeft: wp(4)}}>
             <Text style={styles.textTotal}>{totalChecked} PL</Text>
           </View>
         )}

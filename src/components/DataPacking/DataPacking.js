@@ -6,7 +6,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import React, {useState} from 'react';
+import React, {useEffect, useState} from 'react';
 import FormInputPacking from '../FormInputPacking/FormInputPacking';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import Globalstyle from '../../style/globalstyle';
@@ -16,6 +16,9 @@ import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
+import APIURL from '../../API/APIURL';
+import APIHeaders from '../../API/APIHeaders';
+import {isAxiosError} from 'axios';
 
 export default function DataPacking({
   dataPackingItem,
@@ -24,7 +27,7 @@ export default function DataPacking({
 }) {
   // console.log('datapacking.js', JSON.stringify(dataPackingItem, null, 2));
   // console.log(
-  //   'pickingSummaryData',
+  //   'pickingSummaryData childkomponen',
   //   JSON.stringify(pickingSummaryData, null, 2),
   // );
 
@@ -84,13 +87,41 @@ export default function DataPacking({
     {label: 'Pickup', value: 'Pickup'},
   ];
 
-  const expedisi = [
-    // {label: 'Pilih Expedisi', value: ''},
-    {label: 'JNE', value: 'JNE'},
-    {label: 'GOJEK', value: 'GOJEK'},
-    {label: 'GRAB', value: 'GRAB'},
-    {label: 'Cargo', value: 'Cargo'},
-  ];
+  const getExpedisi = async () => {
+    try {
+      const response = await APIURL.post(
+        '/expeditionmaster/list',
+        {
+          CompanyCode: '102041000',
+          ExpeditionCode: '',
+          UserInfo: [
+            {
+              LoginID: '38834',
+              Password: 'password1',
+            },
+          ],
+        },
+        {
+          headers: APIHeaders.APIHeaders.expeditionMaster,
+        },
+      );
+      const fetchedData = response.data.GetExpeditionMasterResult;
+      // console.log(JSON.stringify(fetchedData, null, 2));
+      setExpedisi(fetchedData);
+    } catch (error) {
+      if (isAxiosError(error)) {
+        console.log(error.response.data);
+      }
+    }
+  };
+
+  useEffect(() => {
+    getExpedisi();
+  }, []);
+
+  const [expedisi, setExpedisi] = useState([]);
+
+  // console.log(JSON.stringify(expedisi, null, 2));
 
   const [datePickerState, setDatePickerState] = useState({
     show: false,
@@ -125,8 +156,21 @@ export default function DataPacking({
     setDatePickerState({show: false, activeIndex: null});
   };
 
+  useEffect(() => {
+    const initialDataInputs = dataPackingItem.reduce((acc, item, index) => {
+      acc[index] = {
+        NamaKontak: pickingSummaryData?.[0]?.DeliveryContactName || '',
+        NomorKontak: pickingSummaryData?.[0]?.DeliveryContactNo || '',
+        AlamatPengiriman: pickingSummaryData?.[0]?.DeliveryAddress || '',
+        AlamatPengirim: pickingSummaryData?.[0]?.WhAddress || '',
+      };
+      return acc;
+    }, {});
+    setDataInputs(initialDataInputs);
+  }, []);
+
   const renderItem = ({item, index}) => {
-    const date = new Date(item.ChangeDateTime);
+    const date = new Date();
     const options = {year: 'numeric', month: 'long', day: 'numeric'};
     const formattedDate = date.toLocaleDateString('id-ID', options);
 
@@ -182,7 +226,7 @@ export default function DataPacking({
               <View style={{flex: 2}}>
                 <Text style={styles.textItemForm}>Di Buat Oleh</Text>
                 <Text style={[styles.textItemForm, {fontWeight: '700'}]}>
-                  "item.namaOrang"
+                  User Login Info
                 </Text>
               </View>
               <View style={{flex: 1.3}}>
@@ -238,44 +282,49 @@ export default function DataPacking({
                   }}
                 />
               </View>
-              <View style={{flex: 1.3}}>
-                <Text style={styles.textItemForm}>Ekspedisi</Text>
-                <Dropdown
-                  style={{
-                    backgroundColor: Globalstyle.lightWhiteColor,
-                    paddingVertical: wp(2.5),
-                    paddingHorizontal: wp(2),
-                    borderRadius: wp(2),
-                    // width: 131,
-                  }}
-                  itemTextStyle={{
-                    color: 'black',
-                    fontSize: wp(3),
-                    fontWeight: '400',
-                    fontFamily: 'Roboto',
-                  }}
-                  selectedTextStyle={{
-                    color: 'black',
-                    fontSize: wp(3),
-                    fontWeight: '400',
-                    fontFamily: 'Roboto',
-                  }}
-                  placeholder="Pilih Expedisi"
-                  placeholderStyle={{
-                    color: 'black',
-                    fontSize: wp(3),
-                    fontWeight: '400',
-                    fontFamily: 'Roboto',
-                  }}
-                  data={expedisi}
-                  labelField={'label'}
-                  valueField={'value'}
-                  value={inputData.Expedisi}
-                  onChange={item => {
-                    handleInputChange(index, 'Expedisi', item.value);
-                  }}
-                />
-              </View>
+              {inputData.MetodePengiriman === 'Delivery' && (
+                <View style={{flex: 1.3}}>
+                  <Text style={styles.textItemForm}>Ekspedisi</Text>
+                  <Dropdown
+                    style={{
+                      backgroundColor: Globalstyle.lightWhiteColor,
+                      paddingVertical: wp(2.5),
+                      paddingHorizontal: wp(2),
+                      borderRadius: wp(2),
+                      // width: 131,
+                    }}
+                    itemTextStyle={{
+                      color: 'black',
+                      fontSize: wp(3),
+                      fontWeight: '400',
+                      fontFamily: 'Roboto',
+                    }}
+                    selectedTextStyle={{
+                      color: 'black',
+                      fontSize: wp(3),
+                      fontWeight: '400',
+                      fontFamily: 'Roboto',
+                    }}
+                    placeholder="Pilih Expedisi"
+                    placeholderStyle={{
+                      color: 'black',
+                      fontSize: wp(3),
+                      fontWeight: '400',
+                      fontFamily: 'Roboto',
+                    }}
+                    data={expedisi.map(item => ({
+                      label: item.ExpeditionName,
+                      value: item.ExpeditionCode,
+                    }))}
+                    labelField="label"
+                    valueField="value"
+                    value={inputData.Expedisi}
+                    onChange={item => {
+                      handleInputChange(index, 'Expedisi', item.value);
+                    }}
+                  />
+                </View>
+              )}
             </View>
 
             {/* input */}

@@ -49,7 +49,7 @@ export default function KonfirmasiItem({navigation, route}) {
   const todaysDate = date.toISOString().split('T')[0];
 
   const lastWeek = new Date(date);
-  lastWeek.setDate(lastWeek.getDate() - 7);
+  lastWeek.setDate(lastWeek.getDate() - 31);
   const lastWeekDate = lastWeek.toISOString().split('T')[0];
 
   const [loadingData, setLoadingData] = useState(false);
@@ -57,15 +57,13 @@ export default function KonfirmasiItem({navigation, route}) {
 
   const GetPickingListData = async data => {
     setLoadingData(true);
-
     try {
-      // Gunakan Promise.all untuk menjalankan panggilan API paralel
       const responses = await Promise.all(
         checkedItemsData.map(async item => {
           const response = await APIURL.post(
             '/pickinglist/list',
             {
-              CompanyCode: '104040000',
+              CompanyCode: '102041000',
               StartDate: lastWeekDate,
               EndDate: todaysDate,
               LastUpdateDate: '',
@@ -128,6 +126,8 @@ export default function KonfirmasiItem({navigation, route}) {
 
   const [modalFilter, setModalFilter] = useState(false);
   const [modalKonfirmasi, setModalKonfirmasi] = useState(false);
+
+  // console.log(JSON.stringify(updatedItems, null, 2));
 
   return (
     <SafeAreaView style={{backgroundColor: 'white', flex: 1}}>
@@ -199,7 +199,7 @@ export default function KonfirmasiItem({navigation, route}) {
           }}
           textAction={'Next'}
           Arrow={true}
-          disabled={totalPickingItem <= totalConfirmItem ? false : true}
+          disabled={totalConfirmItem > 0 ? false : true}
         />
       </View>
 

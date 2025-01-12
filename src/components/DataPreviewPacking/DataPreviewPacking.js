@@ -18,11 +18,14 @@ import {
 export default function DataPreviewPacking({
   processPackingData,
   pickingSummaryData,
+  dataPacking,
 }) {
   // console.log(
   //   'datapreviewpacking flatlist',
   //   JSON.stringify(processPackingData, null, 2),
   // );
+
+  // console.log('datapreviewpacking', JSON.stringify(dataPacking, null, 2));
 
   const data = Object.values(processPackingData);
 
@@ -82,10 +85,10 @@ export default function DataPreviewPacking({
                 marginBottom: wp(4),
               }}>
               <Text style={styles.textListItems}>List Item</Text>
-              <IconAnt name="edit" size={wp(5)} color={Globalstyle.redColor} />
+              {/* <IconAnt name="edit" size={wp(5)} color={Globalstyle.redColor} /> */}
             </View>
             <View style={{padding: wp(2)}}>
-              {item.item.map((subItem, subIndex) => (
+              {item.ItemPacked.map((subItem, subIndex) => (
                 <View key={subIndex} style={{marginBottom: wp(4)}}>
                   <Text style={styles.textListItems}>{subItem.ItemCode}</Text>
                   <View
@@ -108,7 +111,7 @@ export default function DataPreviewPacking({
                 borderBottomWidth: wp(0.25),
                 borderColor: Globalstyle.borderColor,
               }}>
-              <Text
+              {/* <Text
                 style={{
                   textAlign: 'center',
                   color: Globalstyle.redColor,
@@ -118,7 +121,7 @@ export default function DataPreviewPacking({
                   marginBottom: wp(4),
                 }}>
                 Lihat Lainnya
-              </Text>
+              </Text> */}
             </View>
 
             {/* Informasi Data */}
@@ -137,7 +140,7 @@ export default function DataPreviewPacking({
                 <View style={{flex: 2}}>
                   <Text style={styles.textItemForm}>Dibuat Oleh</Text>
                   <View style={{marginTop: wp(2)}} />
-                  <Text style={styles.textListItems}>"item.NamaCreated"</Text>
+                  <Text style={styles.textListItems}>{item.NamaKontak}</Text>
                 </View>
                 <View style={{flex: 1.2}}>
                   <Text style={styles.textItemForm}>Tanggal Packing</Text>
@@ -183,7 +186,7 @@ export default function DataPreviewPacking({
                   <Text style={styles.textItemForm}>Alamat Pengirim</Text>
                   <View style={{marginTop: wp(2)}} />
                   <Text style={styles.textListItems}>
-                    {item.AlamatPengirim}
+                    {item.AlamatPengiriman}
                   </Text>
                 </View>
               </View>

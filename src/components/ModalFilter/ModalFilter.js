@@ -23,10 +23,12 @@ export default function ModalFilter({
   onPressVisible,
   onSelectFilter,
   noSalesOrder,
+  noPickinglist,
 }) {
-  // Tambahkan onSelectFilter
   const [sortOption, setSortOption] = useState('A-Z');
-  const [sortField, setSortField] = useState('PackListDocNo');
+  const [sortField, setSortField] = useState(
+    noPickinglist === false ? 'PackListDocNo' : 'PickingListDocNo',
+  );
 
   return (
     <Modal
@@ -39,13 +41,23 @@ export default function ModalFilter({
       <View style={styles.modalContainer}>
         <View style={styles.modalHeader}>
           <Text style={styles.modalTitle}>Filter</Text>
-          <TouchableOpacity
-            onPress={() => {
-              setSortOption('A-Z');
-              setSortField('PackListDocNo');
-            }}>
-            <Text style={styles.resetText}>Reset Filter</Text>
-          </TouchableOpacity>
+          {noPickinglist === false ? (
+            <TouchableOpacity
+              onPress={() => {
+                setSortOption('A-Z');
+                setSortField('PackListDocNo');
+              }}>
+              <Text style={styles.resetText}>Reset Filter</Text>
+            </TouchableOpacity>
+          ) : (
+            <TouchableOpacity
+              onPress={() => {
+                setSortOption('A-Z');
+                setSortField('PickingListDocNo');
+              }}>
+              <Text style={styles.resetText}>Reset Filter</Text>
+            </TouchableOpacity>
+          )}
         </View>
 
         {/* Sort Option */}
@@ -108,36 +120,58 @@ export default function ModalFilter({
 
         {/* list ascending dan descending Nama Nomor Tanggal*/}
         <View style={{marginHorizontal: wp(4), marginBottom: hp(2)}}>
-          <TouchableOpacity
-            onPress={() => setSortField('PackListDocNo')}
-            style={{marginVertical: hp(1)}}>
-            <View style={styles.viewTextSort}>
-              <Text style={styles.textSort}>Nomor Packing</Text>
-              <View
-                style={
-                  sortField === 'PackListDocNo'
-                    ? styles.radioBtnSelected
-                    : styles.radioBtn
-                }>
-                {sortField === 'PackListDocNo' && (
-                  <View style={styles.radioBtnDotSelected} />
-                )}
+          {noPickinglist === false && (
+            <TouchableOpacity
+              onPress={() => setSortField('PackListDocNo')}
+              style={{marginVertical: hp(1)}}>
+              <View style={styles.viewTextSort}>
+                <Text style={styles.textSort}>Nomor Packing</Text>
+                <View
+                  style={
+                    sortField === 'PackListDocNo'
+                      ? styles.radioBtnSelected
+                      : styles.radioBtn
+                  }>
+                  {sortField === 'PackListDocNo' && (
+                    <View style={styles.radioBtnDotSelected} />
+                  )}
+                </View>
               </View>
-            </View>
-          </TouchableOpacity>
+            </TouchableOpacity>
+          )}
+
+          {noPickinglist === true && (
+            <TouchableOpacity
+              onPress={() => setSortField('PickingListDocNo')}
+              style={{marginVertical: hp(1)}}>
+              <View style={styles.viewTextSort}>
+                <Text style={styles.textSort}>Nomor Picking</Text>
+                <View
+                  style={
+                    sortField === 'PickingListDocNo'
+                      ? styles.radioBtnSelected
+                      : styles.radioBtn
+                  }>
+                  {sortField === 'PickingListDocNo' && (
+                    <View style={styles.radioBtnDotSelected} />
+                  )}
+                </View>
+              </View>
+            </TouchableOpacity>
+          )}
           {noSalesOrder && (
             <TouchableOpacity
-              onPress={() => setSortField('Nomor SO')}
+              onPress={() => setSortField('SoDocNo')}
               style={{marginVertical: hp(1)}}>
               <View style={styles.viewTextSort}>
                 <Text style={styles.textSort}>Nomor Sales Order</Text>
                 <View
                   style={
-                    sortField === 'Nomor SO'
+                    sortField === 'SoDocNo'
                       ? styles.radioBtnSelected
                       : styles.radioBtn
                   }>
-                  {sortField === 'Nomor SO' && (
+                  {sortField === 'SoDocNo' && (
                     <View style={styles.radioBtnDotSelected} />
                   )}
                 </View>

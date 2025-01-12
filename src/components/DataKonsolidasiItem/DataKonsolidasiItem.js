@@ -19,7 +19,7 @@ export default function DataKonsolidasiItem(data) {
   const [showMenu, setShowMenu] = useState(null); // Menyimpan state menu per item
   const [selectedItem, setSelectedItem] = useState(null); // Menyimpan item yang dipilih
 
-  // console.log(JSON.stringify(data.data, null, 2));
+  // console.log(JSON.stringify(data, null, 2));
 
   const handleShowMenu = (item, index) => {
     setSelectedItem(item); // Menyimpan item yang dipilih
@@ -38,6 +38,11 @@ export default function DataKonsolidasiItem(data) {
   const handleDelete = () => {
     console.log('Delete:', selectedItem); // Handle delete
     handleCloseMenu(); // Menutup menu setelah delete
+  };
+
+  const deleteThis = (item, index) => {
+    // data.filter(item => item);
+    console.log(item, index);
   };
   const renderItem = ({item, index}) => {
     // console.log('item', JSON.stringify(item, null, 2));
@@ -114,7 +119,7 @@ export default function DataKonsolidasiItem(data) {
                 <Text style={styles.textDesc}>{item.ItemName}</Text>
                 <Text style={styles.textDesc}>{item.TotalPacked} Qty</Text>
               </View>
-              <TouchableOpacity>
+              <TouchableOpacity onPress={() => deleteThis(item, index)}>
                 <Text
                   style={{
                     fontSize: wp(3),

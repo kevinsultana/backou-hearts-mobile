@@ -12,9 +12,15 @@ import APIURL from '../API/APIURL';
 import APIUserInfo from '../API/APIUserInfo';
 
 export default function PreviewQRCode({navigation, route}) {
-  const {processPackingData, dataItems, pickingSummaryData, dataPacking} =
-    route.params || {};
+  const {
+    processPackingData,
+    dataItems,
+    pickingSummaryData,
+    dataPacking,
+    completedData,
+  } = route.params || {};
   // console.log('dataItems', JSON.stringify(dataItems, null, 2));
+  //
   // console.log(
   //   'processPackingData',
   //   JSON.stringify(processPackingData, null, 2),
@@ -36,25 +42,27 @@ export default function PreviewQRCode({navigation, route}) {
   // );
 
   const getPackingSummaryData = async () => {
-    const PackingListDocNo = pickingSummaryData[0].PackingListDocNo;
+    const SoDocNo = pickingSummaryData[0].SoDocNo;
     // console.log('PackingListDocNo', PackingListDocNo);
     try {
       const response = await APIURL.post(
         '/packinglistsummary/list',
         {
-          CompanyCode: '104040000',
-          StartDate: todaysDate,
+          CompanyCode: '102041000',
+          StartDate: '2024-12-01',
           EndDate: todaysDate,
           LastUpdateDate: '',
-          PackListDocNo: PackingListDocNo,
+          PackListDocNo: '',
           PackListSysNo: '',
-          SoDocNo: '',
+          SoDocNo: SoDocNo,
           SoSysNo: '',
-          // WhsGroup: '',
-          // WhsCode: '',
-          // ProfitCenter: '',
+          WhsGroup: '',
+          WhsCode: '',
+          ProfitCenter: '',
           Status: '',
           DealerRepCode: '',
+          DeliveryStatus: '',
+          ExternalApp: 'Mobile-Pack',
           UserInfo: [APIUserInfo],
         },
         {
@@ -106,9 +114,10 @@ export default function PreviewQRCode({navigation, route}) {
           />
         ) : (
           <LabelPreview
-            processPackingData={processPackingData}
-            packingSummaryData={packingSummaryData}
+            processPackingData={completedData}
+            // packingSummaryData={packingSummaryData}
             pickingSummaryData={pickingSummaryData}
+            completedData={completedData}
             saveImage={false}
           />
         )}
@@ -158,6 +167,7 @@ export default function PreviewQRCode({navigation, route}) {
               pickingSummaryData: pickingSummaryData,
               dataPacking: dataPacking,
               packingSummaryData: packingSummaryData,
+              completedData: completedData,
             });
           }}
         />

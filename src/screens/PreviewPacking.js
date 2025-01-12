@@ -11,8 +11,13 @@ import {
 } from 'react-native-responsive-screen';
 
 export default function PreviewPacking({navigation, route}) {
-  const {processPackingData, dataItems, pickingSummaryData, dataPacking} =
-    route.params || {};
+  const {
+    processPackingData,
+    dataItems,
+    pickingSummaryData,
+    dataPacking,
+    completedData,
+  } = route.params || {};
   // console.log(
   //   'processPackingData',
   //   JSON.stringify(processPackingData, null, 2),
@@ -22,10 +27,12 @@ export default function PreviewPacking({navigation, route}) {
   //   'pickingSummaryData',
   //   JSON.stringify(pickingSummaryData, null, 2),
   // );
+  //
   // console.log(
   //   'dataPacking',
   //   JSON.stringify(dataPacking, null, 2),
   // );
+  // console.log('completedData', JSON.stringify(completedData, null, 2));
 
   return (
     <SafeAreaView style={{flex: 1, backgroundColor: Globalstyle.whiteColor}}>
@@ -65,8 +72,9 @@ export default function PreviewPacking({navigation, route}) {
 
       <View style={{marginHorizontal: wp(4), flex: 1}}>
         <DataPreviewPacking
-          processPackingData={processPackingData}
+          processPackingData={completedData}
           pickingSummaryData={pickingSummaryData}
+          dataPacking={dataPacking}
         />
       </View>
 
@@ -81,6 +89,7 @@ export default function PreviewPacking({navigation, route}) {
               dataItems: dataItems,
               pickingSummaryData: pickingSummaryData,
               dataPacking: dataPacking,
+              completedData: completedData,
             });
           }}
         />
