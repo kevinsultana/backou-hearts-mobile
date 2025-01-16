@@ -5,6 +5,7 @@ import {
   FlatList,
   StyleSheet,
   Pressable,
+  Alert,
 } from 'react-native';
 import React, {useEffect, useState} from 'react';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
@@ -15,25 +16,9 @@ import Globalstyle from '../../style/globalstyle';
 export default function DataKonfirmasiItem({data, onUpdateQuantity}) {
   const [expandedItems, setExpandedItems] = useState([]);
 
-  const [quantities, setQuantities] = useState(
-    data.reduce((acc, item) => {
-      acc[item.ItemCode] = Number(item.DemandQty) || 0;
-      return acc;
-    }, {}),
-  );
-
   useEffect(() => {
-    if (data && data.length > 0) {
-      setExpandedItems(data.map(item => item.ItemCode));
-      setQuantities(
-        data.reduce((acc, item) => {
-          const maxQuantity =
-            Math.floor(item.SupplyQty) - Math.floor(item.PackingQty);
-          acc[item.ItemCode] = maxQuantity;
-          return acc;
-        }, {}),
-      );
-    }
+    const allItemCode = data.map(item => item.ItemCode);
+    setExpandedItems(allItemCode);
   }, [data]);
 
   const toggleExpand = id => {
@@ -43,70 +28,37 @@ export default function DataKonfirmasiItem({data, onUpdateQuantity}) {
         : [...prevExpandedItems, id],
     );
   };
-  const updateQuantity = (item, newQuantity) => {
-    setQuantities(prevQuantities => {
-      const updatedQuantities = {
-        ...prevQuantities,
-        [item.ItemCode]: newQuantity,
-      };
-
-      const updatedItem = {
-        ...item,
-        ConfirmItemQty: newQuantity,
-      };
-      if (onUpdateQuantity) {
-        onUpdateQuantity(updatedItem);
-      }
-      if (Math.floor(newQuantity) >= Math.floor(item.DemandQty)) {
-        setExpandedItems(prevExpandedItems =>
-          prevExpandedItems.filter(expandedId => expandedId !== item.ItemCode),
-        );
-      }
-      return updatedQuantities;
-    });
-  };
 
   const incrementQuantity = item => {
-    const currentQuantity = Number(quantities[item.ItemCode]) || 0;
-    const maxQuantity = Number(item.SupplyQty) - Number(item.PackingQty) || 0;
+    if (item.SetOrder === 'True') {
+      Alert.alert('Warning', 'Quantity item tidak bisa diubah');
+      return;
+    }
 
-    const newQuantity = Math.min(currentQuantity + 1, maxQuantity);
-    updateQuantity(item, newQuantity);
+    const maxQty = Math.floor(item.SupplyQty) - Math.floor(item.PackingQty);
+    const newQuantity = item.ConfirmItemQty + 1;
+
+    if (newQuantity <= maxQty) {
+      onUpdateQuantity(item.ItemCode, newQuantity);
+    }
   };
 
   const decrementQuantity = item => {
-    const currentQuantity = Number(quantities[item.ItemCode]) || 0;
+    if (item.SetOrder === 'True') {
+      Alert.alert('Warning', 'Quantity item tidak bisa diubah');
+      return;
+    }
 
-    const newQuantity = Math.max(currentQuantity - 1, 0);
-    updateQuantity(item, newQuantity);
+    const newQuantity = item.ConfirmItemQty - 1;
+
+    if (newQuantity >= 0) {
+      onUpdateQuantity(item.ItemCode, newQuantity);
+    }
   };
-
-  const groupByPickingListDocNo = data => {
-    const groupedData = {};
-    data.forEach(item => {
-      if (!groupedData[item.PickingListDocNo]) {
-        groupedData[item.PickingListDocNo] = [];
-      }
-      groupedData[item.PickingListDocNo].push(item);
-    });
-    return Object.keys(groupedData).map(key => ({
-      PickingListDocNo: key,
-      items: groupedData[key],
-    }));
-  };
-
-  const groupedData = groupByPickingListDocNo(data);
-
-  // console.log('groupedData', JSON.stringify(groupedData, null, 2));
-
   const renderItem = ({item}) => {
     const isExpanded = expandedItems.includes(item.ItemCode);
 
     const totalQty = Math.floor(item.SupplyQty) - Math.floor(item.PackingQty);
-    const quantity = quantities[item.ItemCode] || 0;
-
-    // console.log(totalQty);
-    // item.quantity = 0 maka jgn di tampilkan di flatlistnya
 
     return (
       <View style={styles.card}>
@@ -117,9 +69,9 @@ export default function DataKonfirmasiItem({data, onUpdateQuantity}) {
             <View style={{flexDirection: 'row', alignItems: 'center'}}>
               <Text style={styles.title}>{item.PickingListDocNo}</Text>
               <Gap width={wp(4)} />
-              {Math.floor(quantity) === Math.floor(item.DemandQty) && (
+              {/* {Math.floor(quantity) === Math.floor(item.DemandQty) && (
                 <Icon name="check-circle-outline" size={wp(8)} color="green" />
-              )}
+              )} */}
             </View>
             <View style={{flexDirection: 'row'}}>
               <Text style={styles.endUser}>{item.TransactionName} </Text>
@@ -161,11 +113,7 @@ export default function DataKonfirmasiItem({data, onUpdateQuantity}) {
                     alignItems: 'flex-end',
                     flexDirection: 'row',
                   }}>
-                  <TouchableOpacity
-                    onPress={() => decrementQuantity(item)}
-                    // onPressIn={() => handleDecrrement(item)}
-                    // onPressOut={stopAutoUpdate}
-                  >
+                  <TouchableOpacity onPress={() => decrementQuantity(item)}>
                     <Icon
                       name="minus-circle-outline"
                       size={wp(4)}
@@ -173,13 +121,9 @@ export default function DataKonfirmasiItem({data, onUpdateQuantity}) {
                     />
                   </TouchableOpacity>
                   <Text style={styles.quantityTextChange}>
-                    {Math.floor(quantity)}
+                    {item.ConfirmItemQty}
                   </Text>
-                  <TouchableOpacity
-                    onPress={() => incrementQuantity(item)}
-                    // onPressIn={() => handleIncrement(item)}
-                    // onPressOut={stopAutoUpdate}
-                  >
+                  <TouchableOpacity onPress={() => incrementQuantity(item)}>
                     <Icon
                       name="plus-circle-outline"
                       size={wp(4)}
@@ -204,7 +148,7 @@ export default function DataKonfirmasiItem({data, onUpdateQuantity}) {
         data={data}
         renderItem={renderItem}
         keyExtractor={item => `${item.PickingListDocNo}-${item.ItemCode}`}
-        ListFooterComponent={() => <Gap height={wp(70)} />}
+        ListFooterComponent={() => <Gap height={wp(20)} />}
       />
     </View>
   );

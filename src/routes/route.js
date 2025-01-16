@@ -22,7 +22,7 @@ import DataDokumenPacking from '../screens/DataDokumenPacking';
 export default function Navigator() {
   const Stack = createNativeStackNavigator();
   return (
-    <Stack.Navigator initialRouteName="Login">
+    <Stack.Navigator initialRouteName="SplashScreen">
       <Stack.Screen
         options={{headerShown: false, statusBarHidden: true}}
         name="SplashScreen"

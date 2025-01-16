@@ -71,7 +71,7 @@ export default function PackingList({navigation}) {
         'packinglistsummary/list',
         {
           CompanyCode: '102041000',
-          StartDate: '2025-01-01',
+          StartDate: '2015-01-01',
           EndDate: todaysDate,
           LastUpdateDate: '',
           PackListDocNo: '',
@@ -83,6 +83,7 @@ export default function PackingList({navigation}) {
           ProfitCenter: '',
           Status: '',
           DealerRepCode: '01030',
+          ExternalApp: 'Mobile-Pack',
           UserInfo: [APIUserInfo],
         },
         {

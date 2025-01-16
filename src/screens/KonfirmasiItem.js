@@ -23,37 +23,15 @@ import APIURL from '../API/APIURL';
 import APIUserInfo from '../API/APIUserInfo';
 import Globalstyle from '../style/globalstyle';
 import {isAxiosError} from 'axios';
-
 export default function KonfirmasiItem({navigation, route}) {
   const {checkedItemsData} = route.params || [];
-  const [updatedItems, setUpdatedItems] = useState([]);
-
-  // console.log(
-  //   'Updated Items in KonfirmasiItem:',
-  //   JSON.stringify(updatedItems, null, 2),
-  // );
-  // console.log(JSON.stringify(pickingData, null, 2));
-  // console.log('checkedItemsData', JSON.stringify(checkedItemsData, null, 2));
-
-  const totalPickingItem = checkedItemsData.reduce(
-    (total, item) => total + Math.floor(item.TotalSupplyQty),
-    0,
-  );
-
-  const totalConfirmItem = updatedItems.reduce(
-    (total, item) => total + Math.floor(item.ConfirmItemQty),
-    0,
-  );
+  const [loadingData, setLoadingData] = useState(false);
+  const [pickingData, setPickingData] = useState([]);
 
   const date = new Date();
   const todaysDate = date.toISOString().split('T')[0];
 
-  const lastWeek = new Date(date);
-  lastWeek.setDate(lastWeek.getDate() - 31);
-  const lastWeekDate = lastWeek.toISOString().split('T')[0];
-
-  const [loadingData, setLoadingData] = useState(false);
-  const [pickingData, setPickingData] = useState([]);
+  // console.log('picking data', JSON.stringify(pickingData, null, 2));
 
   const GetPickingListData = async data => {
     setLoadingData(true);
@@ -64,17 +42,18 @@ export default function KonfirmasiItem({navigation, route}) {
             '/pickinglist/list',
             {
               CompanyCode: '102041000',
-              StartDate: lastWeekDate,
+              StartDate: '2015-01-01',
               EndDate: todaysDate,
               LastUpdateDate: '',
               PickingListDocNo: item.PickingListDocNo,
               PickingListSysNo: '',
               SoDocNo: '',
               SoSysNo: '',
+              SoStatus: '20',
               WhsGroup: '',
               WhsCode: '',
               ProfitCenter: '',
-              Status: '',
+              Status: '20',
               DealerRepCode: '',
               UserInfo: [APIUserInfo],
             },
@@ -90,9 +69,12 @@ export default function KonfirmasiItem({navigation, route}) {
         }),
       );
 
-      const combinedResults = responses.flat();
+      const combinedResults = responses.flat().map(item => ({
+        ...item,
+        ConfirmItemQty:
+          Math.floor(item.SupplyQty) - Math.floor(item.PackingQty),
+      }));
       setPickingData(combinedResults);
-
       setLoadingData(false);
     } catch (error) {
       setLoadingData(false);
@@ -108,32 +90,30 @@ export default function KonfirmasiItem({navigation, route}) {
     GetPickingListData();
   }, []);
 
-  const handleUpdateQuantity = updatedItem => {
-    setUpdatedItems(prevItems => {
-      const existingItemIndex = prevItems.findIndex(
-        item => item.ItemCode === updatedItem.ItemCode,
-      );
+  const [isDisabled, setIsDisabled] = useState(false);
 
-      if (existingItemIndex >= 0) {
-        const newItems = [...prevItems];
-        newItems[existingItemIndex] = updatedItem;
-        return newItems;
-      } else {
-        return [...prevItems, updatedItem];
-      }
-    });
+  const handleUpdateQuantity = (itemCode, newQuantity) => {
+    const updatedPickingData = pickingData.map(item =>
+      item.ItemCode === itemCode
+        ? {...item, ConfirmItemQty: newQuantity}
+        : item,
+    );
+    setPickingData(updatedPickingData);
+
+    const allItemsConfirmed = updatedPickingData.every(
+      item => item.ConfirmItemQty > 0,
+    );
+    setIsDisabled(!allItemsConfirmed); // Set disabled true jika ada ConfirmItemQty yang 0, false jika semua > 0
   };
 
   const [modalFilter, setModalFilter] = useState(false);
   const [modalKonfirmasi, setModalKonfirmasi] = useState(false);
 
-  // console.log(JSON.stringify(updatedItems, null, 2));
-
   return (
     <SafeAreaView style={{backgroundColor: 'white', flex: 1}}>
       <HeaderBar onPress={() => navigation.goBack()} />
 
-      {/* pakcing stats */}
+      {/*    pakcing stats */}
       <View
         style={{
           marginTop: wp(5),
@@ -199,7 +179,7 @@ export default function KonfirmasiItem({navigation, route}) {
           }}
           textAction={'Next'}
           Arrow={true}
-          disabled={totalConfirmItem > 0 ? false : true}
+          disabled={isDisabled}
         />
       </View>
 
@@ -212,7 +192,7 @@ export default function KonfirmasiItem({navigation, route}) {
         onPressConfirm={() => {
           setModalKonfirmasi(false);
           navigation.navigate('Konsolidasi', {
-            dataItems: updatedItems,
+            pickingListRegister: pickingData,
             pickingSummaryData: checkedItemsData,
           });
         }}

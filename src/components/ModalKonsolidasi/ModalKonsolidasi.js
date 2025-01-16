@@ -11,7 +11,6 @@ import React, {useState} from 'react';
 import Globalstyle from '../../style/globalstyle';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import {widthPercentageToDP as wp} from 'react-native-responsive-screen';
-
 export default function ModalKonsolidasi({
   visible,
   onPressVisible,
@@ -22,28 +21,23 @@ export default function ModalKonsolidasi({
   const [modifiedData, setModifiedData] = useState(
     data.map(item => ({...item, PackedQty: 0})),
   );
-
-  // const filterEmptyConfirm = data.filter(item => item.ConfirmItemQty === 0);
-  // console.log(filterEmptyConfirm);
-
-  // console.log('modifieddata', JSON.stringify(modifiedData, null, 2));
-
-  const [DataKonsolidasi, setDataKonsolidasi] = useState([]);
   const [packingIndex, setPackingIndex] = useState(1);
+  const [DataKonsolidasi, setDataKonsolidasi] = useState([]);
 
-  // console.log('datakonsolidasi', JSON.stringify(DataKonsolidasi, null, 2));
-  const konsolidasi = () => {
-    finishedKonsolidasi(modifiedData);
-  };
+  // console.log('modifieddata :', JSON.stringify(DataKonsolidasi, null, 2));
+
   const updateQty = (index, change) => {
     const newData = [...modifiedData];
     const item = newData[index];
-    // Pastikan jumlah yang dimasukkan tidak melebihi PackingQty
     const newPackedQty = Math.max(0, item.PackedQty + change);
     if (newPackedQty <= Math.floor(item.ConfirmItemQty)) {
       newData[index].PackedQty = newPackedQty;
       setModifiedData(newData);
     }
+  };
+
+  const konsolidasi = () => {
+    finishedKonsolidasi(modifiedData);
   };
 
   const handleSaveAndContinue = () => {
@@ -73,15 +67,6 @@ export default function ModalKonsolidasi({
     konsolidasiData(DataKonsolidasi);
     konsolidasi();
   };
-
-  // const handleSave = () => {
-  //   if (modifiedData.length === 0) {
-  //     konsolidasiData(DataKonsolidasi); // Kirim data konsolidasi ke parent
-  //     onPressVisible(); // Tutup modal
-  //   } else {
-  //     alert('Masih ada item yang belum selesai dipacking.');
-  //   }
-  // };
 
   const handleSave = () => {
     konsolidasiData(DataKonsolidasi);
@@ -181,7 +166,7 @@ export default function ModalKonsolidasi({
           }}>
           <TouchableOpacity
             onPress={handleSaveAndContinue}
-            disabled={modifiedData[0]?.PackedQty === 0 ? true : false}
+            // disabled={modifiedData[0]?.PackedQty === 0 ? true : false}
             style={styles.btnContinue}>
             <Text style={styles.textContinue}>Simpan dan Lanjutkan</Text>
           </TouchableOpacity>

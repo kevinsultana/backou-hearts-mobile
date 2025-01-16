@@ -1,5 +1,12 @@
-import {FlatList, StyleSheet, Text, TouchableOpacity, View} from 'react-native';
-import React from 'react';
+import {
+  Alert,
+  FlatList,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
+import React, {useState} from 'react';
 import Gap from '../Gap';
 import {Checkbox} from 'react-native-paper';
 import Globalstyle from '../../style/globalstyle';
@@ -10,6 +17,17 @@ import {
 
 export default function PickingListItem({data, onCheckItem, checkedItems}) {
   // console.log(JSON.stringify(data, null, 2));
+
+  const filterDataQty = data.filter(item => {
+    const quantity =
+      Math.floor(item.TotalSupplyQty) -
+      Math.floor(item.TotalPackingQty) -
+      Math.floor(item.TotalReturnQty);
+    return quantity > 0;
+  });
+
+  const [activeSoDocNo, setActiveSoDocNo] = useState(null);
+
   const renderItem = ({item, index}) => {
     const originalDate = item.PickingListDate;
     const date = new Date(originalDate);
@@ -19,11 +37,35 @@ export default function PickingListItem({data, onCheckItem, checkedItems}) {
     const formattedDate = `${day} ${month} ${year}`;
 
     const quantity =
-      Math.floor(item.TotalSupplyQty) - Math.floor(item.TotalPackingQty);
+      Math.floor(item.TotalSupplyQty) -
+      Math.floor(item.TotalPackingQty) -
+      Math.floor(item.TotalReturnQty);
     const formattedQuantity = quantity;
 
-    // const setOrder = item.SetOrder;
-    // console.log(setOrder  );
+    const handleCheckBoxPress = () => {
+      // onCheckItem(item.PickingListDocNo);
+      if (checkedItems.includes(item.PickingListDocNo)) {
+        const remainingCheckedItems = checkedItems.filter(
+          docNo => docNo !== item.PickingListDocNo,
+        );
+        if (remainingCheckedItems.length === 0) {
+          setActiveSoDocNo(null);
+        }
+        onCheckItem(item.PickingListDocNo);
+      } else {
+        if (!activeSoDocNo || activeSoDocNo === item.SoDocNo) {
+          setActiveSoDocNo(item.SoDocNo);
+          onCheckItem(item.PickingListDocNo);
+        } else {
+          Alert.alert(
+            'Peringatan',
+            'Silahkan Pilih Dokumeng Picking List Dengan Nomer SO Yang Sama',
+            [{text: 'OK'}],
+          );
+        }
+      }
+    };
+
     return (
       <View
         key={item.PackingListSysNo}
@@ -48,7 +90,7 @@ export default function PickingListItem({data, onCheckItem, checkedItems}) {
                 ? 'checked'
                 : 'unchecked'
             }
-            onPress={() => onCheckItem(item.PickingListDocNo)}
+            onPress={handleCheckBoxPress}
           />
           <View style={{flex: 1, marginLeft: wp(3)}}>
             <View
@@ -99,7 +141,7 @@ export default function PickingListItem({data, onCheckItem, checkedItems}) {
         ListFooterComponent={<Gap height={hp(35)} />}
         showsVerticalScrollIndicator={false}
         scrollEnabled
-        data={data}
+        data={filterDataQty}
         renderItem={renderItem}
         keyExtractor={(item, index) => `${item.PackingListSysNo}- ${index}`}
       />

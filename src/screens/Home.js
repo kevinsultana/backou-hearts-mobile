@@ -10,7 +10,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import React, {useCallback, useEffect, useState} from 'react';
+import React, {useCallback, useContext, useEffect, useState} from 'react';
 import LogoHeader from '../components/Home/LogoHeader';
 import HeroImage from '../components/Home/HeroImage';
 import TextHeader from '../components/Home/TextHeader';
@@ -21,13 +21,49 @@ import {
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
 import {BluetoothManager} from 'react-native-bluetooth-escpos-printer';
+import EncryptedStorage from 'react-native-encrypted-storage';
+import axios, {isAxiosError} from 'axios';
+import {GlobalContext} from '../context/GlobalContext';
 
 export default function Home({navigation}) {
+  // const [userProfile, setUserProfile] = useState({});
+
+  const {userProfile, setUserProfile} = useContext(GlobalContext);
+  // console.log(userProfile);
+  const getProfile = async () => {
+    try {
+      const token = await EncryptedStorage.getItem('token');
+      const userToken = JSON.parse(token);
+      // console.log(userToken.accessToken);
+      const response = await axios.get(
+        'https://g691m0k7-8000.asse.devtunnels.ms/user-profile',
+        {
+          headers: {
+            Accept: 'application/json',
+            Authorization: `Bearer ${userToken.accessToken}`,
+          },
+        },
+      );
+      const dataUserProfile = response.data.user_profile.GetUserProfileResult;
+      setUserProfile(dataUserProfile);
+      // console.log(JSON.stringify(dataUserProfile, null, 2));
+    } catch (error) {
+      if (isAxiosError(error)) {
+        console.error('Axios Error:', error.response?.data || error.message);
+      } else {
+        console.error('Error:', error.message);
+      }
+    }
+  };
+
+  useEffect(() => {
+    getProfile();
+  }, []);
   return (
     <SafeAreaView style={{backgroundColor: 'white', flex: 1}}>
       {/* header */}
       <View style={{marginTop: hp(2), marginHorizontal: wp(4)}}>
-        <LogoHeader />
+        <LogoHeader userProfile={userProfile} />
       </View>
 
       {/* hero Image */}

@@ -365,8 +365,16 @@ import React from 'react';
 
 export default function PrintLabel() {
   return (
-    <SafeAreaView>
-      <Text>PrintLabel</Text>
+    <SafeAreaView
+      style={{
+        flex: 1,
+        backgroundColor: 'white',
+        justifyContent: 'center',
+        alignItems: 'center',
+      }}>
+      <Text style={{fontSize: 20, color: 'black'}}>
+        Still Under Development
+      </Text>
     </SafeAreaView>
   );
 }

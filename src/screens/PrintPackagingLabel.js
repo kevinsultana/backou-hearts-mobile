@@ -82,7 +82,7 @@ export default function PrintPackagingLabel({navigation, route}) {
     }
   };
 
-  console.log('packingSummaryData', packingSummaryData);
+  // console.log('packingSummaryData', packingSummaryData);
 
   return (
     <SafeAreaView style={{flex: 1, backgroundColor: Globalstyle.whiteColor}}>
@@ -125,6 +125,9 @@ export default function PrintPackagingLabel({navigation, route}) {
           onPressVisible={() => setModalProsesPrint(false)}
           actionBtnTitle={'Selanjutnya'}
           actionBtnTitle2={'Kembali'}
+          onPressConfirm={() =>
+            navigation.reset({index: 0, routes: [{name: 'Home'}]})
+          }
           onPressBackBtn={() => setModalProsesPrint(false)}
           message={
             'Proses Print QR Code Sedang Berjalan Harap Menunggu Sampai Selesai...'

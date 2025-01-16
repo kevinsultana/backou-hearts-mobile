@@ -13,43 +13,29 @@ import {
 import Globalstyle from '../style/globalstyle';
 
 export default function Konsolidasi({navigation, route}) {
-  const {dataItems, pickingSummaryData} = route.params || [];
+  const {pickingListRegister, pickingSummaryData} = route.params || [];
 
   // console.log(
-  //   'konsolidasi picking sumary data',
-  //   JSON.stringify(pickingSummaryData, null, 2),
+  //   'pickingListRegister',
+  //   JSON.stringify(pickingListRegister, null, 2),
   // );
 
-  // console.log('konsolidasi item data', JSON.stringify(dataItems, null, 2));
+  const updateData = pickingListRegister.map(item => {
+    if (item.SetOrder === 'True') {
+      return {
+        ...item,
+        PackedQty: item.ConfirmItemQty,
+      };
+    }
+    return item;
+  });
 
-  // const formattedDataModalKonsolidasi = dataItems.map(item => ({
-  //   ItemCode: item.ItemCode,
-  //   ItemName: item.ItemName,
-  //   LocationCode: item.LocationCode,
-  //   WhCode: item.WhCode,
-  //   DemandQty: item.DemandQty,
-  //   SupplyQty: item.SupplyQty,
-  //   PackingQty: item.PackingQty,
-  //   ConfirmItemQty: item.ConfirmItemQty,
-  // }));
-
-  // console.log(
-  //   'formatdata: ',
-  //   JSON.stringify(formattedDataModalKonsolidasi, null, 2),
-  // );
+  // console.log('updateData', JSON.stringify(updateData, null, 2));
 
   const [modalVisible, setModalVisible] = useState(false);
-
   const [data, setData] = useState([]);
-
   const [finishedKonsolidasi, setfinishedKonsolidasi] = useState([]);
-
-  // console.log('data baru', JSON.stringify(data, null, 2));
-  // console.log('data baru', JSON.stringify(dataItems, null, 2));
-
-  // console.log('data update konsolidasi', JSON.stringify(data, null, 2));
-  // console.log('test data delete', JSON.stringify(data, null, 2));
-  // console.log('test', JSON.stringify(pickingSummaryData, null, 2));
+  // console.log(JSON.stringify(finishedKonsolidasi, null, 2));
 
   return (
     <SafeAreaView style={{backgroundColor: Globalstyle.whiteColor, flex: 1}}>
@@ -73,7 +59,7 @@ export default function Konsolidasi({navigation, route}) {
       {/* modal konsolidasi item */}
       <View>
         <ModalKonsolidasi
-          data={dataItems}
+          data={pickingListRegister}
           visible={modalVisible}
           onPressVisible={() => setModalVisible(false)}
           konsolidasiData={data => setData(data)}
@@ -88,7 +74,7 @@ export default function Konsolidasi({navigation, route}) {
 
       {/* Bottom Action */}
       <View style={{marginHorizontal: wp(4), marginVertical: wp(3.5)}}>
-        {data.length === 0 ? (
+        {data?.length === 0 ? (
           <View />
         ) : (
           <BottomAction
@@ -99,7 +85,7 @@ export default function Konsolidasi({navigation, route}) {
             onPress={() =>
               navigation.navigate('ProcessPacking', {
                 dataPacking: data,
-                dataItems: dataItems,
+                // dataItems: dataItems,
                 pickingSummaryData: pickingSummaryData,
               })
             }

@@ -5,7 +5,8 @@ import {
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
 
-export default function LogoHeader() {
+export default function LogoHeader({userProfile}) {
+  // console.log('userProfile', userProfile);
   return (
     <View style={{flexDirection: 'row'}}>
       <Image
@@ -33,7 +34,7 @@ export default function LogoHeader() {
             fontFamily: 'Roboto',
             fontWeight: '700',
           }}>
-          Ery Wibowo
+          {userProfile[0]?.ChangeUserName}
         </Text>
       </View>
     </View>

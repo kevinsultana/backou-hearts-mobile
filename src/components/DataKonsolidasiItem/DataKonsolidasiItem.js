@@ -30,20 +30,20 @@ export default function DataKonsolidasiItem(data) {
     setShowMenu(null); // Menutup menu
   };
 
-  const handleEdit = () => {
-    console.log('Edit:', selectedItem); // Handle edit
-    handleCloseMenu(); // Menutup menu setelah edit
-  };
+  // const handleEdit = () => {
+  //   console.log('Edit:', selectedItem); // Handle edit
+  //   handleCloseMenu(); // Menutup menu setelah edit
+  // };
 
-  const handleDelete = () => {
-    console.log('Delete:', selectedItem); // Handle delete
-    handleCloseMenu(); // Menutup menu setelah delete
-  };
+  // const handleDelete = () => {
+  //   console.log('Delete:', selectedItem); // Handle delete
+  //   handleCloseMenu(); // Menutup menu setelah delete
+  // };
 
-  const deleteThis = (item, index) => {
-    // data.filter(item => item);
-    console.log(item, index);
-  };
+  // const deleteThis = (item, index) => {
+  //   // data.filter(item => item);
+  //   console.log(item, index);
+  // };
   const renderItem = ({item, index}) => {
     // console.log('item', JSON.stringify(item, null, 2));
     const totalPacked = item.reduce(

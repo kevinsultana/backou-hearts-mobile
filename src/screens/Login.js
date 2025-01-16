@@ -1,5 +1,6 @@
 import {
   ActivityIndicator,
+  Alert,
   SafeAreaView,
   ScrollView,
   StyleSheet,
@@ -7,7 +8,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import React, {useState} from 'react';
+import React, {useEffect, useState} from 'react';
 import LogoApps from '../components/LogoApps';
 import FormInput from '../components/FormInput';
 import Gap from '../components/Gap';
@@ -18,6 +19,8 @@ import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
+import axios, {Axios} from 'axios';
+import EncryptedStorage from 'react-native-encrypted-storage';
 
 export default function Login({navigation}) {
   const [userName, setUserName] = useState('');
@@ -25,12 +28,57 @@ export default function Login({navigation}) {
   const [loading, setLoading] = useState(false);
 
   const login = async () => {
+    if (userName === '' || password === '') {
+      Alert.alert('Warning', 'Please enter username and password');
+      return;
+    }
+
     setLoading(true);
-    setTimeout(() => {
-      setLoading(false);
+    try {
+      const response = await axios.post(
+        'https://g691m0k7-8000.asse.devtunnels.ms/login',
+        {
+          EmployeeNo: userName,
+          Password: password,
+        },
+        {
+          Headers: {
+            Accept: 'application/json',
+            'Content-Type': 'application/json',
+          },
+        },
+      );
+      await EncryptedStorage.setItem(
+        'token',
+        JSON.stringify({accessToken: response.data.access_token}),
+      );
+      // console.log(response.data.access_token);
       navigation.navigate('Home');
-    }, 2000);
+      setLoading(false);
+    } catch (error) {
+      setLoading(false);
+      if (isAxiosError(error)) {
+        console.log(error.response.data);
+      }
+    }
   };
+
+  const getToken = async () => {
+    try {
+      const token = await EncryptedStorage.getItem('token');
+      const userToken = JSON.parse(token);
+      // console.log(userToken);
+      if (userToken !== null) {
+        navigation.navigate('Home');
+      }
+    } catch (error) {
+      console.log(error);
+    }
+  };
+
+  useEffect(() => {
+    getToken();
+  }, []);
 
   return (
     <SafeAreaView style={{flex: 1, backgroundColor: 'white'}}>
