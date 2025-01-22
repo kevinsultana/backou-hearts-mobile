@@ -1,5 +1,5 @@
 import {SafeAreaView, StyleSheet, Text, View} from 'react-native';
-import React, {useState} from 'react';
+import React, {useContext, useState} from 'react';
 import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
@@ -12,6 +12,7 @@ import ModalPrinterSelect from '../components/ModalPrinterSelect/ModalPrinterSel
 import ModalKonfirmasiSukses from '../components/ModalKonfirmasiSukses/ModalKonfirmasiSukses';
 import RNFS from 'react-native-fs';
 import {BluetoothTscPrinter} from 'react-native-bluetooth-escpos-printer';
+import {GlobalContext} from '../context/GlobalContext';
 
 export default function PrintPackagingLabel({navigation, route}) {
   const {
@@ -33,6 +34,7 @@ export default function PrintPackagingLabel({navigation, route}) {
   const [modalProsesPrint, setModalProsesPrint] = useState(false);
 
   const [labelPrint, setLabelPrint] = useState('');
+  // console.log('labelPrint', labelPrint);
 
   const handleDataImagePrint = data => {
     setLabelPrint(data); // Simpan data dari child
@@ -83,6 +85,16 @@ export default function PrintPackagingLabel({navigation, route}) {
   };
 
   // console.log('packingSummaryData', packingSummaryData);
+  const responApiInsert = useContext(GlobalContext);
+  // console.log(
+  //   JSON.stringify(
+  //     responApiInsert.responApiInsert.Data[0].PackingListDocNo,
+  //     null,
+  //     2,
+  //   ),
+  // );
+  const newPackListDocNo =
+    responApiInsert.responApiInsert.Data[0].PackingListDocNo;
 
   return (
     <SafeAreaView style={{flex: 1, backgroundColor: Globalstyle.whiteColor}}>
@@ -94,6 +106,7 @@ export default function PrintPackagingLabel({navigation, route}) {
           packingSummaryData={packingSummaryData}
           pickingSummaryData={pickingSummaryData}
           saveImage={true}
+          newPackListDocNo={newPackListDocNo}
         />
       </View>
       <View style={{marginHorizontal: wp(4), marginVertical: wp(3.5)}}>
@@ -126,7 +139,7 @@ export default function PrintPackagingLabel({navigation, route}) {
           actionBtnTitle={'Selanjutnya'}
           actionBtnTitle2={'Kembali'}
           onPressConfirm={() =>
-            navigation.reset({index: 0, routes: [{name: 'Home'}]})
+            navigation.reset({index: 0, routes: [{name: 'BottomTabNavigator'}]})
           }
           onPressBackBtn={() => setModalProsesPrint(false)}
           message={

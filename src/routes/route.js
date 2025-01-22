@@ -1,9 +1,11 @@
 import {createNativeStackNavigator} from '@react-navigation/native-stack';
+import {
+  createBottomTabNavigator,
+  SceneStyleInterpolators,
+} from '@react-navigation/bottom-tabs';
 
 import PackingList from '../screens/PackingList';
 import PickingList from '../screens/PickingList';
-import ForgotPassword from '../screens/ForgotPassword';
-import VerificationCode from '../screens/VerificationCode';
 import KonfirmasiItem from '../screens/KonfirmasiItem';
 import Konsolidasi from '../screens/Konsolidasi';
 import PrintLabel from '../screens/PrintLabel';
@@ -13,14 +15,94 @@ import ProcessPacking from '../screens/ProcessPacking';
 import PreviewPacking from '../screens/PreviewPacking';
 import PreviewQRCode from '../screens/PreviewQRCode';
 import PrintPackagingLabel from '../screens/PrintPackagingLabel';
-import Home from '../screens/Home';
 import SplashScreen from '../screens/SplashScreen';
-import Login from '../screens/Login';
-import NewPassword from '../screens/NewPassword';
-import DataDokumenPacking from '../screens/DataDokumenPacking';
+import LihatDokumenPacking from '../screens/LihatDokumenPacking';
+import UbahDokumentPacking from '../screens/UbahDokumentPacking';
 
+// bottom tabs
+import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
+import NotificationIcon from 'react-native-vector-icons/MaterialIcons';
+import Home from '../screens/BottomTabs/Home';
+import CalendarEvent from '../screens/BottomTabs/CalendarEvent';
+import QrCodeScanner from '../screens/BottomTabs/QrCodeScanner';
+import Notification from '../screens/BottomTabs/Notification';
+import Profile from '../screens/BottomTabs/Profile';
+
+// Auth
+import Login from '../screens/Auth/Login';
+import NewPassword from '../screens/Auth/NewPassword';
+import VerificationCode from '../screens/Auth/VerificationCode';
+import ForgotPassword from '../screens/Auth/ForgotPassword';
+import PrintLabelDokumenPC from '../screens/PrintLabelDokumenPC';
+
+const Stack = createNativeStackNavigator();
+const Tab = createBottomTabNavigator();
+
+function BottomTabNavigator() {
+  return (
+    <Tab.Navigator
+      screenOptions={{
+        headerShown: false,
+        tabBarStyle: {backgroundColor: 'white', height: 70},
+        animation: 'fade',
+      }}>
+      <Tab.Screen
+        name="Home"
+        component={Home}
+        options={{
+          tabBarIcon: ({focused}) => (
+            <Icon name="home" size={24} color={focused ? 'red' : 'gray'} />
+          ),
+        }}
+      />
+      <Tab.Screen
+        name="Event"
+        component={CalendarEvent}
+        options={{
+          tabBarIcon: ({focused}) => (
+            <Icon name="calendar" size={24} color={focused ? 'red' : 'gray'} />
+          ),
+        }}
+      />
+      <Tab.Screen
+        name="Qr Code Scan"
+        component={QrCodeScanner}
+        options={{
+          tabBarIcon: ({focused}) => (
+            <Icon
+              name="qrcode-scan"
+              size={24}
+              color={focused ? 'red' : 'gray'}
+            />
+          ),
+        }}
+      />
+      <Tab.Screen
+        name="Notification"
+        component={Notification}
+        options={{
+          tabBarIcon: ({focused}) => (
+            <NotificationIcon
+              name="notifications"
+              size={24}
+              color={focused ? 'red' : 'gray'}
+            />
+          ),
+        }}
+      />
+      <Tab.Screen
+        name="Profile"
+        component={Profile}
+        options={{
+          tabBarIcon: ({focused}) => (
+            <Icon name="account" size={24} color={focused ? 'red' : 'gray'} />
+          ),
+        }}
+      />
+    </Tab.Navigator>
+  );
+}
 export default function Navigator() {
-  const Stack = createNativeStackNavigator();
   return (
     <Stack.Navigator initialRouteName="SplashScreen">
       <Stack.Screen
@@ -52,10 +134,10 @@ export default function Navigator() {
         options={{
           headerShown: false,
           statusBarBackgroundColor: 'white',
-          statusBarStyle: 'light',
+          statusBarStyle: 'dark',
         }}
-        name="Home"
-        component={Home}
+        name="BottomTabNavigator"
+        component={BottomTabNavigator}
       />
       <Stack.Screen
         options={{
@@ -162,8 +244,26 @@ export default function Navigator() {
           statusBarBackgroundColor: '#BE071C',
           statusBarStyle: 'light',
         }}
-        name="DataDokumenPacking"
-        component={DataDokumenPacking}
+        name="LihatDokumenPacking"
+        component={LihatDokumenPacking}
+      />
+      <Stack.Screen
+        options={{
+          headerShown: false,
+          statusBarBackgroundColor: '#BE071C',
+          statusBarStyle: 'light',
+        }}
+        name="UbahDokumenPacking"
+        component={UbahDokumentPacking}
+      />
+      <Stack.Screen
+        options={{
+          headerShown: false,
+          statusBarBackgroundColor: '#BE071C',
+          statusBarStyle: 'light',
+        }}
+        name="PrintLabelDokumenPC"
+        component={PrintLabelDokumenPC}
       />
     </Stack.Navigator>
   );

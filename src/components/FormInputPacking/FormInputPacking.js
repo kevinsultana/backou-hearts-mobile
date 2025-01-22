@@ -13,6 +13,8 @@ export default function FormInputPacking({
   onChangeText,
   datePicker,
   keyboardType = 'default',
+  desc = 'Kg',
+  required = true,
 }) {
   return (
     <View>
@@ -26,7 +28,7 @@ export default function FormInputPacking({
           }}>
           {title}
         </Text>
-        <Text style={{color: 'red', marginLeft: wp(1)}}>*</Text>
+        {required && <Text style={{color: 'red', marginLeft: wp(1)}}>*</Text>}
       </View>
       <View style={{flexDirection: 'row', alignItems: 'baseline'}}>
         {/* {datePicker ? (
@@ -73,7 +75,7 @@ export default function FormInputPacking({
               color: 'black',
               fontFamily: 'Roboto',
             }}>
-            Kg
+            {desc}
           </Text>
         )}
       </View>

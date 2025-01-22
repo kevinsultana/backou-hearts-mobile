@@ -1,12 +1,15 @@
 import {
+  Alert,
   FlatList,
   Image,
   StyleSheet,
   Text,
   TouchableOpacity,
   View,
+  PermissionsAndroid,
+  Platform,
 } from 'react-native';
-import React, {useEffect, useRef, useState} from 'react';
+import React, {useContext, useEffect, useRef, useState} from 'react';
 import Globalstyle from '../../style/globalstyle';
 import Gap from '../Gap';
 import QRCode from 'react-native-qrcode-svg';
@@ -17,6 +20,10 @@ import {
 import Barcode from 'react-native-barcode-svg';
 import Icon from 'react-native-vector-icons/Feather';
 import ViewShot from 'react-native-view-shot';
+import RNFS from 'react-native-fs';
+import {CameraRoll} from '@react-native-camera-roll/camera-roll';
+import ImageResizer from 'react-native-image-resizer';
+import {GlobalContext} from '../../context/GlobalContext';
 
 export default function LabelPreview({
   processPackingData,
@@ -25,9 +32,12 @@ export default function LabelPreview({
   saveImage,
   dataImagePrint,
   completedData,
+  newPackListDocNo = 'packList',
 }) {
   // const {CompanyName, CompAddress1, CompAddress2, CompAddress3} =
   //   packingSummaryData[0];
+
+  // console.log(newPackListDocNo);
 
   // console.log(
   //   'packingSummaryData',
@@ -89,6 +99,94 @@ export default function LabelPreview({
     captureAllViews();
   }, []);
 
+  const saveImageAsJPG = async (base64, index, item) => {
+    try {
+      // Buat file sementara untuk PNG
+      const tempFilePath = `${RNFS.CachesDirectoryPath}/tempImage.png`;
+      await RNFS.writeFile(tempFilePath, base64, 'base64');
+
+      // Sekarang konversi PNG ke JPG
+      const resizedImage = await ImageResizer.createResizedImage(
+        tempFilePath, // path file PNG sementara
+        1000, // new width
+        1000, // new height
+        'JPEG', // Format JPG
+        80, // Quality
+        0, // rotation
+      );
+
+      // Simpan gambar JPG ke galeri
+      await saveToGallery(
+        resizedImage.uri,
+        `LabelPacking${index + 1}-${item.PackingListDocNo}`,
+      );
+      Alert.alert('Success', 'Image saved as JPG to gallery.');
+    } catch (error) {
+      console.error('Error converting image to JPG:', error);
+      Alert.alert('Error', 'Failed to convert image to JPG.');
+    }
+  };
+
+  const saveToGallery = async (base64, fileName) => {
+    // console.log('base64', base64);
+    try {
+      const permissionGranted = await requestStoragePermission();
+      if (!permissionGranted) {
+        Alert.alert(
+          'Permission Denied',
+          'Storage permission is required to save the image.',
+        );
+        return;
+      }
+
+      // Buat file path untuk menyimpan gambar sementara
+      const path = `${RNFS.CachesDirectoryPath}/${fileName}.png`;
+
+      // Tulis file base64 ke sistem file
+      await RNFS.writeFile(path, base64, 'base64');
+      console.log('Image saved temporarily to:', path);
+
+      // Simpan gambar ke galeri
+      // await CameraRoll.save(path, {type: 'photo'});
+      setTimeout(() => {
+        // Simpan ke galeri dengan sedikit delay
+        CameraRoll.save(path, {type: 'photo', album: 'MyApp'});
+      }, 1000); // Delay 500ms
+
+      Alert.alert('Success', 'Image saved to gallery.');
+    } catch (error) {
+      console.error('Error saving image to gallery:', error);
+      Alert.alert('Error', 'Failed to save image to gallery.');
+    }
+  };
+
+  // Minta izin penyimpanan untuk Android 9 ke bawah
+  const requestStoragePermission = async () => {
+    if (Platform.OS === 'android' && Platform.Version < 29) {
+      try {
+        const granted = await PermissionsAndroid.request(
+          PermissionsAndroid.PERMISSIONS.WRITE_EXTERNAL_STORAGE,
+          {
+            title: 'Storage Permission',
+            message: 'This app needs access to your storage to save images.',
+            buttonNeutral: 'Ask Me Later',
+            buttonNegative: 'Cancel',
+            buttonPositive: 'OK',
+          },
+        );
+        return granted === PermissionsAndroid.RESULTS.GRANTED;
+      } catch (err) {
+        console.warn(err);
+        return false;
+      }
+    }
+    return true;
+  };
+  const [imagecache, setimagecache] = useState(null);
+
+  // const responApiInsert = useContext(GlobalContext);
+  // console.log(responApiInsert.packingListSummary[0].PackListDocNo);
+  // const newPackListDocNo = responApiInsert.packingListSummary[0].PackListDocNo;
   const renderItem = ({item, index}) => {
     const tanggal = new Date(item.TanggalPengiriman);
     const options = {year: 'numeric', month: 'long', day: 'numeric'};
@@ -98,7 +196,7 @@ export default function LabelPreview({
     // console.log('datalength', datalength);
 
     const TotalPacked = item.ItemPacked.reduce(
-      (total, item) => total + item.TotalPacked,
+      (total, item) => total + item.Qty,
       0,
     );
 
@@ -126,7 +224,22 @@ export default function LabelPreview({
             </Text>
           </View>
           {saveImage && (
-            <TouchableOpacity>
+            <TouchableOpacity
+              onPress={async () => {
+                const ref = viewRef.current[index];
+                if (ref) {
+                  const base64 = await ref.capture({
+                    format: 'png',
+                    quality: 0.8,
+                    result: 'base64',
+                    // width: wp(100),
+                    // height: hp(100),
+                  });
+                  console.log('base64 asd', base64);
+                  // setimagecache(base64);
+                  await saveImageAsJPG(base64, index, item); // Simpan gambar ke galeri
+                }
+              }}>
               <Icon name="download" size={wp(6)} color="black" />
             </TouchableOpacity>
           )}
@@ -137,6 +250,10 @@ export default function LabelPreview({
             borderColor: Globalstyle.borderColor,
           }}
         />
+        {/* <Image
+          source={{uri: `data:image/png;base64,${Base64Image}`}}
+          style={{width: wp(90), height: hp(50), resizeMode: 'contain'}}
+        /> */}
         <ViewShot
           ref={ref => {
             if (ref) viewRef.current[index] = ref; // Simpan referensi jika ada
@@ -257,12 +374,12 @@ export default function LabelPreview({
                       color: 'black',
                       fontFamily: 'Roboto',
                     }}>
-                    Packlisdocno
+                    {newPackListDocNo}
                     {/* {PackListDocNo} */}
                   </Text>
                   <View style={{marginVertical: wp(2)}}>
                     <QRCode
-                      value={'1234'}
+                      value={newPackListDocNo}
                       size={wp(18)}
                       color="black"
                       backgroundColor="white"

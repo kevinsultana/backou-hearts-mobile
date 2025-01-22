@@ -1,0 +1,105 @@
+import {SafeAreaView, StyleSheet, Text, View} from 'react-native';
+import React, {useState} from 'react';
+import {
+  widthPercentageToDP as wp,
+  heightPercentageToDP as hp,
+} from 'react-native-responsive-screen';
+import HeaderBar from '../components/HeaderBar/HeaderBar';
+import LabelPreview from '../components/LabelPreview/LabelPreview';
+import Globalstyle from '../style/globalstyle';
+import BottomAction from '../components/BottomAction/BottomAction';
+import ModalPrinterSelect from '../components/ModalPrinterSelect/ModalPrinterSelect';
+import ModalKonfirmasiSukses from '../components/ModalKonfirmasiSukses/ModalKonfirmasiSukses';
+import RNFS from 'react-native-fs';
+import {BluetoothTscPrinter} from 'react-native-bluetooth-escpos-printer';
+import LabelPreviewPC from '../components/LabelPreviewPC/LabelPreviewPC';
+
+export default function PrintLabelDokumenPC({navigation, route}) {
+  const {data, dataItems} = route.params;
+  //   console.log('data  ', JSON.stringify(data, null, 2));
+  //   console.log('dataItems', JSON.stringify(dataItems, null, 2));
+
+  const [modalPrinterSelect, setModalPrinterSelect] = useState(false);
+
+  const [labelPrint, setLabelPrint] = useState('');
+  // console.log('labelPrint', labelPrint);
+
+  const handleDataImagePrint = data => {
+    setLabelPrint(data); // Simpan data dari child
+    // console.log('Base64 Image:', data); // Lihat data Base64
+  };
+
+  const printAllLabel = async () => {
+    if (!labelPrint || labelPrint.length === 0) {
+      Alert.alert('Error', 'Tidak ada gambar yang tersimpan.');
+      return;
+    }
+    try {
+      for (const filePath of labelPrint) {
+        if (filePath) {
+          const base64Image = await RNFS.readFile(filePath, 'base64');
+
+          const option = {
+            width: 100,
+            height: 153,
+            Gap: 8,
+            direction: BluetoothTscPrinter.DIRECTION.FORWARD,
+            reference: [0, 0],
+            tear: BluetoothTscPrinter.TEAR.ON,
+            sound: 1,
+            image: [
+              {
+                x: 0,
+                y: 0,
+                mode: BluetoothTscPrinter.BITMAP_MODE.OR,
+                width: 800,
+                image: base64Image,
+              },
+            ],
+          };
+          await BluetoothTscPrinter.printLabel(option);
+          console.log('Label printed successfully.');
+        } else {
+          console.log('File path is empty.');
+        }
+      }
+      console.log('All labels printed successfully.');
+    } catch (error) {
+      console.error('Error printing label:', error);
+    }
+  };
+  return (
+    <SafeAreaView style={{flex: 1, backgroundColor: Globalstyle.whiteColor}}>
+      <HeaderBar
+        title={'Print Label Dokumen Packing'}
+        onPress={() => navigation.goBack()}
+      />
+      <View style={{marginTop: wp(5), marginHorizontal: wp(4), flex: 1}}>
+        <LabelPreviewPC
+          dataImagePrint={handleDataImagePrint}
+          data={data}
+          dataItems={dataItems}
+        />
+      </View>
+
+      <View style={{marginRight: wp(4), marginBottom: wp(4)}}>
+        <BottomAction
+          textAction={'Print'}
+          onPress={() => setModalPrinterSelect(true)}
+        />
+      </View>
+
+      <ModalPrinterSelect
+        modalVisible={modalPrinterSelect}
+        onPressVisible={() => setModalPrinterSelect(false)}
+        onPress={() => {
+          printAllLabel();
+          setModalPrinterSelect(false);
+          console.log('print label');
+        }}
+      />
+    </SafeAreaView>
+  );
+}
+
+const styles = StyleSheet.create({});

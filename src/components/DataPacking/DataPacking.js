@@ -6,11 +6,12 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import React, {useEffect, useState} from 'react';
+import React, {useContext, useEffect, useState} from 'react';
 import FormInputPacking from '../FormInputPacking/FormInputPacking';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import Globalstyle from '../../style/globalstyle';
 import Icon from 'react-native-vector-icons/Ionicons';
+import FontistoIcon from 'react-native-vector-icons/Fontisto';
 import {Dropdown} from 'react-native-element-dropdown';
 import {
   widthPercentageToDP as wp,
@@ -19,6 +20,7 @@ import {
 import APIURL from '../../API/APIURL';
 import APIHeaders from '../../API/APIHeaders';
 import {isAxiosError} from 'axios';
+import {GlobalContext} from '../../context/GlobalContext';
 
 export default function DataPacking({
   dataPackingItem,
@@ -30,6 +32,8 @@ export default function DataPacking({
   //   'pickingSummaryData childkomponen',
   //   JSON.stringify(pickingSummaryData, null, 2),
   // );
+
+  const {userProfile} = useContext(GlobalContext);
 
   const [collapseStates, setCollapseStates] = useState({});
   const [dataInputs, setDataInputs] = useState(
@@ -84,7 +88,7 @@ export default function DataPacking({
   const metodePengiriman = [
     // {label: 'Pilih Pengiriman', value: ''},
     {label: 'Delivery', value: 'Delivery'},
-    {label: 'Pickup', value: 'Pickup'},
+    {label: 'Pickup', value: 'Self Pickup'},
   ];
 
   const getExpedisi = async () => {
@@ -169,6 +173,24 @@ export default function DataPacking({
     setDataInputs(initialDataInputs);
   }, []);
 
+  const copyDataFromFirstPacking = index => {
+    if (index > 0 && dataPackingItem[0]) {
+      const sourceData = dataInputs[0];
+      setDataInputs(prevState => {
+        const updatedState = {
+          ...prevState,
+          [index]: {
+            ...sourceData,
+            // Pastikan field khusus packing item yang berbeda tidak ikut disalin
+            ItemPacked: dataPackingItem[index].ItemPacked,
+          },
+        };
+        onDataUpdate(updatedState); // Kirim data ke parent
+        return updatedState;
+      });
+    }
+  };
+
   const renderItem = ({item, index}) => {
     const date = new Date();
     const options = {year: 'numeric', month: 'long', day: 'numeric'};
@@ -176,10 +198,7 @@ export default function DataPacking({
 
     const isCollapsed = collapseStates[index];
 
-    const totalPacked = item.reduce(
-      (total, item) => total + item.TotalPacked,
-      0,
-    );
+    const totalPacked = item.reduce((total, item) => total + item.Qty, 0);
 
     const inputData = dataInputs[index] || {};
 
@@ -216,6 +235,28 @@ export default function DataPacking({
         {/* isi */}
         {isCollapsed && (
           <View style={{marginHorizontal: wp(3), marginTop: wp(4)}}>
+            {index > 0 && (
+              <TouchableOpacity
+                style={{
+                  backgroundColor: Globalstyle.redColor,
+                  padding: wp(2),
+                  borderRadius: wp(2),
+                  marginBottom: wp(4),
+                  width: wp(20),
+                  flexDirection: 'row',
+                }}
+                onPress={() => copyDataFromFirstPacking(index)}>
+                <FontistoIcon
+                  name="checkbox-active"
+                  size={wp(5)}
+                  color="white"
+                />
+                <Text style={{color: 'white', marginLeft: wp(1.5)}}>Copy</Text>
+                {/* <Text style={{color: 'white', textAlign: 'center'}}>
+                  Samakan Data dengan Packing 1
+                </Text> */}
+              </TouchableOpacity>
+            )}
             {/* dibuat oleh tanggal */}
             <View
               style={{
@@ -226,7 +267,7 @@ export default function DataPacking({
               <View style={{flex: 2}}>
                 <Text style={styles.textItemForm}>Di Buat Oleh</Text>
                 <Text style={[styles.textItemForm, {fontWeight: '700'}]}>
-                  User Login Info
+                  {userProfile[0]?.ChangeUserName}
                 </Text>
               </View>
               <View style={{flex: 1.3}}>
@@ -378,14 +419,25 @@ export default function DataPacking({
                 }
               />
             </View>
-            <View style={{marginBottom: wp(4)}}>
+            <View style={{marginBottom: wp(4), flexDirection: 'row'}}>
               <FormInputPacking
                 keyboardType="numeric"
                 title={'Berat'}
+                required={false}
                 width="50%"
                 value={inputData.Berat}
                 onChangeText={value => handleInputChange(index, 'Berat', value)}
               />
+              {inputData.MetodePengiriman === 'Delivery' && (
+                <FormInputPacking
+                  keyboardType="numeric"
+                  desc="Hari"
+                  title={'Eta'}
+                  width="50%"
+                  value={inputData.ETA}
+                  onChangeText={value => handleInputChange(index, 'ETA', value)}
+                />
+              )}
             </View>
             <View style={{marginBottom: wp(4)}}>
               <FormInputPacking
@@ -399,6 +451,7 @@ export default function DataPacking({
             <View>
               <FormInputPacking
                 title={'Keterangan'}
+                required={false}
                 value={inputData.Keterangan}
                 onChangeText={value =>
                   handleInputChange(index, 'Keterangan', value)

@@ -105,7 +105,7 @@ export default function PickingList({navigation, route}) {
       );
       const fetchedData = response.data.GetPickingListSummaryRegisterResult;
       setOriginalData(fetchedData);
-      setPickingData(sortData([...fetchedData], 'PickingListDocNo', 'A-Z'));
+      setPickingData(sortData(fetchedData, 'PickingListDocNo', 'A-Z'));
     } catch (error) {
       if (isAxiosError(error)) {
         console.error('Axios Error:', error.response.data);
@@ -140,16 +140,31 @@ export default function PickingList({navigation, route}) {
     }
   }, [scanQRData]);
 
+  const formatDate = date => {
+    return new Intl.DateTimeFormat('id-ID', {
+      day: '2-digit',
+      month: 'long',
+      year: 'numeric',
+    }).format(new Date(date));
+  };
+
+  // console.log(JSON.stringify(originalData, null, 2));
+
   const filterDataBySearch = query => {
     setSearchQuery(query);
     if (query) {
-      const filtered = originalData.filter(
-        item =>
+      const filtered = originalData.filter(item => {
+        const formatDated = formatDate(item.PickingListDate);
+        return (
           item.PickingListDocNo.toLowerCase().includes(query.toLowerCase()) ||
           item.CustomerName.toLowerCase().includes(query.toLowerCase()) ||
           item.TransactionName.toLowerCase().includes(query.toLowerCase()) ||
-          item.SoDocNo.toLowerCase().includes(query.toLowerCase()),
-      );
+          item.SoDocNo.toLowerCase().includes(query.toLowerCase()) ||
+          formatDated.toLowerCase().includes(query.toLowerCase()) ||
+          item.WhCode.toLowerCase().includes(query.toLowerCase()) ||
+          item.TransactionName.toLowerCase().includes(query.toLowerCase())
+        );
+      });
       setPickingData(filtered);
     } else {
       setPickingData(originalData);
@@ -212,12 +227,42 @@ export default function PickingList({navigation, route}) {
           </View>
         ) : (
           <PickingListItem
+            // onCheckItem={itemId => {
+            //   setCheckedItems(prev =>
+            //     prev.includes(itemId)
+            //       ? prev.filter(id => id !== itemId)
+            //       : [...prev, itemId],
+            //   );
+            // }}
             onCheckItem={itemId => {
-              setCheckedItems(prev =>
-                prev.includes(itemId)
+              setCheckedItems(prev => {
+                const isAlreadyChecked = prev.includes(itemId);
+                const updatedCheckedItems = isAlreadyChecked
                   ? prev.filter(id => id !== itemId)
-                  : [...prev, itemId],
-              );
+                  : [...prev, itemId];
+
+                if (!isAlreadyChecked) {
+                  const selectedItem = pickingData.find(
+                    item => item.PickingListDocNo === itemId,
+                  );
+                  const sameSoDocItems = pickingData.filter(
+                    item =>
+                      item.SoDocNo === selectedItem.SoDocNo &&
+                      item.PickingListDocNo !== itemId,
+                  );
+                  const otherItems = pickingData.filter(
+                    item => item.SoDocNo !== selectedItem.SoDocNo,
+                  );
+
+                  setPickingData([
+                    selectedItem,
+                    ...sameSoDocItems,
+                    ...otherItems,
+                  ]);
+                }
+
+                return updatedCheckedItems;
+              });
             }}
             checkedItems={checkedItems}
             data={pickingData}

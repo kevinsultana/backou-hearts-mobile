@@ -21,9 +21,8 @@ import BottomActionPC from '../components/BottomActionPC/BottomActionPC';
 import Gap from '../components/Gap';
 import ModalKonfirmasiPengiriman from '../components/ModalKonfirmasiPengiriman/ModalKonfirmasiPengiriman';
 
-export default function DataDokumenPacking({navigation, route}) {
-  const {data} = route.params || [];
-  //   console.log('data', JSON.stringify(data, null, 2));
+export default function UbahDokumentPacking({navigation, route}) {
+  const {data} = route.params;
   const packlistdocno = data.PackListDocNo;
 
   const [dataItems, setDataItems] = useState([]);
@@ -133,9 +132,10 @@ export default function DataDokumenPacking({navigation, route}) {
     return `${day} ${month} ${year}`;
   }
 
-  const formattedDate = formatDate(data.ChangeDatetime);
+  const formattedDate = formatDate(data.PackListDate);
   const todaysDate = new Date().toISOString().split('T')[0];
   const formattedTodaysDate = formatDate(todaysDate);
+  const formatDateDlvr = formatDate(data.DlvrDate);
 
   const formatTanggal = datetimeStr => {
     const date = new Date(datetimeStr);
@@ -153,6 +153,8 @@ export default function DataDokumenPacking({navigation, route}) {
 
   const formattedDateTime = formatTanggal(data.PackListDate);
   // console.log('formattedDateTime', JSON.stringify(combinedResult, null, 2));
+  const historyCreateDate = formatTanggal(data.CreationDatetime);
+  const changeDate = formatTanggal(data.ChangeDatetime);
 
   const [modal, setModal] = useState(false);
 
@@ -187,7 +189,11 @@ export default function DataDokumenPacking({navigation, route}) {
           }}>
           {/* dibuat oleh dan tanggal */}
           <View style={{flexDirection: 'row', marginTop: wp(4)}}>
-            <ViewData title="Dibuat Oleh" value='"userLogin"' flex={2} />
+            <ViewData
+              title="Dibuat Oleh"
+              value={data.CreationUserName}
+              flex={2}
+            />
             <ViewData title="Tanggal Packing" value={formattedDate} />
           </View>
 
@@ -213,7 +219,7 @@ export default function DataDokumenPacking({navigation, route}) {
           </View>
           {/* tanggal pengiriman */}
           <View style={{flexDirection: 'row', marginTop: wp(4)}}>
-            <ViewData title="Tanggal Pengiriman" value={formattedDate} />
+            <ViewData title="Tanggal Pengiriman" value={formatDateDlvr} />
           </View>
           {/* alamat pengiriman */}
           <View style={{flexDirection: 'row', marginTop: wp(4)}}>
@@ -289,7 +295,62 @@ export default function DataDokumenPacking({navigation, route}) {
 
         {/* Riwayat */}
         <View style={{marginHorizontal: wp(6), marginTop: wp(6)}}>
-          <Text style={styles.textDescription}>RIwayat</Text>
+          <Text style={styles.textDescription}>Riwayat</Text>
+          <View
+            style={{
+              flexDirection: 'row',
+              marginTop: wp(4),
+              // alignItems: 'center',
+            }}>
+            <View
+              style={{
+                width: wp(4),
+                height: wp(4),
+                borderRadius: wp(2),
+                backgroundColor: '#E8F91D',
+              }}
+            />
+            <Gap width={wp(2)} />
+            <View>
+              <Text style={styles.textItemForm}>Paket telah di ambil</Text>
+              <Gap height={wp(2)} />
+              <Text style={styles.textListItems}>
+                {changeDate}
+                {'  '}
+                {data.ChangeUserId}
+              </Text>
+              <Gap height={wp(2)} />
+              <Text style={styles.textItemForm}>Lihat Detail</Text>
+              <Gap height={wp(2)} />
+              <Text style={styles.textItemForm}>Paket telah di buat</Text>
+              <Gap height={wp(2)} />
+              <Text style={styles.textListItems}>
+                {historyCreateDate} {'  '}
+                {data.CreationUserId}
+              </Text>
+            </View>
+          </View>
+          <View
+            style={{
+              position: 'absolute',
+              bottom: 30,
+              width: wp(0.5),
+              height: wp(20),
+              marginLeft: wp(2),
+              backgroundColor: '#E8F91D',
+            }}
+          />
+          <Gap height={wp(2)} />
+          <View
+            style={{
+              position: 'absolute',
+              bottom: 30,
+              width: wp(4),
+              height: wp(4),
+              borderRadius: wp(2),
+              backgroundColor: '#E8F91D',
+            }}
+          />
         </View>
         <Gap height={wp(20)} />
       </ScrollView>
@@ -297,6 +358,9 @@ export default function DataDokumenPacking({navigation, route}) {
         <BottomActionPC
           backBtn={true}
           backBtnTitle={'QR Code'}
+          onPressBackBtn={() =>
+            navigation.navigate('PrintLabelDokumenPC', {data, dataItems})
+          }
           textAction={
             data.DeliveryMethod === 'DLV' ? 'Delivery' : 'Self Pick-Up'
           }
@@ -306,6 +370,7 @@ export default function DataDokumenPacking({navigation, route}) {
 
       {/* modal Konfirmasi pengiriman */}
       <ModalKonfirmasiPengiriman
+        data={data}
         visible={modal}
         onRequestClose={() => setModal(false)}
         todaysDate={formattedTodaysDate}

@@ -46,10 +46,7 @@ export default function DataKonsolidasiItem(data) {
   // };
   const renderItem = ({item, index}) => {
     // console.log('item', JSON.stringify(item, null, 2));
-    const totalPacked = item.reduce(
-      (total, item) => total + item.TotalPacked,
-      0,
-    );
+    const totalPacked = item.reduce((total, item) => total + item.Qty, 0);
     return (
       <View
         style={{
@@ -117,7 +114,7 @@ export default function DataKonsolidasiItem(data) {
                   {item.ItemCode}
                 </Text>
                 <Text style={styles.textDesc}>{item.ItemName}</Text>
-                <Text style={styles.textDesc}>{item.TotalPacked} Qty</Text>
+                <Text style={styles.textDesc}>{item.Qty} Qty</Text>
               </View>
               <TouchableOpacity onPress={() => deleteThis(item, index)}>
                 <Text

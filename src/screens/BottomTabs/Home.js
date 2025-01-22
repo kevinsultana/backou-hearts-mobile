@@ -11,42 +11,78 @@ import {
   View,
 } from 'react-native';
 import React, {useCallback, useContext, useEffect, useState} from 'react';
-import LogoHeader from '../components/Home/LogoHeader';
-import HeroImage from '../components/Home/HeroImage';
-import TextHeader from '../components/Home/TextHeader';
-import MenuNavigation from '../components/Home/MenuNavigation';
-import Globalstyle from '../style/globalstyle';
+import LogoHeader from '../../components/Home/LogoHeader';
+import HeroImage from '../../components/Home/HeroImage';
+import TextHeader from '../../components/Home/TextHeader';
+import MenuNavigation from '../../components/Home/MenuNavigation';
+import Globalstyle from '../../style/globalstyle';
 import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
-import {BluetoothManager} from 'react-native-bluetooth-escpos-printer';
 import EncryptedStorage from 'react-native-encrypted-storage';
 import axios, {isAxiosError} from 'axios';
-import {GlobalContext} from '../context/GlobalContext';
+import {GlobalContext} from '../../context/GlobalContext';
 
 export default function Home({navigation}) {
-  // const [userProfile, setUserProfile] = useState({});
+  // API DARI JEKI UNOTEK
+  // const {userProfile, setUserProfile} = useContext(GlobalContext);
+  // // console.log(userProfile);
+  // const getProfile = async () => {
+  //   try {
+  //     const token = await EncryptedStorage.getItem('token');
+  //     const userToken = JSON.parse(token);
+  //     // console.log(userToken.accessToken);
+  //     const response = await axios.get(
+  //       'https://g691m0k7-8000.asse.devtunnels.ms/user-profile',
+  //       {
+  //         headers: {
+  //           Accept: 'application/json',
+  //           Authorization: `Bearer ${userToken.accessToken}`,
+  //         },
+  //       },
+  //     );
+  //     const dataUserProfile = response.data.user_profile.GetUserProfileResult;
+  //     setUserProfile(dataUserProfile);
+  //     // console.log(JSON.stringify(dataUserProfile, null, 2));
+  //   } catch (error) {
+  //     if (isAxiosError(error)) {
+  //       console.error('Axios Error:', error.response?.data || error.message);
+  //     } else {
+  //       console.error('Error:', error.message);
+  //     }
+  //   }
+  // };
 
-  const {userProfile, setUserProfile} = useContext(GlobalContext);
-  // console.log(userProfile);
+  // useEffect(() => {
+  //   getProfile();
+  // }, []);
+
+  const {userProfile, setUserProfile, setUserLogin} = useContext(GlobalContext);
+
+  // console.log(JSON.stringify(userLogin, null, 2));
+
   const getProfile = async () => {
+    const userProfile = await EncryptedStorage.getItem('userAuth');
+    const userData = JSON.parse(userProfile);
     try {
-      const token = await EncryptedStorage.getItem('token');
-      const userToken = JSON.parse(token);
-      // console.log(userToken.accessToken);
-      const response = await axios.get(
-        'https://g691m0k7-8000.asse.devtunnels.ms/user-profile',
+      const response = await axios.post(
+        'http://apitest.hinodms.co.id/Request.ashx',
+        {
+          EmployeeNo: userData.EmployeeNo,
+        },
         {
           headers: {
-            Accept: 'application/json',
-            Authorization: `Bearer ${userToken.accessToken}`,
+            Id: 'unotek',
+            Pwd: 'unotek:unotekpassword123',
+            ProcFlag: 'GetUserProfile',
+            'Content-Type': 'application/json',
           },
         },
       );
-      const dataUserProfile = response.data.user_profile.GetUserProfileResult;
-      setUserProfile(dataUserProfile);
-      // console.log(JSON.stringify(dataUserProfile, null, 2));
+      // console.log(JSON.stringify(response.data.GetUserProfileResult, null, 2));
+      setUserProfile(response.data.GetUserProfileResult);
+      setUserLogin(userData);
     } catch (error) {
       if (isAxiosError(error)) {
         console.error('Axios Error:', error.response?.data || error.message);
@@ -59,6 +95,7 @@ export default function Home({navigation}) {
   useEffect(() => {
     getProfile();
   }, []);
+
   return (
     <SafeAreaView style={{backgroundColor: 'white', flex: 1}}>
       {/* header */}
@@ -75,7 +112,7 @@ export default function Home({navigation}) {
           marginVertical: hp(2.5),
           alignSelf: 'center',
         }}>
-        <HeroImage source={require('../assets/HeroImage.png')} />
+        <HeroImage source={require('../../assets/HeroImage.png')} />
       </View>
 
       {/* Text Menu Navigation */}
@@ -141,7 +178,7 @@ export default function Home({navigation}) {
             height: hp(17),
           }}>
           <HeroImage
-            source={require('../assets/LatestNews.png')}
+            source={require('../../assets/LatestNews.png')}
             height={hp(18)}
           />
         </View>

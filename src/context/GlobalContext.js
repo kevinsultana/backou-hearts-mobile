@@ -9,6 +9,8 @@ export const GlobalProvider = ({children}) => {
   const [pickingListData, setpickingListData] = useState(null);
   const [QRValue, setQRValue] = useState('');
   const [userProfile, setUserProfile] = useState([]);
+  const [userLogin, setUserLogin] = useState([]);
+  const [responApiInsert, setResponApiInsert] = useState(null);
 
   return (
     <GlobalContext.Provider
@@ -25,6 +27,10 @@ export const GlobalProvider = ({children}) => {
         setQRValue,
         userProfile,
         setUserProfile,
+        userLogin,
+        setUserLogin,
+        responApiInsert,
+        setResponApiInsert,
       }}>
       {children}
     </GlobalContext.Provider>

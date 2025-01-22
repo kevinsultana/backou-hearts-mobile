@@ -47,14 +47,20 @@ const DataPicker = ({onSelectStatus}) => {
                 backgroundColor: Globalstyle.blueColorBG,
               },
         ]}
-        inputSearchStyle={styles.inputSearchStyle}
-        iconStyle={styles.iconStyle}
+        // inputSearchStyle={styles.inputSearchStyle}
+        // iconStyle={styles.iconStyle}
         data={data}
         maxHeight={300}
         labelField="label"
         valueField="value"
         placeholder={!isFocus ? 'Select Status' : '...'}
         value={value}
+        itemTextStyle={{
+          fontSize: widthPercentageToDP(3),
+          color: 'black',
+          fontFamily: 'Roboto',
+          fontWeight: '400',
+        }}
         onFocus={() => setIsFocus(true)}
         onBlur={() => setIsFocus(false)}
         onChange={item => {
@@ -87,10 +93,11 @@ const styles = StyleSheet.create({
     left: 10,
     top: -10,
     zIndex: 1,
-    fontSize: 12,
+    fontSize: widthPercentageToDP(3),
     paddingHorizontal: 3,
     fontFamily: 'Roboto',
     fontWeight: '400',
+    color: 'black',
   },
   placeholderStyle: {
     fontSize: widthPercentageToDP(3),
@@ -103,15 +110,15 @@ const styles = StyleSheet.create({
     fontFamily: 'Roboto',
     fontWeight: '400',
   },
-  iconStyle: {
-    width: 20,
-    height: 20,
-  },
-  inputSearchStyle: {
-    height: 40,
-    fontSize: 12,
-    fontFamily: 'Roboto',
-    fontWeight: '400',
-    color: 'aqua',
-  },
+  // iconStyle: {
+  //   width: 20,
+  //   height: 20,
+  // },
+  // inputSearchStyle: {
+  //   height: 40,
+  //   fontSize: 12,
+  //   fontFamily: 'Roboto',
+  //   fontWeight: '400',
+  //   color: 'aqua',
+  // },
 });

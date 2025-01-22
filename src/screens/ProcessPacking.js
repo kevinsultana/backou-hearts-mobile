@@ -5,7 +5,7 @@ import {
   Text,
   View,
 } from 'react-native';
-import React, {useContext, useState} from 'react';
+import React, {useContext, useEffect, useState} from 'react';
 import HeaderBar from '../components/HeaderBar/HeaderBar';
 import PackingStats from '../components/PackingStats/PackingStats';
 import DataPacking from '../components/DataPacking/DataPacking';
@@ -49,6 +49,41 @@ export default function ProcessPacking({navigation, route}) {
   const handleDataUpdate = updatedData => {
     setProcessPackingData(updatedData);
   };
+
+  const [isButtonDisabled, setIsButtonDisabled] = useState(true);
+
+  // Function to validate data
+  const validateData = () => {
+    return completedData.every(item => {
+      // Required fields that are always necessary
+      const alwaysRequiredFields = [
+        'NamaKontak',
+        'NomorKontak',
+        'AlamatPengiriman',
+        'AlamatPengirim',
+        'MetodePengiriman',
+        'TanggalPengiriman',
+      ];
+
+      // Additional required fields for 'Delivery' method
+      const conditionalFields =
+        item.MetodePengiriman === 'Delivery' ? ['Expedisi', 'ETA'] : [];
+
+      // Combine required fields
+      const requiredFields = [...alwaysRequiredFields, ...conditionalFields];
+
+      // Validate all required fields
+      return requiredFields.every(
+        field => item[field] && item[field].toString().trim() !== '',
+      );
+    });
+  };
+
+  // Update button state when data changes
+  useEffect(() => {
+    setIsButtonDisabled(!validateData() || false);
+  }, [completedData]);
+
   return (
     <SafeAreaView style={{backgroundColor: Globalstyle.whiteColor, flex: 1}}>
       <HeaderBar onPress={() => navigation.goBack()} />
@@ -74,6 +109,7 @@ export default function ProcessPacking({navigation, route}) {
       <KeyboardAvoidingView behavior="padding">
         <View style={{marginHorizontal: wp(4), marginVertical: wp(3.5)}}>
           <BottomAction
+            disabled={isButtonDisabled}
             backBtn={true}
             textAction={'Preview Data'}
             onPressBackBtn={() => navigation.goBack()}

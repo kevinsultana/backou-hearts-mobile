@@ -7,16 +7,16 @@ import {
   ScrollView,
 } from 'react-native';
 import React from 'react';
-import LogoApps from '../components/LogoApps';
-import FormInput from '../components/FormInput';
-import LoginBtn from '../components/LoginBtn/LoginBtn';
-import LogoHino from '../components/LogoHino';
-import Globalstyle from '../style/globalstyle';
+import LogoApps from '../../components/LogoApps';
+import FormInput from '../../components/FormInput';
+import LoginBtn from '../../components/LoginBtn/LoginBtn';
+import LogoHino from '../../components/LogoHino';
+import Globalstyle from '../../style/globalstyle';
 import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
-import BottomLogo from '../components/BottomLogo/BottomLogo';
+import BottomLogo from '../../components/BottomLogo/BottomLogo';
 
 export default function ForgotPassword({navigation}) {
   return (

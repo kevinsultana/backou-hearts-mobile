@@ -6,7 +6,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import React, {useState} from 'react';
+import React, {useContext, useState} from 'react';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import Globalstyle from '../../style/globalstyle';
 import IconAnt from 'react-native-vector-icons/AntDesign';
@@ -14,6 +14,7 @@ import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
+import {GlobalContext} from '../../context/GlobalContext';
 
 export default function DataPreviewPacking({
   processPackingData,
@@ -26,6 +27,8 @@ export default function DataPreviewPacking({
   // );
 
   // console.log('datapreviewpacking', JSON.stringify(dataPacking, null, 2));
+
+  const {userProfile} = useContext(GlobalContext);
 
   const data = Object.values(processPackingData);
 
@@ -98,9 +101,7 @@ export default function DataPreviewPacking({
                       marginTop: wp(3),
                     }}>
                     <Text style={styles.textItemForm}>{subItem.ItemName}</Text>
-                    <Text style={styles.textItemForm}>
-                      {subItem.TotalPacked} Qty
-                    </Text>
+                    <Text style={styles.textItemForm}>{subItem.Qty} Qty</Text>
                   </View>
                 </View>
               ))}
@@ -140,7 +141,9 @@ export default function DataPreviewPacking({
                 <View style={{flex: 2}}>
                   <Text style={styles.textItemForm}>Dibuat Oleh</Text>
                   <View style={{marginTop: wp(2)}} />
-                  <Text style={styles.textListItems}>{item.NamaKontak}</Text>
+                  <Text style={styles.textListItems}>
+                    {userProfile[0].ChangeUserName}
+                  </Text>
                 </View>
                 <View style={{flex: 1.2}}>
                   <Text style={styles.textItemForm}>Tanggal Packing</Text>
@@ -156,11 +159,13 @@ export default function DataPreviewPacking({
                     {item.MetodePengiriman}
                   </Text>
                 </View>
-                <View style={{flex: 1.2}}>
-                  <Text style={styles.textItemForm}>Metode Expedisi</Text>
-                  <View style={{marginTop: wp(2)}} />
-                  <Text style={styles.textListItems}>{item.Expedisi}</Text>
-                </View>
+                {item.MetodePengiriman === 'Delivery' && (
+                  <View style={{flex: 1.2}}>
+                    <Text style={styles.textItemForm}>Metode Expedisi</Text>
+                    <View style={{marginTop: wp(2)}} />
+                    <Text style={styles.textListItems}>{item.Expedisi}</Text>
+                  </View>
+                )}
               </View>
               <View style={{flexDirection: 'row', marginTop: 16}}>
                 <View style={{flex: 2}}>
@@ -190,12 +195,19 @@ export default function DataPreviewPacking({
                   </Text>
                 </View>
               </View>
-              <View style={{marginTop: wp(4)}}>
+              <View style={{marginTop: wp(4), flexDirection: 'row'}}>
                 <View style={{flex: 2}}>
                   <Text style={styles.textItemForm}>Berat</Text>
                   <View style={{marginTop: wp(2)}} />
                   <Text style={styles.textListItems}>{item.Berat} kg</Text>
                 </View>
+                {item.MetodePengiriman === 'Delivery' && (
+                  <View style={{flex: 1.5}}>
+                    <Text style={styles.textItemForm}>PWT</Text>
+                    <View style={{marginTop: wp(2)}} />
+                    <Text style={styles.textListItems}>{item.ETA} Hari</Text>
+                  </View>
+                )}
               </View>
               <View style={{marginTop: wp(4)}}>
                 <View style={{flex: 2}}>

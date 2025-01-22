@@ -14,7 +14,7 @@ import {
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
 
-export default function PackingListItem({data, onPressLihat}) {
+export default function PackingListItem({data, onPressLihat, onPressUbah}) {
   // console.log('data', JSON.stringify(data, null, 2));
   const renderItem = ({item}) => {
     const originalDate = item.PackListDate;
@@ -80,14 +80,17 @@ export default function PackingListItem({data, onPressLihat}) {
         <View
           style={{
             flexDirection: 'row',
-            width: wp(20),
+            // width: wp(20),
             justifyContent: 'space-between',
             alignSelf: 'flex-end',
             marginTop: hp(1.5),
           }}>
-          <TouchableOpacity>
-            <Text style={styles.btnEdit}>Ubah</Text>
-          </TouchableOpacity>
+          {item.PackListStatusDesc === 'Ready' && (
+            <TouchableOpacity onPress={() => onPressUbah(item)}>
+              <Text style={styles.btnEdit}>Ubah</Text>
+            </TouchableOpacity>
+          )}
+          <Gap width={wp(5)} />
           <TouchableOpacity onPress={() => onPressLihat(item)}>
             <Text style={styles.btnEdit}>Lihat</Text>
           </TouchableOpacity>
@@ -118,6 +121,7 @@ export default function PackingListItem({data, onPressLihat}) {
             fontFamily: 'Roboto',
             fontWeight: '400',
             textAlign: 'center',
+            color: Globalstyle.blackColor,
           }}>
           Data Belum Tersedia,
         </Text>
@@ -127,6 +131,7 @@ export default function PackingListItem({data, onPressLihat}) {
             fontFamily: 'Roboto',
             fontWeight: '400',
             textAlign: 'center',
+            color: Globalstyle.blackColor,
           }}>
           Silakan Buat Item Packing Terlebih Dahulu
         </Text>

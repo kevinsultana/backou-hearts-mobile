@@ -1,4 +1,5 @@
 import {
+  Alert,
   Image,
   Linking,
   Modal,
@@ -11,7 +12,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import React, {useEffect, useRef, useState} from 'react';
+import React, {useContext, useEffect, useRef, useState} from 'react';
 import {widthPercentageToDP as wp} from 'react-native-responsive-screen';
 import Globalstyle from '../../style/globalstyle';
 import Gap from '../Gap';
@@ -24,13 +25,19 @@ import {
 } from 'react-native-vision-camera';
 import {check, PERMISSIONS, request, RESULTS} from 'react-native-permissions';
 import Icons from 'react-native-vector-icons/MaterialIcons';
+import axios, {isAxiosError} from 'axios';
+import ImageResizer from 'react-native-image-resizer';
+import RNFS from 'react-native-fs';
+import {GlobalContext} from '../../context/GlobalContext';
 
 export default function ModalKonfirmasiPengiriman({
   visible,
   onRequestClose,
   todaysDate,
+  data,
 }) {
   const [hasPermission, setHasPermission] = useState(false);
+  // console.log(JSON.stringify(data, null, 2));
 
   async function checkCameraPermission() {
     try {
@@ -106,6 +113,8 @@ export default function ModalKonfirmasiPengiriman({
 
   const [photo, setPhoto] = useState(null);
   const [showCamera, setShowCamera] = useState(false);
+  const [base64Photo, setBase64Photo] = useState(null);
+  // console.log('photo', photo);
 
   const device = useCameraDevice('back');
 
@@ -113,15 +122,92 @@ export default function ModalKonfirmasiPengiriman({
     try {
       if (camera.current) {
         const photo = await camera.current.takePhoto();
+        const compressedBase64 = await compressPhoto(photo.path);
         setPhoto(photo.path); // Simpan path gambar
+        // console.log('Compressed Base64:', compressedBase64);
+        setBase64Photo(compressedBase64);
         setModalCamera(false); // Tutup modal kamera
       }
     } catch (error) {
       console.error('Error taking photo:', error);
     }
   };
+  const compressPhoto = async photoPath => {
+    try {
+      const resizedImage = await ImageResizer.createResizedImage(
+        photoPath,
+        800,
+        800,
+        'JPEG',
+        90,
+      );
+
+      const stat = await RNFS.stat(resizedImage.uri);
+
+      if (stat.size <= 300 * 1024) {
+        const base64Image = await RNFS.readFile(resizedImage.uri, 'base64');
+        // console.log('Base64 Image:', base64Image);
+        return base64Image;
+      } else {
+        console.error('Image size is too large.');
+      }
+    } catch (error) {
+      console.error('Error compressing photo:', error);
+    }
+  };
 
   const [modalCamera, setModalCamera] = useState(false);
+
+  const date = new Date();
+  const formattedDate = date.toISOString().split('T')[0];
+
+  const [airwayBillNo, setAirwayBillNo] = useState('');
+  const [pickupName, setPickupName] = useState('');
+
+  const {userProfile} = useContext(GlobalContext);
+  // console.log('data', JSON.stringify(data.DeliveryExpedition, null, 2));
+
+  const isSubmitDisabled = !base64Photo || (!pickupName && !airwayBillNo);
+
+  const submitUpdate = async () => {
+    try {
+      const response = await axios.post(
+        'http://apitest.hinodms.co.id/Request.ashx',
+        {
+          CompanyCode: data.CompanyCode,
+          PackingListNo: data.PackListDocNo,
+          DeliveryDate: formattedDate,
+          DeliveryImage: `data:image/jpeg;base64,${base64Photo}`,
+          AirwaybillNo: airwayBillNo,
+          ModifiedUserId: userProfile[0]?.ChangeUserId,
+          ModifiedUserName: userProfile[0]?.ChangeUserName,
+          ExpeditionCode: data.DeliveryExpedition,
+          ExpeditionName: data.DeliveryExpeditionName,
+          PickupName: '',
+          DeliveryStatus: 'Delivered',
+        },
+        {
+          headers: {
+            Id: 'hmsi',
+            Pwd: 'hmsi:hmsipassword123',
+            ProcFlag: 'UpdatePackingList',
+            'Content-Type': 'application/json',
+          },
+        },
+      );
+      console.log(JSON.stringify(response.data, null, 2));
+    } catch (error) {
+      if (isAxiosError(error)) {
+        console.error('Axios Error:', error.response?.data);
+        Alert.alert(
+          error.response?.data.ResponseDesc,
+          error.response?.data.Message,
+        );
+      } else {
+        console.error('Error:', error.message);
+      }
+    }
+  };
 
   return (
     <Modal
@@ -144,7 +230,11 @@ export default function ModalKonfirmasiPengiriman({
               marginBottom: wp(6),
               //   backgroundColor: 'red',
             }}>
-            <Text style={styles.textTitle}>Konfirmasi Pengiriman Barang</Text>
+            <Text style={styles.textTitle}>
+              {data.DeliveryMethod === 'DLV'
+                ? 'Konfirmasi Pengiriman Barang'
+                : 'Konfirmasi Pengambilan Barang'}
+            </Text>
           </View>
 
           {/* Tanggal Kirim */}
@@ -178,10 +268,25 @@ export default function ModalKonfirmasiPengiriman({
             </View>
             <Gap height={wp(2)} />
             {photo ? (
-              <Image
-                source={{uri: `file://${photo}`}}
-                style={styles.photoPreview}
-              />
+              <View>
+                <Image
+                  source={{uri: `file://${photo}`}}
+                  style={styles.photoPreview}
+                />
+                <TouchableOpacity
+                  onPress={() => {
+                    setPhoto(null), setBase64Photo(null);
+                  }}
+                  style={{
+                    position: 'absolute',
+                    top: wp(2),
+                    right: wp(2),
+                    backgroundColor: 'white',
+                    borderRadius: wp(3),
+                  }}>
+                  <Icon name="delete" size={wp(6)} color={'#00000080'} />
+                </TouchableOpacity>
+              </View>
             ) : (
               <TouchableOpacity
                 onPress={() => {
@@ -208,47 +313,82 @@ export default function ModalKonfirmasiPengiriman({
           </View>
 
           {/* Metode Pengiriman */}
-          <View style={{marginHorizontal: wp(4), marginBottom: wp(4)}}>
-            <View style={{flexDirection: 'row'}}>
-              <Text style={styles.textDesc}>Metode Expedisi </Text>
-              <Text style={{color: 'red', fontSize: wp(3), fontWeight: '400'}}>
-                *
-              </Text>
+          {data.DeliveryMethod === 'DLV' && (
+            <View style={{marginHorizontal: wp(4), marginBottom: wp(4)}}>
+              <View style={{flexDirection: 'row'}}>
+                <Text style={styles.textDesc}>Metode Expedisi </Text>
+                <Text
+                  style={{color: 'red', fontSize: wp(3), fontWeight: '400'}}>
+                  *
+                </Text>
+              </View>
+              <Gap height={wp(2)} />
+              <View
+                style={{
+                  backgroundColor: Globalstyle.lightWhiteColor,
+                  width: wp(33),
+                  borderRadius: wp(2),
+                  paddingLeft: wp(2),
+                  paddingVertical: wp(3),
+                }}>
+                <Text style={styles.textCaption}>
+                  {data?.DeliveryExpedition}
+                </Text>
+              </View>
             </View>
-            <Gap height={wp(2)} />
-            <View
-              style={{
-                backgroundColor: Globalstyle.lightWhiteColor,
-                width: wp(33),
-                borderRadius: wp(2),
-                paddingLeft: wp(2),
-                paddingVertical: wp(3),
-              }}>
-              <Text style={styles.textCaption}>JNE</Text>
-            </View>
-          </View>
+          )}
 
           {/* Nomer Resi */}
-          <View
-            style={{
-              marginHorizontal: wp(4),
-              paddingBottom: wp(4),
-              borderBottomWidth: wp(0.25),
-              borderBottomColor: Globalstyle.placeholderTextColor,
-            }}>
-            <Text style={styles.textDesc}>No. Resi</Text>
-            <Gap height={wp(2)} />
-            <TextInput
-              placeholder="Masukan No. Resi"
+          {data.DeliveryMethod === 'DLV' && (
+            <View
               style={{
-                backgroundColor: Globalstyle.lightWhiteColor,
-                borderRadius: wp(2),
-                fontSize: wp(3),
-                paddingVertical: wp(3),
-                paddingHorizontal: wp(2),
-              }}
-            />
-          </View>
+                marginHorizontal: wp(4),
+                paddingBottom: wp(4),
+                borderBottomWidth: wp(0.25),
+                borderBottomColor: Globalstyle.placeholderTextColor,
+              }}>
+              <Text style={styles.textDesc}>No. Resi</Text>
+              <Gap height={wp(2)} />
+              <TextInput
+                placeholder="Masukan No. Resi"
+                style={{
+                  backgroundColor: Globalstyle.lightWhiteColor,
+                  borderRadius: wp(2),
+                  fontSize: wp(3),
+                  paddingVertical: wp(3),
+                  paddingHorizontal: wp(2),
+                }}
+                value={airwayBillNo}
+                onChangeText={text => setAirwayBillNo(text)}
+              />
+            </View>
+          )}
+
+          {/* Diambil oleh */}
+          {data.DeliveryMethod === '' && (
+            <View
+              style={{
+                marginHorizontal: wp(4),
+                paddingBottom: wp(4),
+                borderBottomWidth: wp(0.25),
+                borderBottomColor: Globalstyle.placeholderTextColor,
+              }}>
+              <Text style={styles.textDesc}>Diambil Oleh</Text>
+              <Gap height={wp(2)} />
+              <TextInput
+                placeholder="Diambil oleh"
+                style={{
+                  backgroundColor: Globalstyle.lightWhiteColor,
+                  borderRadius: wp(2),
+                  fontSize: wp(3),
+                  paddingVertical: wp(3),
+                  paddingHorizontal: wp(2),
+                }}
+                value={pickupName}
+                onChangeText={text => setPickupName(text)}
+              />
+            </View>
+          )}
 
           {/* btn Action */}
           <View
@@ -256,7 +396,12 @@ export default function ModalKonfirmasiPengiriman({
               marginHorizontal: wp(4),
               marginVertical: wp(5),
             }}>
-            <TouchableOpacity style={styles.btnYes}>
+            <TouchableOpacity
+              disabled={isSubmitDisabled}
+              onPress={() => {
+                submitUpdate();
+              }}
+              style={isSubmitDisabled ? styles.btnYesDisabled : styles.btnYes}>
               <Text
                 style={{
                   fontSize: wp(3),
@@ -323,8 +468,13 @@ export default function ModalKonfirmasiPengiriman({
 const styles = StyleSheet.create({
   photoPreview: {
     width: '100%',
-    height: 200,
-    marginBottom: 10,
+    height: wp(50),
+  },
+  btnYesDisabled: {
+    paddingVertical: wp(3),
+    borderRadius: wp(2),
+    backgroundColor: Globalstyle.lightGreyColor,
+    paddingHorizontal: wp(4),
   },
   btnYes: {
     paddingVertical: wp(3),

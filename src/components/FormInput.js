@@ -22,7 +22,7 @@ export default function FormInput({
   onChangeText,
   title,
 }) {
-  const [secure, setSecure] = useState(false);
+  const [secure, setSecure] = useState(true);
 
   return (
     <View>

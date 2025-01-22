@@ -42,10 +42,10 @@ export default function ModalPrinterSelect({
   const wp = widthPercentageToDP;
   const hp = heightPercentageToDP;
 
-    // console.log('pairedDevices', JSON.stringify(pairedDevices, null, 2));
-    // console.log('foundDs', JSON.stringify(foundDs, null, 2));
-    // console.log('bleOpend', bleOpend);
-    // console.log(name);
+  // console.log('pairedDevices', JSON.stringify(pairedDevices, null, 2));
+  // console.log('foundDs', JSON.stringify(foundDs, null, 2));
+  // console.log('bleOpend', bleOpend);
+  // console.log(name);
   // console.log(boundAddress);
 
   useEffect(() => {
@@ -368,6 +368,19 @@ export default function ModalPrinterSelect({
           ) : null}
 
           <View style={{flex: 1}}>
+            {pairedDevices.map((item, index) => {
+              return (
+                <PrinterItemList
+                  key={index}
+                  onPress={() => connect(item)}
+                  label={item.name}
+                  value={item.address}
+                  connected={item.address === boundAddress}
+                  actionText="Connect"
+                  color={Globalstyle.redColor}
+                />
+              );
+            })}
             {foundDs.map((item, index) => {
               return (
                 <PrinterItemList
@@ -382,7 +395,8 @@ export default function ModalPrinterSelect({
               );
             })}
           </View>
-          <Button title='scan' onPress={()=>scanDevices()} />
+          <Button title="scan" onPress={() => scanDevices()} />
+          <Gap height={wp(5)} />
         </ScrollView>
         <View style={{marginHorizontal: wp(4), marginVertical: wp(3.5)}}>
           <BottomAction

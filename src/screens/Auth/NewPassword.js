@@ -8,16 +8,15 @@ import {
   View,
 } from 'react-native';
 import React, {useState} from 'react';
-import LogoApps from '../components/LogoApps';
-import FormInput from '../components/FormInput';
-import Gap from '../components/Gap';
-import LoginBtn from '../components/LoginBtn/LoginBtn';
-import Globalstyle from '../style/globalstyle';
-import BottomLogo from '../components/BottomLogo/BottomLogo';
 import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
+import LogoApps from '../../components/LogoApps';
+import FormInput from '../../components/FormInput';
+import LoginBtn from '../../components/LoginBtn/LoginBtn';
+import BottomLogo from '../../components/BottomLogo/BottomLogo';
+import Gap from '../../components/Gap';
 
 export default function NewPassword() {
   const [newPassword, setNewPassword] = useState('');

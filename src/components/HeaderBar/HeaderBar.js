@@ -7,7 +7,7 @@ import {
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
 
-export default function HeaderBar({onPress}) {
+export default function HeaderBar({onPress, title}) {
   return (
     <View
       style={{
@@ -30,7 +30,7 @@ export default function HeaderBar({onPress}) {
           fontWeight: '700',
           marginLeft: wp(3),
         }}>
-        Packing Process
+        {title ? title : 'Packing Process'}
       </Text>
     </View>
   );

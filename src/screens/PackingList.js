@@ -34,10 +34,6 @@ export default function PackingList({navigation}) {
     setFilterField(sortField);
   };
 
-  useEffect(() => {
-    handleSelectFilter('A-Z', 'PackListDocNo');
-  }, []);
-
   const sortDataPackingList = (data, field, order) => {
     return data.sort((a, b) => {
       let valA, valB;
@@ -57,13 +53,6 @@ export default function PackingList({navigation}) {
     });
   };
 
-  const date = new Date();
-  const todaysDate = date.toISOString().split('T')[0];
-
-  const lastWeek = new Date(date);
-  lastWeek.setDate(lastWeek.getDate() - 31);
-  const lastWeekDate = lastWeek.toISOString().split('T')[0];
-
   const getDataPackingList = async () => {
     setLoading(true);
     try {
@@ -71,9 +60,9 @@ export default function PackingList({navigation}) {
         'packinglistsummary/list',
         {
           CompanyCode: '102041000',
-          StartDate: '2015-01-01',
-          EndDate: todaysDate,
-          LastUpdateDate: '',
+          StartDate: '',
+          EndDate: '',
+          LastUpdateDate: '2015-01-01',
           PackListDocNo: '',
           PackListSysNo: '',
           SoDocNo: '',
@@ -91,9 +80,13 @@ export default function PackingList({navigation}) {
         },
       );
       const fetchedData = response.data.GetPackingListSummaryRegisterResult;
-      setDataPackingList(fetchedData);
-      setFilteredData(fetchedData);
-      setPackingListSummary(fetchedData);
+      setDataPackingList(
+        sortDataPackingList(fetchedData, 'PackListDocNo', 'A-Z'),
+      );
+      setFilteredData(sortDataPackingList(fetchedData, 'PackListDocNo', 'A-Z'));
+      setPackingListSummary(
+        sortDataPackingList(fetchedData, 'PackListDocNo', 'A-Z'),
+      );
       setLoading(false);
     } catch (error) {
       setLoading(false);
@@ -132,20 +125,42 @@ export default function PackingList({navigation}) {
 
   const [searchQuery, setSearchQuery] = useState('');
 
+  const formatDate = date => {
+    return new Intl.DateTimeFormat('id-ID', {
+      day: '2-digit',
+      month: 'long',
+      year: 'numeric',
+    }).format(new Date(date));
+  };
+
+  const statusMapping = {
+    Ready: 'Menunggu Pengiriman',
+    Close: 'Selesai',
+  };
+
   const flterDataBySearch = query => {
     setSearchQuery(query);
     if (query) {
-      const filtered = dataPackingList.filter(
-        item =>
+      const filtered = dataPackingList.filter(item => {
+        const formattedDate = formatDate(item.PackListDate);
+        const statusDescription = statusMapping[item.PackListStatusDesc] || '';
+
+        return (
           item.PackListDocNo.toLowerCase().includes(query.toLowerCase()) ||
           item.CustomerName.toLowerCase().includes(query.toLowerCase()) ||
-          item.DlvrCp.toLowerCase().includes(query.toLowerCase()),
-      );
+          item.DlvrCp.toLowerCase().includes(query.toLowerCase()) ||
+          formattedDate.toLowerCase().includes(query.toLowerCase()) ||
+          statusDescription.toLowerCase().includes(query.toLowerCase())
+        );
+      });
       setFilteredData(filtered);
     } else {
       setFilteredData(dataPackingList);
     }
   };
+
+  // const responApiInsert = useContext(GlobalContext);
+  // console.log('responApiInsert', JSON.stringify(responApiInsert, null, 2));
 
   return (
     <SafeAreaView style={styles.screen}>
@@ -184,9 +199,11 @@ export default function PackingList({navigation}) {
         )}
         <PackingListItem
           data={filteredData}
-          onPressLihat={
-            item => navigation.navigate('DataDokumenPacking', {data: item})
-            //  data => setfirst(data)
+          onPressLihat={item =>
+            navigation.navigate('LihatDokumenPacking', {data: item})
+          }
+          onPressUbah={item =>
+            navigation.navigate('UbahDokumenPacking', {data: item})
           }
         />
       </View>

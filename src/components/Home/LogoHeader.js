@@ -34,7 +34,7 @@ export default function LogoHeader({userProfile}) {
             fontFamily: 'Roboto',
             fontWeight: '700',
           }}>
-          {userProfile[0]?.ChangeUserName}
+          {userProfile ? userProfile[0]?.ChangeUserName : ''}
         </Text>
       </View>
     </View>

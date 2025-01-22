@@ -275,23 +275,48 @@
 //   );
 // }
 
-import {SafeAreaView, StyleSheet, Text, View} from 'react-native';
+import {Image, SafeAreaView, StyleSheet, Text, View} from 'react-native';
 import React from 'react';
+import {widthPercentageToDP as wp} from 'react-native-responsive-screen';
+import Gap from '../components/Gap';
+import HeaderBar from '../components/HeaderBar/HeaderBar';
 
-export default function PrintLabelStock() {
+export default function PrintLabelStock({navigation}) {
   return (
-    <SafeAreaView
-      style={{
-        flex: 1,
-        backgroundColor: 'white',
-        justifyContent: 'center',
-        alignItems: 'center',
-      }}>
-      <Text style={{fontSize: 20, color: 'black'}}>
-        Still Under Development{' '}
-      </Text>
+    <SafeAreaView style={{flex: 1, backgroundColor: 'white'}}>
+      <HeaderBar
+        onPress={() => {
+          navigation.goBack();
+        }}
+        title="Stock Counting"
+      />
+      <View style={{flex: 1, alignItems: 'center', justifyContent: 'center'}}>
+        <Image
+          source={require('../assets/underDevelopment.png')}
+          style={{width: wp(27), height: wp(27), resizeMode: 'cover'}}
+        />
+        <Gap height={wp(4)} />
+        <Text style={styles.text14700}>Under Development</Text>
+        <Gap height={wp(2)} />
+        <Text style={styles.text12400}>
+          We'll be here soon with exceptional service
+        </Text>
+      </View>
     </SafeAreaView>
   );
 }
 
-const styles = StyleSheet.create({});
+const styles = StyleSheet.create({
+  text14700: {
+    fontSize: wp(4),
+    fontWeight: '700',
+    fontFamily: 'Roboto',
+    color: 'black',
+  },
+  text12400: {
+    fontSize: wp(3),
+    fontWeight: '400',
+    fontFamily: 'Roboto',
+    color: 'black',
+  },
+});

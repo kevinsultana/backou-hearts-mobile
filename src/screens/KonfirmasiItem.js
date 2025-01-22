@@ -32,6 +32,7 @@ export default function KonfirmasiItem({navigation, route}) {
   const todaysDate = date.toISOString().split('T')[0];
 
   // console.log('picking data', JSON.stringify(pickingData, null, 2));
+  // console.log('checkedItemsData', JSON.stringify(checkedItemsData, null, 2));
 
   const GetPickingListData = async data => {
     setLoadingData(true);
@@ -42,11 +43,11 @@ export default function KonfirmasiItem({navigation, route}) {
             '/pickinglist/list',
             {
               CompanyCode: '102041000',
-              StartDate: '2015-01-01',
-              EndDate: todaysDate,
-              LastUpdateDate: '',
-              PickingListDocNo: item.PickingListDocNo,
-              PickingListSysNo: '',
+              StartDate: '',
+              EndDate: '',
+              LastUpdateDate: '2015-01-01',
+              PickingListDocNo: '',
+              PickingListSysNo: item.PickingListSysNo,
               SoDocNo: '',
               SoSysNo: '',
               SoStatus: '20',

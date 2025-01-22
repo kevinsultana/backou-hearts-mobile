@@ -1,13 +1,15 @@
 import {
   FlatList,
+  Keyboard,
   Modal,
   Pressable,
   StyleSheet,
   Text,
+  TextInput,
   TouchableOpacity,
   View,
 } from 'react-native';
-import React, {useState} from 'react';
+import React, {useEffect, useState} from 'react';
 import Globalstyle from '../../style/globalstyle';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import {widthPercentageToDP as wp} from 'react-native-responsive-screen';
@@ -44,9 +46,10 @@ export default function ModalKonsolidasi({
     const currentPacking = modifiedData
       .filter(item => item.PackedQty > 0)
       .map(item => ({
+        PickingListNo: item.PickingListDocNo,
         ItemName: item.ItemName,
         ItemCode: item.ItemCode,
-        TotalPacked: item.PackedQty,
+        Qty: item.PackedQty,
       }));
 
     // console.log(currentPacking);
@@ -74,7 +77,44 @@ export default function ModalKonsolidasi({
     onPressVisible();
   };
 
+  useEffect(() => {
+    konsolidasi();
+  }, []);
+
+  const [mrgnVertical, setMrgnVertical] = useState(wp(35)); // Default marginVertical
+
+  // Keyboard event listeners
+  useEffect(() => {
+    const keyboardDidShowListener = Keyboard.addListener(
+      'keyboardDidShow',
+      event => {
+        const keyboardHeight = event.endCoordinates.height;
+        setMrgnVertical(wp(35) - keyboardHeight / 2 / wp(1)); // Adjust dynamically
+      },
+    );
+
+    const keyboardDidHideListener = Keyboard.addListener(
+      'keyboardDidHide',
+      () => {
+        setMrgnVertical(wp(35)); // Reset to default
+      },
+    );
+
+    return () => {
+      keyboardDidShowListener.remove();
+      keyboardDidHideListener.remove();
+    };
+  }, []);
+
   const renderItem = ({item, index}) => {
+    const handleQtyChange = text => {
+      const value = parseInt(text) || 0; // Pastikan nilai adalah angka atau default ke 0
+      if (value >= 0 && value <= Math.floor(item.ConfirmItemQty)) {
+        const newData = [...modifiedData];
+        newData[index].PackedQty = value;
+        setModifiedData(newData);
+      }
+    };
     return (
       <View style={styles.card}>
         <View style={styles.content}>
@@ -100,7 +140,12 @@ export default function ModalKonsolidasi({
                 />
               </TouchableOpacity>
 
-              <Text style={styles.textDesc}>{item.PackedQty}</Text>
+              <TextInput
+                style={styles.textInput}
+                value={String(item.PackedQty)}
+                keyboardType="numeric"
+                onChangeText={handleQtyChange}
+              />
               <TouchableOpacity
                 onPress={() => updateQty(index, 1)}
                 style={{marginLeft: wp(2)}}>
@@ -124,7 +169,7 @@ export default function ModalKonsolidasi({
       animationType="fade"
       transparent={true}>
       <Pressable style={styles.modalBackdrop} onPress={onPressVisible} />
-      <View style={styles.modalContainer}>
+      <View style={[styles.modalContainer, {marginVertical: mrgnVertical}]}>
         <View
           style={{borderBottomWidth: 1, borderColor: Globalstyle.borderColor}}>
           <View style={styles.viewHeader}>
@@ -188,6 +233,17 @@ export default function ModalKonsolidasi({
 }
 
 const styles = StyleSheet.create({
+  textInput: {
+    borderWidth: 1,
+    borderColor: '#EFEFEF',
+    borderRadius: wp(1),
+    paddingHorizontal: wp(2),
+    paddingVertical: wp(0.5),
+    textAlign: 'center',
+    fontSize: wp(3),
+    color: 'black',
+    width: wp(10), // Sesuaikan dengan lebar yang diinginkan
+  },
   textContinue: {
     color: 'white',
     fontSize: wp(3),

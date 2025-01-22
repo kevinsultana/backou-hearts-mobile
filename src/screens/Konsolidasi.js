@@ -1,5 +1,5 @@
 import {SafeAreaView, StyleSheet, Text, View} from 'react-native';
-import React, {useState} from 'react';
+import React, {useEffect, useState} from 'react';
 import HeaderBar from '../components/HeaderBar/HeaderBar';
 import PackingStats from '../components/PackingStats/PackingStats';
 import KonsolidasiItemPacking from '../components/KonsolidasiItemPacking/KonsolidasiItemPacking';
@@ -20,22 +20,33 @@ export default function Konsolidasi({navigation, route}) {
   //   JSON.stringify(pickingListRegister, null, 2),
   // );
 
-  const updateData = pickingListRegister.map(item => {
-    if (item.SetOrder === 'True') {
-      return {
-        ...item,
-        PackedQty: item.ConfirmItemQty,
-      };
-    }
-    return item;
-  });
-
   // console.log('updateData', JSON.stringify(updateData, null, 2));
 
   const [modalVisible, setModalVisible] = useState(false);
   const [data, setData] = useState([]);
   const [finishedKonsolidasi, setfinishedKonsolidasi] = useState([]);
   // console.log(JSON.stringify(finishedKonsolidasi, null, 2));
+  // console.log('data', JSON.stringify(data, null, 2));
+
+  useEffect(() => {
+    const modifiedData = pickingListRegister
+      .filter(item => item.SetOrder === 'True')
+      .map(item => ({...item, PackedQty: item.ConfirmItemQty}));
+
+    const autoConsolidate = modifiedData.map(item => ({
+      PickingListNo: item.PickingListDocNo,
+      ItemName: item.ItemName,
+      ItemCode: item.ItemCode,
+      TotalPacked: item.PackedQty,
+      SetOrder: item.SetOrder,
+    }));
+
+    const groupData = autoConsolidate.map(item => [item]);
+
+    // console.log(JSON.stringify(groupData, null, 2));
+    setData(groupData);
+    setfinishedKonsolidasi(1);
+  }, []);
 
   return (
     <SafeAreaView style={{backgroundColor: Globalstyle.whiteColor, flex: 1}}>
@@ -53,13 +64,19 @@ export default function Konsolidasi({navigation, route}) {
 
       {/* konsolidasi item */}
       <View style={{marginHorizontal: wp(4.5)}}>
-        <KonsolidasiItemPacking onPress={() => setModalVisible(true)} />
+        <KonsolidasiItemPacking
+          disabled={
+            pickingListRegister.filter(item => item.SetOrder !== 'True')
+              .length === 0
+          }
+          onPress={() => setModalVisible(true)}
+        />
       </View>
 
       {/* modal konsolidasi item */}
       <View>
         <ModalKonsolidasi
-          data={pickingListRegister}
+          data={pickingListRegister.filter(item => item.SetOrder !== 'True')}
           visible={modalVisible}
           onPressVisible={() => setModalVisible(false)}
           konsolidasiData={data => setData(data)}

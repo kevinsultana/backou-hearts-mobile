@@ -1,5 +1,5 @@
 import {ActivityIndicator, SafeAreaView, StyleSheet, View} from 'react-native';
-import React, {useEffect, useState} from 'react';
+import React, {useContext, useEffect, useState} from 'react';
 import HeaderBar from '../components/HeaderBar/HeaderBar';
 import PackingStats from '../components/PackingStats/PackingStats';
 import BottomAction from '../components/BottomAction/BottomAction';
@@ -10,6 +10,8 @@ import ModalKonfirmasi from '../components/ModalKonfirmasi/ModalKonfirmasi';
 import ModalKonfirmasiSukses from '../components/ModalKonfirmasiSukses/ModalKonfirmasiSukses';
 import APIURL from '../API/APIURL';
 import APIUserInfo from '../API/APIUserInfo';
+import axios, {isAxiosError} from 'axios';
+import {GlobalContext} from '../context/GlobalContext';
 
 export default function PreviewQRCode({navigation, route}) {
   const {
@@ -32,6 +34,7 @@ export default function PreviewQRCode({navigation, route}) {
   // console.log('dataPacking', JSON.stringify(dataPacking, null, 2));
   const date = new Date();
   const todaysDate = date.toISOString().split('T')[0];
+  // console.log('date', date);
 
   const [packingSummaryData, setPackingSummaryData] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -90,6 +93,84 @@ export default function PreviewQRCode({navigation, route}) {
 
   const [modalSubmit, setModalSubmit] = useState(null);
   const [modalSukses, setModalSukses] = useState(false);
+
+  const {userProfile, userLogin, setResponApiInsert} =
+    useContext(GlobalContext);
+  // console.log(todaysDate);
+  const num = Math.floor(Math.random() * 100) + 1;
+  // console.log(num);
+  // console.log('completedData', JSON.stringify(completedData, null, 2));
+  const dataApiInsert = completedData.map((item, index) => {
+    return {
+      CompanyCode: userProfile[0].CompanyCode,
+      ContactName: item.NamaKontak,
+      ContactPhone: item.NomorKontak,
+      CreationUserId: userProfile[0].ChangeUserId,
+      CreationUserName: userProfile[0].ChangeUserName,
+      DeliveryAddress: item.AlamatPengiriman,
+      DeliveryDate: item.TanggalPengiriman,
+      DeliveryMethod: item.MetodePengiriman,
+      DeliveryStatus: 'On Prepared',
+      Eta: item.ETA,
+      ExpeditionCode: item.Expedisi,
+      ExpeditionName: item.Expedisi,
+      ItemPacking: item.ItemPacked,
+      ModifiedUserId: userProfile[0].ChangeUserId,
+      ModifiedUserName: userProfile[0].ChangeUserName,
+      PackingListDate: date,
+      Remark: item.Keterangan,
+      SalesOrderNo: pickingSummaryData[0].SoDocNo,
+      SenderAddress: item.AlamatPengirim,
+      Sequence: `${num + index}`,
+      Weight: item.Berat,
+      ExternalApp: 'Mobile-Pack',
+    };
+  });
+
+  console.log('dataApiInsert', JSON.stringify(dataApiInsert, null, 2));
+
+  const submit = async () => {
+    try {
+      const response = await axios.post(
+        'http://apitest.hinodms.co.id/Request.ashx',
+        {
+          data: dataApiInsert,
+          UserInfo: [
+            {
+              LoginID: userLogin.EmployeeNo,
+              Password: userLogin.Password,
+            },
+          ],
+        },
+        {
+          headers: {
+            'Content-Type': 'application/json',
+            Id: 'hmsi',
+            Pwd: 'hmsi:hmsipassword123',
+            ProcFlag: 'InsertPackingList',
+          },
+        },
+      );
+      console.log('response', response.data.InsertPackingListResult);
+      setResponApiInsert(response.data.InsertPackingListResult);
+      setModalSubmit(false);
+      setModalSukses(false);
+      navigation.navigate('PrintPackagingLabel', {
+        processPackingData: processPackingData,
+        dataItems: dataItems,
+        pickingSummaryData: pickingSummaryData,
+        dataPacking: dataPacking,
+        packingSummaryData: packingSummaryData,
+        completedData: completedData,
+      });
+    } catch (error) {
+      if (isAxiosError(error)) {
+        console.error('Axios Error:', error.response?.data || error.message);
+      } else {
+        console.error('Error:', error.message);
+      }
+    }
+  };
 
   return (
     <SafeAreaView style={{flex: 1, backgroundColor: Globalstyle.whiteColor}}>
@@ -159,16 +240,7 @@ export default function PreviewQRCode({navigation, route}) {
           }
           actionBtnTitle={'Preview QR Code'}
           onPressConfirm={() => {
-            setModalSubmit(false);
-            setModalSukses(false);
-            navigation.navigate('PrintPackagingLabel', {
-              processPackingData: processPackingData,
-              dataItems: dataItems,
-              pickingSummaryData: pickingSummaryData,
-              dataPacking: dataPacking,
-              packingSummaryData: packingSummaryData,
-              completedData: completedData,
-            });
+            submit();
           }}
         />
       </View>
