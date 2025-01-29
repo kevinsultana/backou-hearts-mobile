@@ -20,6 +20,7 @@ import Globalstyle from '../style/globalstyle';
 import BottomActionPC from '../components/BottomActionPC/BottomActionPC';
 import Gap from '../components/Gap';
 import ModalKonfirmasiPengiriman from '../components/ModalKonfirmasiPengiriman/ModalKonfirmasiPengiriman';
+import SkeletonLoaderItemPacking from '../components/SkeletonLoader/SkeletonLoaderItemPacking';
 
 export default function UbahDokumentPacking({navigation, route}) {
   const {data} = route.params;
@@ -246,7 +247,7 @@ export default function UbahDokumentPacking({navigation, route}) {
             />
             <ViewData
               title={'Terakhir Diubah oleh'}
-              value={`${data.CreationUserId} creation user id`}
+              value={data.ChangeUserName}
             />
           </View>
           <View style={{flexDirection: 'row', marginTop: wp(4)}}>
@@ -261,11 +262,7 @@ export default function UbahDokumentPacking({navigation, route}) {
 
         {/* item Packing */}
         {loading ? (
-          <ActivityIndicator
-            animating={true}
-            size={'large'}
-            color={Globalstyle.redColor}
-          />
+          <SkeletonLoaderItemPacking />
         ) : (
           <View style={{marginHorizontal: wp(6), marginTop: wp(6)}}>
             <Text style={styles.textTitle}>Item Packing</Text>
@@ -293,66 +290,7 @@ export default function UbahDokumentPacking({navigation, route}) {
           </View>
         )}
 
-        {/* Riwayat */}
-        <View style={{marginHorizontal: wp(6), marginTop: wp(6)}}>
-          <Text style={styles.textDescription}>Riwayat</Text>
-          <View
-            style={{
-              flexDirection: 'row',
-              marginTop: wp(4),
-              // alignItems: 'center',
-            }}>
-            <View
-              style={{
-                width: wp(4),
-                height: wp(4),
-                borderRadius: wp(2),
-                backgroundColor: '#E8F91D',
-              }}
-            />
-            <Gap width={wp(2)} />
-            <View>
-              <Text style={styles.textItemForm}>Paket telah di ambil</Text>
-              <Gap height={wp(2)} />
-              <Text style={styles.textListItems}>
-                {changeDate}
-                {'  '}
-                {data.ChangeUserId}
-              </Text>
-              <Gap height={wp(2)} />
-              <Text style={styles.textItemForm}>Lihat Detail</Text>
-              <Gap height={wp(2)} />
-              <Text style={styles.textItemForm}>Paket telah di buat</Text>
-              <Gap height={wp(2)} />
-              <Text style={styles.textListItems}>
-                {historyCreateDate} {'  '}
-                {data.CreationUserId}
-              </Text>
-            </View>
-          </View>
-          <View
-            style={{
-              position: 'absolute',
-              bottom: 30,
-              width: wp(0.5),
-              height: wp(20),
-              marginLeft: wp(2),
-              backgroundColor: '#E8F91D',
-            }}
-          />
-          <Gap height={wp(2)} />
-          <View
-            style={{
-              position: 'absolute',
-              bottom: 30,
-              width: wp(4),
-              height: wp(4),
-              borderRadius: wp(2),
-              backgroundColor: '#E8F91D',
-            }}
-          />
-        </View>
-        <Gap height={wp(20)} />
+        <Gap height={wp(25)} />
       </ScrollView>
       <View style={styles.botAction}>
         <BottomActionPC
@@ -374,6 +312,7 @@ export default function UbahDokumentPacking({navigation, route}) {
         visible={modal}
         onRequestClose={() => setModal(false)}
         todaysDate={formattedTodaysDate}
+        navigatePackScreen={() => navigation.popTo('PackingList')}
       />
     </SafeAreaView>
   );

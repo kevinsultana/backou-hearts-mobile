@@ -12,6 +12,7 @@ import APIURL from '../API/APIURL';
 import APIUserInfo from '../API/APIUserInfo';
 import axios, {isAxiosError} from 'axios';
 import {GlobalContext} from '../context/GlobalContext';
+import SkeletonLoaderLabelPacking from '../components/SkeletonLoader/SkeletonLoaderLabelPacking';
 
 export default function PreviewQRCode({navigation, route}) {
   const {
@@ -127,7 +128,7 @@ export default function PreviewQRCode({navigation, route}) {
     };
   });
 
-  console.log('dataApiInsert', JSON.stringify(dataApiInsert, null, 2));
+  // console.log('dataApiInsert', JSON.stringify(dataApiInsert, null, 2));
 
   const submit = async () => {
     try {
@@ -187,12 +188,9 @@ export default function PreviewQRCode({navigation, route}) {
 
       <View style={{flex: 1, marginHorizontal: wp(4)}}>
         {/* <PrintLabelItem /> */}
+
         {loading ? (
-          <ActivityIndicator
-            animating={true}
-            size="large"
-            color={Globalstyle.redColor}
-          />
+          <SkeletonLoaderLabelPacking />
         ) : (
           <LabelPreview
             processPackingData={completedData}

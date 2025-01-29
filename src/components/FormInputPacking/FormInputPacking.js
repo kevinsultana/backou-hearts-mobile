@@ -5,6 +5,7 @@ import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
+import Globalstyle from '../../style/globalstyle';
 
 export default function FormInputPacking({
   title,
@@ -61,6 +62,7 @@ export default function FormInputPacking({
             fontWeight: '400',
             fontFamily: 'Roboto',
             borderBottomWidth: 1,
+            borderColor: Globalstyle.lightGreyColor,
             width: width,
             color: 'black',
           }}

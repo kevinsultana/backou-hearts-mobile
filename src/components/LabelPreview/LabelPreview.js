@@ -32,7 +32,7 @@ export default function LabelPreview({
   saveImage,
   dataImagePrint,
   completedData,
-  newPackListDocNo = 'packList',
+  newPackListDocNo = '----------',
 }) {
   // const {CompanyName, CompAddress1, CompAddress2, CompAddress3} =
   //   packingSummaryData[0];
@@ -101,86 +101,47 @@ export default function LabelPreview({
 
   const saveImageAsJPG = async (base64, index, item) => {
     try {
-      // Buat file sementara untuk PNG
-      const tempFilePath = `${RNFS.CachesDirectoryPath}/tempImage.png`;
-      await RNFS.writeFile(tempFilePath, base64, 'base64');
-
-      // Sekarang konversi PNG ke JPG
-      const resizedImage = await ImageResizer.createResizedImage(
-        tempFilePath, // path file PNG sementara
-        1000, // new width
-        1000, // new height
-        'JPEG', // Format JPG
-        80, // Quality
-        0, // rotation
-      );
-
-      // Simpan gambar JPG ke galeri
-      await saveToGallery(
-        resizedImage.uri,
-        `LabelPacking${index + 1}-${item.PackingListDocNo}`,
-      );
-      Alert.alert('Success', 'Image saved as JPG to gallery.');
+      const tempFilePath = `${RNFS.DocumentDirectoryPath}/tempImage.png`;
+      // await RNFS.writeFile(tempFilePath, base64, 'base64');
+      await RNFS.copyFile(base64, tempFilePath);
+      const fileName = `LabelPacking${index + 1}-${item.PackingListDocNo}`;
+      await saveToGallery(tempFilePath, fileName);
+      Alert.alert('Success', 'Image saved to gallery.');
     } catch (error) {
-      console.error('Error converting image to JPG:', error);
-      Alert.alert('Error', 'Failed to convert image to JPG.');
+      console.error('Error converting or saving image:', error);
+      Alert.alert('Error', 'Failed to save image as JPG.');
     }
   };
 
-  const saveToGallery = async (base64, fileName) => {
-    // console.log('base64', base64);
+  const saveToGallery = async (filePath, fileName) => {
     try {
       const permissionGranted = await requestStoragePermission();
       if (!permissionGranted) {
         Alert.alert(
           'Permission Denied',
-          'Storage permission is required to save the image.',
+          'Storage permission is required to save images.',
         );
         return;
       }
-
-      // Buat file path untuk menyimpan gambar sementara
-      const path = `${RNFS.CachesDirectoryPath}/${fileName}.png`;
-
-      // Tulis file base64 ke sistem file
-      await RNFS.writeFile(path, base64, 'base64');
-      console.log('Image saved temporarily to:', path);
-
-      // Simpan gambar ke galeri
-      // await CameraRoll.save(path, {type: 'photo'});
-      setTimeout(() => {
-        // Simpan ke galeri dengan sedikit delay
-        CameraRoll.save(path, {type: 'photo', album: 'MyApp'});
-      }, 1000); // Delay 500ms
-
-      Alert.alert('Success', 'Image saved to gallery.');
+      await CameraRoll.save(filePath, {type: 'photo', name: fileName});
     } catch (error) {
-      console.error('Error saving image to gallery:', error);
+      console.error('Error saving to gallery:', error);
       Alert.alert('Error', 'Failed to save image to gallery.');
     }
   };
 
-  // Minta izin penyimpanan untuk Android 9 ke bawah
   const requestStoragePermission = async () => {
-    if (Platform.OS === 'android' && Platform.Version < 29) {
-      try {
-        const granted = await PermissionsAndroid.request(
-          PermissionsAndroid.PERMISSIONS.WRITE_EXTERNAL_STORAGE,
-          {
-            title: 'Storage Permission',
-            message: 'This app needs access to your storage to save images.',
-            buttonNeutral: 'Ask Me Later',
-            buttonNegative: 'Cancel',
-            buttonPositive: 'OK',
-          },
-        );
-        return granted === PermissionsAndroid.RESULTS.GRANTED;
-      } catch (err) {
-        console.warn(err);
-        return false;
-      }
+    if (Platform.OS === 'android' && Platform.Version >= 29) {
+      return true;
     }
-    return true;
+    const granted = await PermissionsAndroid.request(
+      PermissionsAndroid.PERMISSIONS.WRITE_EXTERNAL_STORAGE,
+      {
+        title: 'Storage Permission',
+        message: 'App needs access to storage to save images',
+      },
+    );
+    return granted === PermissionsAndroid.RESULTS.GRANTED;
   };
   const [imagecache, setimagecache] = useState(null);
 
@@ -226,18 +187,19 @@ export default function LabelPreview({
           {saveImage && (
             <TouchableOpacity
               onPress={async () => {
-                const ref = viewRef.current[index];
-                if (ref) {
-                  const base64 = await ref.capture({
-                    format: 'png',
-                    quality: 0.8,
-                    result: 'base64',
-                    // width: wp(100),
-                    // height: hp(100),
-                  });
-                  console.log('base64 asd', base64);
-                  // setimagecache(base64);
-                  await saveImageAsJPG(base64, index, item); // Simpan gambar ke galeri
+                try {
+                  const ref = viewRef.current[index];
+                  if (ref) {
+                    const base64 = await ref.capture({
+                      format: 'png',
+                      quality: 1,
+                      result: 'base64',
+                    });
+                    await saveImageAsJPG(base64, index, item);
+                  }
+                } catch (error) {
+                  console.error('Error during capture and save:', error);
+                  Alert.alert('Error', 'Failed to capture and save the image.');
                 }
               }}>
               <Icon name="download" size={wp(6)} color="black" />
@@ -258,7 +220,8 @@ export default function LabelPreview({
           ref={ref => {
             if (ref) viewRef.current[index] = ref; // Simpan referensi jika ada
           }}
-          style={{paddingHorizontal: wp(3.5), backgroundColor: 'white'}}>
+          style={{paddingHorizontal: wp(3.5), backgroundColor: 'white'}}
+          options={{format: 'png', quality: 1}}>
           <View
             style={{
               marginVertical: wp(4),
@@ -374,12 +337,12 @@ export default function LabelPreview({
                       color: 'black',
                       fontFamily: 'Roboto',
                     }}>
-                    {newPackListDocNo}
+                    {newPackListDocNo[index]}
                     {/* {PackListDocNo} */}
                   </Text>
                   <View style={{marginVertical: wp(2)}}>
                     <QRCode
-                      value={newPackListDocNo}
+                      value={newPackListDocNo[index]}
                       size={wp(18)}
                       color="black"
                       backgroundColor="white"

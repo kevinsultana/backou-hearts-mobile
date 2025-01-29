@@ -15,7 +15,12 @@ import {
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
 
-export default function PickingListItem({data, onCheckItem, checkedItems}) {
+export default function PickingListItem({
+  data,
+  onCheckItem,
+  checkedItems,
+  onRefresh,
+}) {
   // console.log(JSON.stringify(data, null, 2));
 
   const filterDataQty = data.filter(item => {
@@ -144,6 +149,8 @@ export default function PickingListItem({data, onCheckItem, checkedItems}) {
         data={filterDataQty}
         renderItem={renderItem}
         keyExtractor={(item, index) => `${item.PackingListSysNo}- ${index}`}
+        refreshing={false}
+        onRefresh={onRefresh}
       />
     </View>
   );

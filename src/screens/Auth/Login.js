@@ -21,6 +21,7 @@ import {
 } from 'react-native-responsive-screen';
 import axios, {Axios} from 'axios';
 import EncryptedStorage from 'react-native-encrypted-storage';
+import Toast from 'react-native-toast-message';
 
 export default function Login({navigation}) {
   const [userName, setUserName] = useState('');
@@ -83,7 +84,7 @@ export default function Login({navigation}) {
 
   const login = async () => {
     if (userName === '' || password === '') {
-      Alert.alert('Warning', 'Please enter Username and Password');
+      Toast.show({type: 'error', text1: 'Please enter Username and Password'});
       return;
     }
 
@@ -118,25 +119,23 @@ export default function Login({navigation}) {
         JSON.stringify({EmployeeNo: userName, Password: password}),
       );
 
-      Alert.alert(
-        response.data.GetValidUserDataForAppsResult[0].ResultStatus[0]
-          .ResponseDesc,
-        response.data.GetValidUserDataForAppsResult[0].ResultStatus[0].Message,
-        [
-          {
-            text: 'OK',
-          },
-        ],
-      );
+      Toast.show({
+        type: 'success',
+        text1: 'Login Success',
+      });
 
-      setTimeout(() => {
-        navigation.replace('BottomTabNavigator');
-      }, 1000);
+      navigation.replace('BottomTabNavigator');
       setLoading(false);
     } catch (error) {
       setLoading(false);
       // console.log('internet error', error);
-      Alert.alert('Cannot Login', 'Check Employee No, Password, and Internet');
+      // Alert.alert('Cannot Login', 'Check Employee No, Password, and Internet');
+      Toast.show({
+        type: 'error',
+        text1: 'Cannot Login,',
+        text2: 'Check User Name, Password, and Internet',
+        text2Style: {color: 'black', fontWeight: 'bold'},
+      });
       if (isAxiosError(error)) {
         console.log(error.response.data);
       }

@@ -29,12 +29,14 @@ import axios, {isAxiosError} from 'axios';
 import ImageResizer from 'react-native-image-resizer';
 import RNFS from 'react-native-fs';
 import {GlobalContext} from '../../context/GlobalContext';
+import {launchImageLibrary} from 'react-native-image-picker';
 
 export default function ModalKonfirmasiPengiriman({
   visible,
   onRequestClose,
   todaysDate,
   data,
+  navigatePackScreen,
 }) {
   const [hasPermission, setHasPermission] = useState(false);
   // console.log(JSON.stringify(data, null, 2));
@@ -127,6 +129,7 @@ export default function ModalKonfirmasiPengiriman({
         // console.log('Compressed Base64:', compressedBase64);
         setBase64Photo(compressedBase64);
         setModalCamera(false); // Tutup modal kamera
+        setModalOption(false);
       }
     } catch (error) {
       console.error('Error taking photo:', error);
@@ -163,9 +166,12 @@ export default function ModalKonfirmasiPengiriman({
 
   const [airwayBillNo, setAirwayBillNo] = useState('');
   const [pickupName, setPickupName] = useState('');
+  // console.log(pickupName);
 
-  const {userProfile} = useContext(GlobalContext);
-  // console.log('data', JSON.stringify(data.DeliveryExpedition, null, 2));
+  const {userProfile, userLogin} = useContext(GlobalContext);
+  // console.log('data', JSON.stringify(userLogin.Password, null, 2));
+
+  // console.log('data', JSON.stringify(data, null, 2));
 
   const isSubmitDisabled = !base64Photo || (!pickupName && !airwayBillNo);
 
@@ -174,17 +180,24 @@ export default function ModalKonfirmasiPengiriman({
       const response = await axios.post(
         'http://apitest.hinodms.co.id/Request.ashx',
         {
+          AirwaybillNo: airwayBillNo,
           CompanyCode: data.CompanyCode,
-          PackingListNo: data.PackListDocNo,
           DeliveryDate: formattedDate,
           DeliveryImage: `data:image/jpeg;base64,${base64Photo}`,
-          AirwaybillNo: airwayBillNo,
-          ModifiedUserId: userProfile[0]?.ChangeUserId,
-          ModifiedUserName: userProfile[0]?.ChangeUserName,
+          DeliveryStatus: 'Delivered',
           ExpeditionCode: data.DeliveryExpedition,
           ExpeditionName: data.DeliveryExpeditionName,
-          PickupName: '',
-          DeliveryStatus: 'Delivered',
+          PackingListNo: data.PackListDocNo,
+          ModifiedUserId: userProfile[0]?.EmployeeNo,
+          ModifiedUserName: userProfile[0]?.EmployeeName,
+          PickupName: pickupName,
+          ExternalApp: 'Mobile-Pack',
+          UserInfo: [
+            {
+              LoginID: userLogin.EmployeeNo,
+              Password: userLogin.Password,
+            },
+          ],
         },
         {
           headers: {
@@ -195,7 +208,10 @@ export default function ModalKonfirmasiPengiriman({
           },
         },
       );
-      console.log(JSON.stringify(response.data, null, 2));
+      // console.log(JSON.stringify(response.data, null, 2));
+      Alert.alert('Sukses', response.data.UpdatePackingListResult.Message);
+      onRequestClose();
+      navigatePackScreen();
     } catch (error) {
       if (isAxiosError(error)) {
         console.error('Axios Error:', error.response?.data);
@@ -206,6 +222,32 @@ export default function ModalKonfirmasiPengiriman({
       } else {
         console.error('Error:', error.message);
       }
+    }
+  };
+
+  // console.log('base64Photo', base64Photo);
+
+  const [modalOption, setModalOption] = useState(false);
+
+  const selectImageFromGallery = async () => {
+    try {
+      const result = await launchImageLibrary({
+        mediaType: 'photo',
+        includeBase64: false,
+      });
+
+      if (result.assets && result.assets.length > 0) {
+        const selectedPhoto = result.assets[0];
+        const compressedBase64 = await compressPhoto(selectedPhoto.uri); // Kompres foto
+
+        if (compressedBase64) {
+          setPhoto(selectedPhoto.uri); // Set path asli gambar
+          setBase64Photo(compressedBase64); // Simpan base64 dari gambar terkompres
+          setModalOption(false); // Tutup modal opsi
+        }
+      }
+    } catch (error) {
+      console.error('Error selecting image:', error);
     }
   };
 
@@ -290,7 +332,8 @@ export default function ModalKonfirmasiPengiriman({
             ) : (
               <TouchableOpacity
                 onPress={() => {
-                  setShowCamera(true), setModalCamera(true);
+                  setModalOption(true);
+                  // setShowCamera(true), setModalCamera(true);
                 }}
                 style={{
                   backgroundColor: Globalstyle.lightWhiteColor,
@@ -365,7 +408,7 @@ export default function ModalKonfirmasiPengiriman({
           )}
 
           {/* Diambil oleh */}
-          {data.DeliveryMethod === '' && (
+          {(data.DeliveryMethod === '' || data.DeliveryMethod === 'SPU') && (
             <View
               style={{
                 marginHorizontal: wp(4),
@@ -429,6 +472,149 @@ export default function ModalKonfirmasiPengiriman({
           </View>
         </View>
       </View>
+
+      {/* modal option photo */}
+      <Modal visible={modalOption} transparent>
+        <Pressable
+          style={styles.modalBackdrop}
+          onPress={() => setModalOption(false)}
+        />
+        <View style={{flex: 1, justifyContent: 'flex-end'}}>
+          {/* container */}
+          <View
+            style={{
+              backgroundColor: 'white',
+              borderTopLeftRadius: wp(2),
+              borderTopRightRadius: wp(2),
+            }}>
+            {/* header */}
+            <View
+              style={{
+                marginHorizontal: wp(4),
+                marginTop: wp(6),
+                flexDirection: 'row',
+                justifyContent: 'space-between',
+              }}>
+              <Text
+                style={{
+                  fontSize: wp(3.5),
+                  fontWeight: '700',
+                  color: 'black',
+                  fontFamily: 'Roboto',
+                }}>
+                Metode Unggah Foto
+              </Text>
+              <TouchableOpacity>
+                <Text
+                  style={{
+                    fontSize: wp(3),
+                    fontWeight: '400',
+                    color: 'red',
+                    fontFamily: 'Roboto',
+                  }}>
+                  Reset Gambar
+                </Text>
+              </TouchableOpacity>
+            </View>
+
+            {/* action btn camera */}
+            <View style={{margin: wp(4)}}>
+              {/* ambil gambar camera */}
+              <TouchableOpacity
+                onPress={() => {
+                  setShowCamera(true), setModalCamera(true);
+                }}>
+                <View
+                  style={{
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    backgroundColor: Globalstyle.lightWhiteColor,
+                    padding: wp(4),
+                    borderRadius: wp(2),
+                  }}>
+                  <Icon name="camera" size={wp(6)} color="#00000080" />
+                  {/* <Gap width={wp(4)} /> */}
+                  <Text
+                    style={{
+                      fontSize: wp(3),
+                      fontWeight: '400',
+                      color: Globalstyle.blackColor,
+                      fontFamily: 'Roboto',
+                      marginHorizontal: wp(3),
+                      flex: 1,
+                    }}>
+                    Ambil Gambar Langsung
+                  </Text>
+                  <Icon name="chevron-right" size={wp(6)} color="#00000080" />
+                </View>
+              </TouchableOpacity>
+
+              <Gap height={wp(4)} />
+
+              {/* ambil gambar galeri */}
+              <TouchableOpacity onPress={selectImageFromGallery}>
+                <View
+                  style={{
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    backgroundColor: Globalstyle.lightWhiteColor,
+                    padding: wp(4),
+                    borderRadius: wp(2),
+                  }}>
+                  <Icons
+                    name="add-photo-alternate"
+                    size={wp(6)}
+                    color="#00000080"
+                  />
+                  {/* <Gap width={wp(4)} /> */}
+                  <Text
+                    style={{
+                      fontSize: wp(3),
+                      fontWeight: '400',
+                      color: Globalstyle.blackColor,
+                      fontFamily: 'Roboto',
+                      marginHorizontal: wp(3),
+                      flex: 1,
+                    }}>
+                    Ambil Gambar Dari Galery
+                  </Text>
+                  <Icon name="chevron-right" size={wp(6)} color="#00000080" />
+                </View>
+              </TouchableOpacity>
+            </View>
+
+            {/* bottom action */}
+            <View
+              style={{
+                paddingHorizontal: wp(4),
+                paddingVertical: wp(3.5),
+              }}>
+              <TouchableOpacity>
+                <View
+                  style={{
+                    backgroundColor: Globalstyle.redColor,
+                    paddingHorizontal: wp(3),
+                    paddingVertical: wp(4),
+                    alignItems: 'center',
+                    borderRadius: wp(3),
+                  }}>
+                  <Text
+                    style={{
+                      color: 'white',
+                      fontSize: wp(3.5),
+                      fontWeight: '700',
+                      fontFamily: 'Roboto',
+                    }}>
+                    Tambahkan
+                  </Text>
+                </View>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </Modal>
+
+      {/* modal camera */}
       <Modal visible={modalCamera} onRequestClose={() => setModalCamera(false)}>
         {showCamera && device && (
           <View style={{flex: 1}}>

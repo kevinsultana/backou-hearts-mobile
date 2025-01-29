@@ -15,10 +15,10 @@ import Globalstyle from '../style/globalstyle';
 export default function Konsolidasi({navigation, route}) {
   const {pickingListRegister, pickingSummaryData} = route.params || [];
 
-  // console.log(
-  //   'pickingListRegister',
-  //   JSON.stringify(pickingListRegister, null, 2),
-  // );
+  console.log(
+    'pickingListRegister',
+    JSON.stringify(pickingListRegister, null, 2),
+  );
 
   // console.log('updateData', JSON.stringify(updateData, null, 2));
 
@@ -37,7 +37,7 @@ export default function Konsolidasi({navigation, route}) {
       PickingListNo: item.PickingListDocNo,
       ItemName: item.ItemName,
       ItemCode: item.ItemCode,
-      TotalPacked: item.PackedQty,
+      Qty: item.PackedQty,
       SetOrder: item.SetOrder,
     }));
 
@@ -47,6 +47,8 @@ export default function Konsolidasi({navigation, route}) {
     setData(groupData);
     setfinishedKonsolidasi(1);
   }, []);
+
+  console.log(JSON.stringify(data, null, 2));
 
   return (
     <SafeAreaView style={{backgroundColor: Globalstyle.whiteColor, flex: 1}}>
@@ -74,15 +76,14 @@ export default function Konsolidasi({navigation, route}) {
       </View>
 
       {/* modal konsolidasi item */}
-      <View>
-        <ModalKonsolidasi
-          data={pickingListRegister.filter(item => item.SetOrder !== 'True')}
-          visible={modalVisible}
-          onPressVisible={() => setModalVisible(false)}
-          konsolidasiData={data => setData(data)}
-          finishedKonsolidasi={data => setfinishedKonsolidasi(data)}
-        />
-      </View>
+
+      <ModalKonsolidasi
+        data={pickingListRegister.filter(item => item.SetOrder !== 'True')}
+        visible={modalVisible}
+        onPressVisible={() => setModalVisible(false)}
+        konsolidasiData={data => setData(data)}
+        finishedKonsolidasi={data => setfinishedKonsolidasi(data)}
+      />
 
       {/* list konsolidasi item */}
       <View style={{marginHorizontal: wp(4.5), flex: 1}}>

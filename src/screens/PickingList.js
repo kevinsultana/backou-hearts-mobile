@@ -25,6 +25,8 @@ import APIUserInfo from '../API/APIUserInfo';
 import APIHeaders from '../API/APIHeaders';
 import {isAxiosError} from 'axios';
 import ModalCamera from '../components/ModalCamera/ModalCamera';
+import SkeletonLoaderPicking from '../components/SkeletonLoader/SkeletonLoaderPicking';
+import Toast from 'react-native-toast-message';
 
 export default function PickingList({navigation, route}) {
   const data = route.params?.qrCode;
@@ -41,33 +43,51 @@ export default function PickingList({navigation, route}) {
 
   const todaysDate = new Date().toISOString().split('T')[0];
 
+  const reorderData = (data, checkedItems) => {
+    const checked = data.filter(item =>
+      checkedItems.includes(item.PickingListDocNo),
+    );
+
+    const sameSoDocItems = data.filter(
+      item =>
+        !checkedItems.includes(item.PickingListDocNo) &&
+        checked.some(checkedItem => checkedItem.SoDocNo === item.SoDocNo),
+    );
+
+    const otherItems = data.filter(
+      item =>
+        !checkedItems.includes(item.PickingListDocNo) &&
+        !sameSoDocItems.includes(item),
+    );
+
+    return [...checked, ...sameSoDocItems, ...otherItems];
+  };
+
   const sortData = (data, field, order) => {
     return data.sort((a, b) => {
       let valA, valB;
 
-      switch (field) {
-        case 'PickingListDocNo':
-          valA = a.PickingListDocNo.toLowerCase();
-          valB = b.PickingListDocNo.toLowerCase();
-          break;
-        case 'SoDocNo':
-          valA = a.SoDocNo.toLowerCase();
-          valB = b.SoDocNo.toLowerCase();
-          break;
-        case 'CustomerName':
-          valA = a.CustomerName.toLowerCase();
-          valB = b.CustomerName.toLowerCase();
-          break;
-        case 'Tanggal Packing':
-          valA = new Date(a.PickingListDate);
-          valB = new Date(b.PickingListDate);
-          break;
-        default:
-          valA = a[field];
-          valB = b[field];
+      if (field === 'PickingListDate') {
+        valA = new Date(a.PickingListDate);
+        valB = new Date(b.PickingListDate);
+      } else if (field === 'PickingListDocNo') {
+        valA = a.PickingListDocNo.toLowerCase();
+        valB = b.PickingListDocNo.toLowerCase();
+      } else if (field === 'SoDocNo') {
+        valA = a.SoDocNo.toLowerCase();
+        valB = b.SoDocNo.toLowerCase();
+      } else if (field === 'CustomerName') {
+        valA = a.CustomerName.toLowerCase();
+        valB = b.CustomerName.toLowerCase();
       }
 
-      return order === 'A-Z' ? (valA > valB ? 1 : -1) : valA < valB ? 1 : -1;
+      if (order === 'A-Z' || order === 'asc') {
+        return valA > valB ? 1 : -1; // Ascending order
+      } else if (order === 'Z-A' || order === 'desc') {
+        return valA < valB ? 1 : -1; // Descending order
+      }
+
+      return 0;
     });
   };
 
@@ -105,7 +125,12 @@ export default function PickingList({navigation, route}) {
       );
       const fetchedData = response.data.GetPickingListSummaryRegisterResult;
       setOriginalData(fetchedData);
-      setPickingData(sortData(fetchedData, 'PickingListDocNo', 'A-Z'));
+      setPickingData(
+        reorderData(
+          sortData(fetchedData, 'PickingListDate', 'A-Z'),
+          checkedItems,
+        ),
+      );
     } catch (error) {
       if (isAxiosError(error)) {
         console.error('Axios Error:', error.response.data);
@@ -123,7 +148,12 @@ export default function PickingList({navigation, route}) {
 
   useEffect(() => {
     if (sortField && sortOption) {
-      setPickingData(sortData([...pickingData], sortField, sortOption));
+      setPickingData(
+        reorderData(
+          sortData([...pickingData], sortField, sortOption),
+          checkedItems,
+        ),
+      );
     }
   }, [sortOption, sortField]);
 
@@ -131,12 +161,60 @@ export default function PickingList({navigation, route}) {
 
   useEffect(() => {
     if (scanQRData) {
-      Alert.alert('QR Code berhasil di scan', scanQRData);
-      const sortQRdata = [
-        ...pickingData.filter(item => item.PickingListDocNo === scanQRData),
-        ...pickingData.filter(item => item.PickingListDocNo !== scanQRData),
-      ];
-      setPickingData(sortQRdata);
+      Toast.show({
+        type: 'success',
+        text1: 'Item berhasil discan',
+        text2: `${scanQRData}`,
+      });
+
+      const scannedItem = pickingData.find(
+        item => item.PickingListDocNo === scanQRData,
+      );
+
+      if (scannedItem) {
+        // Validasi: Periksa apakah `SoDocNo` dari item yang discan cocok dengan yang sudah di-checked
+        const checkedSoDocNos = checkedItems.map(checkedId => {
+          const checkedItem = pickingData.find(
+            item => item.PickingListDocNo === checkedId,
+          );
+          return checkedItem?.SoDocNo;
+        });
+
+        const hasDifferentSoDocNo = checkedSoDocNos.some(
+          soDocNo => soDocNo && soDocNo !== scannedItem.SoDocNo,
+        );
+
+        if (hasDifferentSoDocNo) {
+          Toast.show({
+            type: 'error',
+            text1: 'Validasi Gagal',
+            text2: 'Item yang discan tidak memiliki Nomer SO yang sama ',
+          });
+          return; // Jangan lanjutkan proses jika validasi gagal
+        }
+
+        // Sorting sesuai dengan kebutuhan (scan item, SoDocNo yang sama, sisanya)
+        const sortedData = [
+          scannedItem,
+          ...pickingData.filter(
+            item =>
+              item.SoDocNo === scannedItem.SoDocNo &&
+              item.PickingListDocNo !== scanQRData,
+          ),
+          ...pickingData.filter(item => item.SoDocNo !== scannedItem.SoDocNo),
+        ];
+
+        setPickingData(sortedData);
+
+        // Update `checkedItems` setelah validasi berhasil
+        setCheckedItems(prev => {
+          if (prev.includes(scanQRData)) {
+            return prev.filter(item => item !== scanQRData);
+          } else {
+            return [...prev, scanQRData];
+          }
+        });
+      }
     }
   }, [scanQRData]);
 
@@ -165,7 +243,7 @@ export default function PickingList({navigation, route}) {
           item.TransactionName.toLowerCase().includes(query.toLowerCase())
         );
       });
-      setPickingData(filtered);
+      setPickingData(reorderData(filtered, checkedItems));
     } else {
       setPickingData(originalData);
     }
@@ -217,34 +295,47 @@ export default function PickingList({navigation, route}) {
         visible={modalFilter}
         onPressVisible={() => setModalFilter(false)}
         onSelectFilter={handleSelectFilter}
+        pickListDate={true}
       />
 
       <View style={styles.pickingListContainer}>
         {loadingData ? (
           <View>
-            <Gap height={wp(5)} />
-            <ActivityIndicator size="large" color={Globalstyle.redColor} />
+            <Gap height={wp(3)} />
+            <SkeletonLoaderPicking />
           </View>
         ) : (
           <PickingListItem
-            // onCheckItem={itemId => {
-            //   setCheckedItems(prev =>
-            //     prev.includes(itemId)
-            //       ? prev.filter(id => id !== itemId)
-            //       : [...prev, itemId],
-            //   );
-            // }}
             onCheckItem={itemId => {
               setCheckedItems(prev => {
                 const isAlreadyChecked = prev.includes(itemId);
-                const updatedCheckedItems = isAlreadyChecked
-                  ? prev.filter(id => id !== itemId)
-                  : [...prev, itemId];
+                const selectedItem = pickingData.find(
+                  item => item.PickingListDocNo === itemId,
+                );
 
                 if (!isAlreadyChecked) {
-                  const selectedItem = pickingData.find(
-                    item => item.PickingListDocNo === itemId,
+                  // Validasi SoDocNo
+                  const checkedSoDocNos = prev.map(checkedId => {
+                    const checkedItem = pickingData.find(
+                      item => item.PickingListDocNo === checkedId,
+                    );
+                    return checkedItem?.SoDocNo;
+                  });
+
+                  const hasDifferentSoDocNo = checkedSoDocNos.some(
+                    soDocNo => soDocNo && soDocNo !== selectedItem.SoDocNo,
                   );
+
+                  if (hasDifferentSoDocNo) {
+                    Toast.show({
+                      type: 'error',
+                      text1: 'Validasi Gagal',
+                      text2: 'Item tidak memiliki Nomer SO yang sama ',
+                    });
+                    return prev; // Jangan lanjutkan jika validasi gagal
+                  }
+
+                  // Sorting data
                   const sameSoDocItems = pickingData.filter(
                     item =>
                       item.SoDocNo === selectedItem.SoDocNo &&
@@ -259,13 +350,15 @@ export default function PickingList({navigation, route}) {
                     ...sameSoDocItems,
                     ...otherItems,
                   ]);
+                  return [...prev, itemId];
+                } else {
+                  return prev.filter(id => id !== itemId);
                 }
-
-                return updatedCheckedItems;
               });
             }}
             checkedItems={checkedItems}
             data={pickingData}
+            onRefresh={() => GetPickingListData()}
           />
         )}
       </View>

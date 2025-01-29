@@ -56,8 +56,8 @@ export default function PrintPackagingLabel({navigation, route}) {
 
           const option = {
             width: 100,
-            height: 153,
-            Gap: 8,
+            height: 100,
+            Gap: 5,
             direction: BluetoothTscPrinter.DIRECTION.FORWARD,
             reference: [0, 0],
             tear: BluetoothTscPrinter.TEAR.ON,
@@ -86,15 +86,10 @@ export default function PrintPackagingLabel({navigation, route}) {
 
   // console.log('packingSummaryData', packingSummaryData);
   const responApiInsert = useContext(GlobalContext);
-  // console.log(
-  //   JSON.stringify(
-  //     responApiInsert.responApiInsert.Data[0].PackingListDocNo,
-  //     null,
-  //     2,
-  //   ),
-  // );
-  const newPackListDocNo =
-    responApiInsert.responApiInsert.Data[0].PackingListDocNo;
+
+  const newPackListDocNo = responApiInsert.responApiInsert.Data.map(item => {
+    return item.PackingListDocNo;
+  });
 
   return (
     <SafeAreaView style={{flex: 1, backgroundColor: Globalstyle.whiteColor}}>

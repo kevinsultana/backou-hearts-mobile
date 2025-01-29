@@ -23,6 +23,7 @@ import APIURL from '../API/APIURL';
 import APIUserInfo from '../API/APIUserInfo';
 import Globalstyle from '../style/globalstyle';
 import {isAxiosError} from 'axios';
+import SkeletonLoaderConfirmItem from '../components/SkeletonLoader/SkeletonLoaderConfirmItem';
 export default function KonfirmasiItem({navigation, route}) {
   const {checkedItemsData} = route.params || [];
   const [loadingData, setLoadingData] = useState(false);
@@ -93,6 +94,17 @@ export default function KonfirmasiItem({navigation, route}) {
 
   const [isDisabled, setIsDisabled] = useState(false);
 
+  const checkAllItemsConfirmed = () => {
+    const allItemsConfirmed = pickingData.every(
+      item => item.ConfirmItemQty > 0,
+    );
+    setIsDisabled(!allItemsConfirmed); // Set disabled true jika ada ConfirmItemQty yang 0, false jika semua > 0
+  };
+
+  useEffect(() => {
+    checkAllItemsConfirmed();
+  }, [pickingData]);
+
   const handleUpdateQuantity = (itemCode, newQuantity) => {
     const updatedPickingData = pickingData.map(item =>
       item.ItemCode === itemCode
@@ -100,11 +112,6 @@ export default function KonfirmasiItem({navigation, route}) {
         : item,
     );
     setPickingData(updatedPickingData);
-
-    const allItemsConfirmed = updatedPickingData.every(
-      item => item.ConfirmItemQty > 0,
-    );
-    setIsDisabled(!allItemsConfirmed); // Set disabled true jika ada ConfirmItemQty yang 0, false jika semua > 0
   };
 
   const [modalFilter, setModalFilter] = useState(false);
@@ -152,8 +159,8 @@ export default function KonfirmasiItem({navigation, route}) {
       <View style={{marginHorizontal: wp(4), flex: 1}}>
         {loadingData && (
           <View>
-            <Gap height={wp(10)} />
-            <ActivityIndicator size={'large'} color={Globalstyle.redColor} />
+            <Gap height={wp(2)} />
+            <SkeletonLoaderConfirmItem />
           </View>
         )}
         <DataKonfirmasiItem

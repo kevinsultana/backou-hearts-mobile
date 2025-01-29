@@ -24,6 +24,7 @@ export default function ModalFilter({
   onSelectFilter,
   noSalesOrder,
   noPickinglist,
+  pickListDate,
 }) {
   const [sortOption, setSortOption] = useState('A-Z');
   const [sortField, setSortField] = useState(
@@ -195,23 +196,43 @@ export default function ModalFilter({
               </View>
             </View>
           </TouchableOpacity>
-          <TouchableOpacity
-            onPress={() => setSortField('PackListDate')}
-            style={{marginVertical: hp(1)}}>
-            <View style={styles.viewTextSort}>
-              <Text style={styles.textSort}>Tanggal Packing</Text>
-              <View
-                style={
-                  sortField === 'PackListDate'
-                    ? styles.radioBtnSelected
-                    : styles.radioBtn
-                }>
-                {sortField === 'PackListDate' && (
-                  <View style={styles.radioBtnDotSelected} />
-                )}
+          {pickListDate === true ? (
+            <TouchableOpacity
+              onPress={() => setSortField('PickingListDate')}
+              style={{marginVertical: hp(1)}}>
+              <View style={styles.viewTextSort}>
+                <Text style={styles.textSort}>Tanggal Packing</Text>
+                <View
+                  style={
+                    sortField === 'PickingListDate'
+                      ? styles.radioBtnSelected
+                      : styles.radioBtn
+                  }>
+                  {sortField === 'PickingListDate' && (
+                    <View style={styles.radioBtnDotSelected} />
+                  )}
+                </View>
               </View>
-            </View>
-          </TouchableOpacity>
+            </TouchableOpacity>
+          ) : (
+            <TouchableOpacity
+              onPress={() => setSortField('PackListDate')}
+              style={{marginVertical: hp(1)}}>
+              <View style={styles.viewTextSort}>
+                <Text style={styles.textSort}>Tanggal Packing</Text>
+                <View
+                  style={
+                    sortField === 'PackListDate'
+                      ? styles.radioBtnSelected
+                      : styles.radioBtn
+                  }>
+                  {sortField === 'PackListDate' && (
+                    <View style={styles.radioBtnDotSelected} />
+                  )}
+                </View>
+              </View>
+            </TouchableOpacity>
+          )}
         </View>
 
         {/* Add Filter Button */}

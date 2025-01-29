@@ -17,6 +17,7 @@ import APIURL from '../API/APIURL';
 import APIUserInfo from '../API/APIUserInfo';
 import APIHeaders from '../API/APIHeaders';
 import {GlobalContext} from '../context/GlobalContext';
+import SkeletonLoaderPacking from '../components/SkeletonLoader/SkeletonLoaderPacking';
 
 export default function PackingList({navigation}) {
   const [modalFilter, setModalFilter] = useState(false);
@@ -48,8 +49,13 @@ export default function PackingList({navigation}) {
         valA = a.CustomerName.toLowerCase();
         valB = b.CustomerName.toLowerCase();
       }
-      if (order === 'A-Z') return valA > valB ? 1 : -1;
-      else return valA < valB ? 1 : -1;
+      if (order === 'A-Z' || order === 'asc') {
+        return valA > valB ? 1 : -1; // Ascending order
+      } else if (order === 'Z-A' || order === 'desc') {
+        return valA < valB ? 1 : -1; // Descending order
+      }
+
+      return 0;
     });
   };
 
@@ -70,7 +76,7 @@ export default function PackingList({navigation}) {
           WhsGroup: '',
           WhsCode: '',
           ProfitCenter: '',
-          Status: '',
+          Status: '20',
           DealerRepCode: '01030',
           ExternalApp: 'Mobile-Pack',
           UserInfo: [APIUserInfo],
@@ -81,11 +87,11 @@ export default function PackingList({navigation}) {
       );
       const fetchedData = response.data.GetPackingListSummaryRegisterResult;
       setDataPackingList(
-        sortDataPackingList(fetchedData, 'PackListDocNo', 'A-Z'),
+        sortDataPackingList(fetchedData, 'PackListDate', 'A-Z'),
       );
       setFilteredData(sortDataPackingList(fetchedData, 'PackListDocNo', 'A-Z'));
       setPackingListSummary(
-        sortDataPackingList(fetchedData, 'PackListDocNo', 'A-Z'),
+        sortDataPackingList(fetchedData, 'PackListDate', 'A-Z'),
       );
       setLoading(false);
     } catch (error) {
@@ -96,7 +102,6 @@ export default function PackingList({navigation}) {
       } else console.log('error syntax', error);
     }
   };
-
   const filterDataByStatus = status => {
     if (status) {
       const filtered = dataPackingList.filter(
@@ -161,6 +166,11 @@ export default function PackingList({navigation}) {
 
   // const responApiInsert = useContext(GlobalContext);
   // console.log('responApiInsert', JSON.stringify(responApiInsert, null, 2));
+  // const responApiInsert = useContext(GlobalContext);
+  // const newPackListDocNo2 = responApiInsert.responApiInsert.Data.map(
+  //   item => item.PackListDocNo,
+  // );
+  // console.log('newPackListDocNo2', JSON.stringify(newPackListDocNo2, null, 2));
 
   return (
     <SafeAreaView style={styles.screen}>
@@ -195,9 +205,11 @@ export default function PackingList({navigation}) {
       {/* packing list */}
       <View style={styles.viewPackingList}>
         {loading && (
-          <ActivityIndicator size={'large'} color={Globalstyle.redColor} />
+          <SkeletonLoaderPacking />
+          // <ActivityIndicator size={'large'} color={Globalstyle.redColor} />
         )}
         <PackingListItem
+          onRefresh={() => getDataPackingList()}
           data={filteredData}
           onPressLihat={item =>
             navigation.navigate('LihatDokumenPacking', {data: item})

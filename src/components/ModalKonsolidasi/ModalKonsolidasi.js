@@ -19,6 +19,7 @@ export default function ModalKonsolidasi({
   data,
   konsolidasiData,
   finishedKonsolidasi,
+  handleIncrement,
 }) {
   const [modifiedData, setModifiedData] = useState(
     data.map(item => ({...item, PackedQty: 0})),
@@ -26,7 +27,43 @@ export default function ModalKonsolidasi({
   const [packingIndex, setPackingIndex] = useState(1);
   const [DataKonsolidasi, setDataKonsolidasi] = useState([]);
 
-  // console.log('modifieddata :', JSON.stringify(DataKonsolidasi, null, 2));
+  // console.log('modifieddata :', JSON.stringify(modifiedData, null, 2));
+
+  const [debounceTimeout, setDebounceTimeout] = useState(null);
+
+  const handleQtyChange = (text, index) => {
+    // Jika input kosong, tunggu selama 1 detik
+    if (text === '') {
+      if (debounceTimeout) {
+        clearTimeout(debounceTimeout);
+      }
+
+      const timeout = setTimeout(() => {
+        const newData = [...modifiedData];
+        newData[index].PackedQty = 0; // Reset nilai PackedQty ketika input kosong
+        setModifiedData(newData);
+      }, 1000); // Tunggu selama 1000ms (1 detik)
+
+      setDebounceTimeout(timeout);
+    } else {
+      // Hapus timeout sebelumnya jika masih berjalan
+      if (debounceTimeout) {
+        clearTimeout(debounceTimeout);
+      }
+
+      // Simpan timeout baru untuk input non-kosong
+      const timeout = setTimeout(() => {
+        const value = parseFloat(text);
+        if (value >= 0 && value <= modifiedData[index].ConfirmItemQty) {
+          const newData = [...modifiedData];
+          newData[index].PackedQty = parseFloat(value); // Simpan nilai hingga 2 angka desimal
+          setModifiedData(newData);
+        }
+      }, 100); // Jeda 500ms sebelum validasi dilakukan
+
+      setDebounceTimeout(timeout);
+    }
+  };
 
   const updateQty = (index, change) => {
     const newData = [...modifiedData];
@@ -77,44 +114,13 @@ export default function ModalKonsolidasi({
     onPressVisible();
   };
 
-  useEffect(() => {
-    konsolidasi();
-  }, []);
+  // useEffect(() => {
+  //   konsolidasi();
+  // }, []);
 
-  const [mrgnVertical, setMrgnVertical] = useState(wp(35)); // Default marginVertical
-
-  // Keyboard event listeners
-  useEffect(() => {
-    const keyboardDidShowListener = Keyboard.addListener(
-      'keyboardDidShow',
-      event => {
-        const keyboardHeight = event.endCoordinates.height;
-        setMrgnVertical(wp(35) - keyboardHeight / 2 / wp(1)); // Adjust dynamically
-      },
-    );
-
-    const keyboardDidHideListener = Keyboard.addListener(
-      'keyboardDidHide',
-      () => {
-        setMrgnVertical(wp(35)); // Reset to default
-      },
-    );
-
-    return () => {
-      keyboardDidShowListener.remove();
-      keyboardDidHideListener.remove();
-    };
-  }, []);
+  // console.log('modified :', JSON.stringify(modifiedData, null, 2));
 
   const renderItem = ({item, index}) => {
-    const handleQtyChange = text => {
-      const value = parseInt(text) || 0; // Pastikan nilai adalah angka atau default ke 0
-      if (value >= 0 && value <= Math.floor(item.ConfirmItemQty)) {
-        const newData = [...modifiedData];
-        newData[index].PackedQty = value;
-        setModifiedData(newData);
-      }
-    };
     return (
       <View style={styles.card}>
         <View style={styles.content}>
@@ -126,7 +132,7 @@ export default function ModalKonsolidasi({
                 {item.LocationCode} - ({item.WhCode})
               </Text>
               <Text style={styles.textDesc}>
-                {Math.floor(item.ConfirmItemQty)} Qty Tersisa
+                {item.ConfirmItemQty} Qty Tersisa
               </Text>
             </View>
             <View style={styles.viewQty}>
@@ -135,26 +141,24 @@ export default function ModalKonsolidasi({
                 style={{marginRight: wp(2)}}>
                 <Icon
                   name="minus-circle-outline"
-                  size={wp(4)}
+                  size={wp(5)}
                   color={'black'}
                 />
               </TouchableOpacity>
-
               <TextInput
                 style={styles.textInput}
-                value={String(item.PackedQty)}
+                placeholder="0.00"
+                value={item.PackedQty.toFixed(2)} // Menampilkan nilai dengan dua desimal
                 keyboardType="numeric"
-                onChangeText={handleQtyChange}
+                onChangeText={text => handleQtyChange(text, index)}
               />
               <TouchableOpacity
                 onPress={() => updateQty(index, 1)}
                 style={{marginLeft: wp(2)}}>
-                <Icon name="plus-circle-outline" size={wp(4)} color={'black'} />
+                <Icon name="plus-circle-outline" size={wp(5)} color={'black'} />
               </TouchableOpacity>
               <Text style={styles.textOF}>of</Text>
-              <Text style={styles.textQTY}>
-                {Math.floor(item.ConfirmItemQty)}
-              </Text>
+              <Text style={styles.textQTY}>{item.ConfirmItemQty}</Text>
             </View>
           </View>
         </View>
@@ -169,63 +173,73 @@ export default function ModalKonsolidasi({
       animationType="fade"
       transparent={true}>
       <Pressable style={styles.modalBackdrop} onPress={onPressVisible} />
-      <View style={[styles.modalContainer, {marginVertical: mrgnVertical}]}>
-        <View
-          style={{borderBottomWidth: 1, borderColor: Globalstyle.borderColor}}>
-          <View style={styles.viewHeader}>
-            <Text style={styles.textModalHeader}>Packing {packingIndex}</Text>
-            <Text style={styles.textModalSubHeader}>
-              Pilih item dan atur untuk Packing {packingIndex}
-            </Text>
-          </View>
-        </View>
-        <View style={{flex: 1}}>
-          <FlatList
-            data={modifiedData}
-            renderItem={renderItem}
-            ListEmptyComponent={
-              <View
-                style={{
-                  flex: 1,
-                  justifyContent: 'center',
-                  marginHorizontal: wp(20),
-                  marginVertical: wp(40),
-                }}>
-                <Text
-                  style={{
-                    textAlign: 'center',
-                    color: 'black',
-                    fontSize: wp(3),
-                  }}>
-                  Item Sudah Terpacking Semua Silahkan Klik Simpan
-                </Text>
-              </View>
-            }
-          />
-        </View>
+      <View style={styles.modalContainer}>
         <View
           style={{
+            backgroundColor: 'white',
+            padding: wp(1),
+            borderRadius: wp(2.5),
             marginHorizontal: wp(5),
-            marginTop: wp(7),
-            marginBottom: wp(5),
           }}>
-          <TouchableOpacity
-            onPress={handleSaveAndContinue}
-            // disabled={modifiedData[0]?.PackedQty === 0 ? true : false}
-            style={styles.btnContinue}>
-            <Text style={styles.textContinue}>Simpan dan Lanjutkan</Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            onPress={handleSave}
-            style={[styles.btnContinue, {backgroundColor: 'white'}]}>
-            <Text
-              style={[
-                styles.textContinue,
-                {color: 'black', fontWeight: '400'},
-              ]}>
-              Simpan
-            </Text>
-          </TouchableOpacity>
+          <View
+            style={{
+              borderBottomWidth: 1,
+              borderColor: Globalstyle.borderColor,
+            }}>
+            <View style={styles.viewHeader}>
+              <Text style={styles.textModalHeader}>Packing {packingIndex}</Text>
+              <Text style={styles.textModalSubHeader}>
+                Pilih item dan atur untuk Packing {packingIndex}
+              </Text>
+            </View>
+          </View>
+          <View>
+            <FlatList
+              data={modifiedData}
+              renderItem={renderItem}
+              ListEmptyComponent={
+                <View
+                  style={{
+                    justifyContent: 'center',
+                    marginHorizontal: wp(20),
+                    marginVertical: wp(20),
+                  }}>
+                  <Text
+                    style={{
+                      textAlign: 'center',
+                      color: 'black',
+                      fontSize: wp(3),
+                    }}>
+                    Item Sudah Terpacking Semua Silahkan Klik Simpan
+                  </Text>
+                </View>
+              }
+            />
+          </View>
+          <View
+            style={{
+              marginHorizontal: wp(5),
+              marginTop: wp(7),
+              marginBottom: wp(5),
+            }}>
+            <TouchableOpacity
+              onPress={handleSaveAndContinue}
+              // disabled={modifiedData[0]?.PackedQty === 0 ? true : false}
+              style={styles.btnContinue}>
+              <Text style={styles.textContinue}>Simpan dan Lanjutkan</Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              onPress={handleSave}
+              style={[styles.btnContinue, {backgroundColor: 'white'}]}>
+              <Text
+                style={[
+                  styles.textContinue,
+                  {color: 'black', fontWeight: '400'},
+                ]}>
+                Simpan
+              </Text>
+            </TouchableOpacity>
+          </View>
         </View>
       </View>
     </Modal>
@@ -277,10 +291,7 @@ const styles = StyleSheet.create({
   },
   modalContainer: {
     flex: 1,
-    backgroundColor: 'white',
-    marginHorizontal: wp(9),
-    marginVertical: wp(35),
-    borderRadius: wp(3),
+    justifyContent: 'center',
   },
   modalBackdrop: {
     height: '100%',

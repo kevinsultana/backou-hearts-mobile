@@ -1,9 +1,11 @@
 import {
   ActivityIndicator,
+  Alert,
   SafeAreaView,
   ScrollView,
   StyleSheet,
   Text,
+  TouchableOpacity,
   View,
 } from 'react-native';
 import React, {useEffect, useState} from 'react';
@@ -19,11 +21,14 @@ import ViewData from '../components/ViewData/ViewData';
 import Globalstyle from '../style/globalstyle';
 import BottomActionPC from '../components/BottomActionPC/BottomActionPC';
 import Gap from '../components/Gap';
+import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
+import Clipboard from '@react-native-clipboard/clipboard';
 import ModalKonfirmasiPengiriman from '../components/ModalKonfirmasiPengiriman/ModalKonfirmasiPengiriman';
+import SkeletonLoaderItemPacking from '../components/SkeletonLoader/SkeletonLoaderItemPacking';
 
 export default function LihatDokumenPacking({navigation, route}) {
   const {data} = route.params || [];
-  //   console.log('data', JSON.stringify(data, null, 2));
+  // console.log('data', JSON.stringify(data, null, 2));
   const packlistdocno = data.PackListDocNo;
 
   const [dataItems, setDataItems] = useState([]);
@@ -156,8 +161,11 @@ export default function LihatDokumenPacking({navigation, route}) {
   // console.log('formattedDateTime', JSON.stringify(combinedResult, null, 2));
   const historyCreateDate = formatTanggal(data.CreationDatetime);
   const changeDate = formatTanggal(data.ChangeDatetime);
-  const [modal, setModal] = useState(false);
   // console.log(JSON.stringify(data, null, 2));
+
+  const copyToClipboard = text => {
+    Clipboard.setString(text);
+  };
   return (
     <SafeAreaView style={{backgroundColor: 'white', flex: 1}}>
       <HeaderBar onPress={() => navigation.goBack()} />
@@ -171,6 +179,9 @@ export default function LihatDokumenPacking({navigation, route}) {
             marginTop: wp(4),
             marginHorizontal: wp(4),
             padding: wp(2),
+            flexDirection: 'row',
+            justifyContent: 'space-between',
+            alignItems: 'center',
           }}>
           <Text
             style={{
@@ -180,6 +191,9 @@ export default function LihatDokumenPacking({navigation, route}) {
             }}>
             No. {data.PackListDocNo}
           </Text>
+          <TouchableOpacity onPress={() => copyToClipboard(data.PackListDocNo)}>
+            <Icon name={'content-copy'} size={wp(5)} color={'black'} />
+          </TouchableOpacity>
         </View>
 
         {/* detail Packing List */}
@@ -246,7 +260,7 @@ export default function LihatDokumenPacking({navigation, route}) {
             />
             <ViewData
               title={'Terakhir Diubah oleh'}
-              value={`${data.CreationUserId} creation user id`}
+              value={`${data.ChangeUserName}`}
             />
           </View>
           <View style={{flexDirection: 'row', marginTop: wp(4)}}>
@@ -261,11 +275,7 @@ export default function LihatDokumenPacking({navigation, route}) {
 
         {/* item Packing */}
         {loading ? (
-          <ActivityIndicator
-            animating={true}
-            size={'large'}
-            color={Globalstyle.redColor}
-          />
+          <SkeletonLoaderItemPacking />
         ) : (
           <View style={{marginHorizontal: wp(6), marginTop: wp(6)}}>
             <Text style={styles.textTitle}>Item Packing</Text>
@@ -317,7 +327,7 @@ export default function LihatDokumenPacking({navigation, route}) {
               <Text style={styles.textListItems}>
                 {changeDate}
                 {'  '}
-                {data.ChangeUserId}
+                {data.ChangeUserName}
               </Text>
               <Gap height={wp(2)} />
               <Text style={styles.textItemForm}>Lihat Detail</Text>
@@ -326,7 +336,7 @@ export default function LihatDokumenPacking({navigation, route}) {
               <Gap height={wp(2)} />
               <Text style={styles.textListItems}>
                 {historyCreateDate} {'  '}
-                {data.CreationUserId}
+                {data.CreationUserName}
               </Text>
             </View>
           </View>
@@ -366,14 +376,6 @@ export default function LihatDokumenPacking({navigation, route}) {
           }
         />
       </View>
-
-      {/* modal Konfirmasi pengiriman */}
-      <ModalKonfirmasiPengiriman
-        data={data}
-        visible={modal}
-        onRequestClose={() => setModal(false)}
-        todaysDate={formattedTodaysDate}
-      />
     </SafeAreaView>
   );
 }

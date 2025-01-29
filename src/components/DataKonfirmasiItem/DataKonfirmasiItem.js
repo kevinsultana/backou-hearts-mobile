@@ -6,6 +6,7 @@ import {
   StyleSheet,
   Pressable,
   Alert,
+  TextInput,
 } from 'react-native';
 import React, {useEffect, useState} from 'react';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
@@ -15,6 +16,8 @@ import Globalstyle from '../../style/globalstyle';
 
 export default function DataKonfirmasiItem({data, onUpdateQuantity}) {
   const [expandedItems, setExpandedItems] = useState([]);
+
+  // console.log('data', JSON.stringify(data, null, 2));
 
   useEffect(() => {
     const allItemCode = data.map(item => item.ItemCode);
@@ -53,6 +56,59 @@ export default function DataKonfirmasiItem({data, onUpdateQuantity}) {
 
     if (newQuantity >= 0) {
       onUpdateQuantity(item.ItemCode, newQuantity);
+    }
+  };
+
+  const [inputValues, setInputValues] = useState({});
+
+  useEffect(() => {
+    const allItemCode = data.map(item => item.ItemCode);
+    setExpandedItems(allItemCode);
+
+    // Initialize input values
+    const initialValues = data.reduce((acc, item) => {
+      acc[item.ItemCode] = item.ConfirmItemQty.toFixed(2); // Format with 2 decimal points
+      return acc;
+    }, {});
+    setInputValues(initialValues);
+  }, [data]);
+
+  const [validationTimeouts, setValidationTimeouts] = useState({});
+
+  const handleInputChange = (text, item) => {
+    const value = parseFloat(text);
+    const totalQty = Math.floor(item.SupplyQty) - Math.floor(item.PackingQty);
+
+    if (!isNaN(value)) {
+      setInputValues(prev => ({
+        ...prev,
+        [item.ItemCode]: text,
+      }));
+
+      // Clear previous validation timeout
+      if (validationTimeouts[item.ItemCode]) {
+        clearTimeout(validationTimeouts[item.ItemCode]);
+      }
+
+      // Set new validation timeout
+      const timeout = setTimeout(() => {
+        if (value < 0 || value > totalQty) {
+          // Reset input value if invalid
+          setInputValues(prev => ({
+            ...prev,
+            [item.ItemCode]: value < 0 ? '0' : totalQty.toFixed(2),
+          }));
+          return;
+        }
+
+        // Call parent callback with valid value
+        onUpdateQuantity(item.ItemCode, value);
+      }, 1500); // 1-second delay
+
+      setValidationTimeouts(prev => ({
+        ...prev,
+        [item.ItemCode]: timeout,
+      }));
     }
   };
   const renderItem = ({item}) => {
@@ -110,23 +166,37 @@ export default function DataKonfirmasiItem({data, onUpdateQuantity}) {
                 </View>
                 <View
                   style={{
-                    alignItems: 'flex-end',
+                    alignItems: 'center',
                     flexDirection: 'row',
                   }}>
                   <TouchableOpacity onPress={() => decrementQuantity(item)}>
                     <Icon
                       name="minus-circle-outline"
-                      size={wp(4)}
+                      size={wp(5)}
                       color="black"
                     />
                   </TouchableOpacity>
-                  <Text style={styles.quantityTextChange}>
-                    {item.ConfirmItemQty}
-                  </Text>
+                  <TouchableOpacity
+                    onPress={() => {
+                      if (item.SetOrder === 'True') {
+                        Alert.alert(
+                          'Warning',
+                          'Quantity item tidak bisa diubah',
+                        );
+                      }
+                    }}>
+                    <TextInput
+                      style={styles.textInput}
+                      keyboardType="numeric"
+                      value={inputValues[item.ItemCode]}
+                      onChangeText={text => handleInputChange(text, item)}
+                      editable={item.SetOrder !== 'True'}
+                    />
+                  </TouchableOpacity>
                   <TouchableOpacity onPress={() => incrementQuantity(item)}>
                     <Icon
                       name="plus-circle-outline"
-                      size={wp(4)}
+                      size={wp(5)}
                       color="black"
                     />
                   </TouchableOpacity>
@@ -155,6 +225,18 @@ export default function DataKonfirmasiItem({data, onUpdateQuantity}) {
 }
 
 const styles = StyleSheet.create({
+  textInput: {
+    borderWidth: 1,
+    borderColor: '#EFEFEF',
+    borderRadius: wp(1),
+    paddingHorizontal: wp(2),
+    paddingVertical: wp(0.25),
+    textAlign: 'center',
+    fontSize: wp(3),
+    color: 'black',
+    width: wp(12), // Sesuaikan dengan lebar yang diinginkan
+  },
+
   quantityTextChange: {
     fontSize: wp(3),
     fontWeight: '400',

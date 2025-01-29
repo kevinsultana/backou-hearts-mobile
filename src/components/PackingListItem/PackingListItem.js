@@ -14,7 +14,12 @@ import {
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
 
-export default function PackingListItem({data, onPressLihat, onPressUbah}) {
+export default function PackingListItem({
+  data,
+  onPressLihat,
+  onPressUbah,
+  onRefresh,
+}) {
   // console.log('data', JSON.stringify(data, null, 2));
   const renderItem = ({item}) => {
     const originalDate = item.PackListDate;
@@ -149,6 +154,8 @@ export default function PackingListItem({data, onPressLihat, onPressUbah}) {
         renderItem={renderItem}
         key={item => item.id}
         ListEmptyComponent={ListEmptyComponent}
+        refreshing={false}
+        onRefresh={onRefresh}
       />
     </View>
   );

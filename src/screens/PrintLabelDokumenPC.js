@@ -41,8 +41,8 @@ export default function PrintLabelDokumenPC({navigation, route}) {
 
           const option = {
             width: 100,
-            height: 153,
-            Gap: 8,
+            height: 100,
+            Gap: 5,
             direction: BluetoothTscPrinter.DIRECTION.FORWARD,
             reference: [0, 0],
             tear: BluetoothTscPrinter.TEAR.ON,

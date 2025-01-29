@@ -30,20 +30,20 @@ export default function DataKonsolidasiItem(data) {
     setShowMenu(null); // Menutup menu
   };
 
-  // const handleEdit = () => {
-  //   console.log('Edit:', selectedItem); // Handle edit
-  //   handleCloseMenu(); // Menutup menu setelah edit
-  // };
+  const handleEdit = () => {
+    console.log('Edit:', selectedItem); // Handle edit
+    handleCloseMenu(); // Menutup menu setelah edit
+  };
 
-  // const handleDelete = () => {
-  //   console.log('Delete:', selectedItem); // Handle delete
-  //   handleCloseMenu(); // Menutup menu setelah delete
-  // };
+  const handleDelete = () => {
+    console.log('Delete:', JSON.stringify(selectedItem, null, 2)); // Handle delete
+    handleCloseMenu(); // Menutup menu setelah delete
+  };
 
-  // const deleteThis = (item, index) => {
-  //   // data.filter(item => item);
-  //   console.log(item, index);
-  // };
+  const deleteThis = (item, index) => {
+    // data.filter(item => item);
+    console.log(item, index);
+  };
   const renderItem = ({item, index}) => {
     // console.log('item', JSON.stringify(item, null, 2));
     const totalPacked = item.reduce((total, item) => total + item.Qty, 0);
@@ -53,6 +53,7 @@ export default function DataKonsolidasiItem(data) {
           marginVertical: wp(2),
           borderWidth: wp(0.25),
           borderRadius: wp(2.5),
+          borderColor: Globalstyle.borderColor,
         }}>
         <View
           style={{
@@ -60,6 +61,7 @@ export default function DataKonsolidasiItem(data) {
             justifyContent: 'space-between',
             alignItems: 'center',
             borderBottomWidth: wp(0.25),
+            borderColor: Globalstyle.borderColor,
             padding: wp(3),
             backgroundColor: Globalstyle.lightWhiteColor,
             borderEndStartRadius: wp(2.5),
@@ -88,8 +90,10 @@ export default function DataKonsolidasiItem(data) {
                 Delete
               </Text>
             </TouchableOpacity>
-            <Pressable style={styles.menuBackdrop} onPress={handleCloseMenu} />
           </View>
+        )}
+        {showMenu === index && (
+          <Pressable style={styles.menuBackdrop} onPress={handleCloseMenu} />
         )}
 
         <View>
@@ -211,6 +215,7 @@ const styles = StyleSheet.create({
     color: 'black',
   },
   menuBackdrop: {
+    position: 'absolute',
     width: '100%',
     height: '100%',
   },

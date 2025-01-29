@@ -1,5 +1,6 @@
 import {
   FlatList,
+  Modal,
   Pressable,
   StyleSheet,
   Text,
@@ -15,6 +16,7 @@ import {
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
 import {GlobalContext} from '../../context/GlobalContext';
+import ModalEditData from '../ModalEditData/ModalEditData';
 
 export default function DataPreviewPacking({
   processPackingData,
@@ -30,11 +32,24 @@ export default function DataPreviewPacking({
 
   const {userProfile} = useContext(GlobalContext);
 
-  const data = Object.values(processPackingData);
+  const [data, setData] = useState(Object.values(processPackingData));
 
   // console.log('newdata', JSON.stringify(data, null, 2));
 
-  const [collapse, setCollapse] = useState(false);
+  const [expandedItems, setExpandedItems] = useState(
+    Array(data.length).fill(true),
+  );
+
+  const toggleExpand = index => {
+    setExpandedItems(prevState => {
+      const updatedState = [...prevState];
+      updatedState[index] = !updatedState[index]; // Toggle item tertentu
+      return updatedState;
+    });
+  };
+
+  const [modalEdit, setModalEdit] = useState(false);
+  const [editingIndex, setEditingIndex] = useState(null);
 
   const renderItem = ({item, index}) => {
     const date = new Date(item.TanggalPengiriman);
@@ -43,22 +58,31 @@ export default function DataPreviewPacking({
 
     const {TransactionName, CustomerName} = pickingSummaryData[0] || {};
 
+    const isExpanded = expandedItems[index];
+
     return (
       <View
         style={{
           borderWidth: wp(0.25),
           borderRadius: wp(3),
           marginBottom: wp(5),
+          borderColor: Globalstyle.borderColor,
         }}>
         {/* Header Packing */}
-        <Pressable onPress={() => setCollapse(!collapse)}>
-          <View style={{padding: wp(3)}}>
+        <Pressable onPress={() => toggleExpand(index)}>
+          <View
+            style={{
+              padding: wp(3),
+              backgroundColor: Globalstyle.lightWhiteColor,
+              borderTopLeftRadius: wp(3),
+              borderTopRightRadius: wp(3),
+            }}>
             <View
               style={{flexDirection: 'row', justifyContent: 'space-between'}}>
               <Text style={styles.textPacking}>Packing {index + 1}</Text>
-              <TouchableOpacity onPress={() => setCollapse(!collapse)}>
+              <TouchableOpacity onPress={() => toggleExpand(index)}>
                 <Icon
-                  name={collapse ? 'chevron-up' : 'chevron-down'}
+                  name={isExpanded ? 'chevron-up' : 'chevron-down'}
                   size={wp(6)}
                   color={Globalstyle.redColor}
                 />
@@ -68,7 +92,7 @@ export default function DataPreviewPacking({
               {TransactionName} - {CustomerName}
             </Text>
           </View>
-          {collapse && (
+          {isExpanded && (
             <View
               style={{
                 borderBottomWidth: wp(0.25),
@@ -79,7 +103,7 @@ export default function DataPreviewPacking({
         </Pressable>
 
         {/* List Item */}
-        {collapse && (
+        {isExpanded && (
           <View style={{padding: wp(3)}}>
             <View
               style={{
@@ -111,19 +135,7 @@ export default function DataPreviewPacking({
                 marginTop: wp(4),
                 borderBottomWidth: wp(0.25),
                 borderColor: Globalstyle.borderColor,
-              }}>
-              {/* <Text
-                style={{
-                  textAlign: 'center',
-                  color: Globalstyle.redColor,
-                  fontSize: wp(3),
-                  fontWeight: '400',
-                  fontFamily: 'Roboto',
-                  marginBottom: wp(4),
-                }}>
-                Lihat Lainnya
-              </Text> */}
-            </View>
+              }}></View>
 
             {/* Informasi Data */}
             <View
@@ -134,7 +146,13 @@ export default function DataPreviewPacking({
                 justifyContent: 'space-between',
               }}>
               <Text style={styles.textListItems}>Informasi Data</Text>
-              <IconAnt name="edit" size={wp(5)} color={Globalstyle.redColor} />
+              <TouchableOpacity onPress={() => setEditingIndex(index)}>
+                <IconAnt
+                  name="edit"
+                  size={wp(5)}
+                  color={Globalstyle.redColor}
+                />
+              </TouchableOpacity>
             </View>
             <View>
               <View style={{flexDirection: 'row'}}>
@@ -188,7 +206,7 @@ export default function DataPreviewPacking({
               </View>
               <View style={{marginTop: wp(4)}}>
                 <View style={{flex: 2}}>
-                  <Text style={styles.textItemForm}>Alamat Pengirim</Text>
+                  <Text style={styles.textItemForm}>Alamat Pengiriman</Text>
                   <View style={{marginTop: wp(2)}} />
                   <Text style={styles.textListItems}>
                     {item.AlamatPengiriman}
@@ -203,7 +221,7 @@ export default function DataPreviewPacking({
                 </View>
                 {item.MetodePengiriman === 'Delivery' && (
                   <View style={{flex: 1.5}}>
-                    <Text style={styles.textItemForm}>PWT</Text>
+                    <Text style={styles.textItemForm}>Estimasi Tiba</Text>
                     <View style={{marginTop: wp(2)}} />
                     <Text style={styles.textListItems}>{item.ETA} Hari</Text>
                   </View>
@@ -224,13 +242,28 @@ export default function DataPreviewPacking({
   };
 
   return (
-    <FlatList
-      data={data}
-      renderItem={renderItem}
-      showsVerticalScrollIndicator={false}
-      // keyExtractor={item => item.id.toString()}
-      ListEmptyComponent={() => <Text>Data Kosong</Text>}
-    />
+    <>
+      <FlatList
+        data={data}
+        renderItem={renderItem}
+        showsVerticalScrollIndicator={false}
+        // keyExtractor={item => item.id.toString()}
+        ListEmptyComponent={() => <Text>Data Kosong</Text>}
+      />
+      {editingIndex !== null && (
+        <ModalEditData
+          visible={editingIndex !== null}
+          onRequestClose={() => setEditingIndex(null)}
+          data={data[editingIndex]}
+          onSave={updatedData => {
+            const updatedDataList = [...data];
+            updatedDataList[editingIndex] = updatedData;
+            setData(updatedDataList);
+            // setEditingIndex(null);
+          }}
+        />
+      )}
+    </>
   );
 }
 

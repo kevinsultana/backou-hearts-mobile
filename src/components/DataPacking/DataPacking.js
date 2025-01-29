@@ -65,6 +65,9 @@ export default function DataPacking({
       const updatedItem = {
         ...(prevState[index] || {}),
         [field]: value,
+        ...(field === 'MetodePengiriman' && value === 'Self Pick Up'
+          ? {Expedisi: '', ETA: '', ExpedisiCode: ''} // Tambahkan properti Expedisi dan ETA kosong jika Self Pick Up
+          : {}),
       };
       const updatedState = {
         ...prevState,
@@ -74,6 +77,10 @@ export default function DataPacking({
       return updatedState;
     });
   };
+
+  useEffect(() => {
+    onDataUpdate(dataInputs); // Memanggil callback setelah state selesai diubah
+  }, [dataInputs]); // Update hanya saat `dataInputs` berubah
 
   const handleDateChange = (event, selectedDate, index) => {
     if (event.type === 'set' && selectedDate) {
@@ -88,7 +95,7 @@ export default function DataPacking({
   const metodePengiriman = [
     // {label: 'Pilih Pengiriman', value: ''},
     {label: 'Delivery', value: 'Delivery'},
-    {label: 'Pickup', value: 'Self Pickup'},
+    {label: 'Pickup', value: 'Self Pick Up'},
   ];
 
   const getExpedisi = async () => {
@@ -137,27 +144,6 @@ export default function DataPacking({
       show: true,
       activeIndex: index,
     });
-  };
-  // const [showDatePicker, setShowDatePicker] = useState(false);
-  // const [datePicker, setDatePicker] = useState(new Date());
-
-  // // console.log(datePicker);
-
-  // const selectedDate = datePicker.toLocaleDateString('id-ID', {
-  //   year: 'numeric',
-  //   month: 'long',
-  //   day: 'numeric',
-  // });
-
-  const onChangeDate = (event, date) => {
-    if (date) {
-      handleInputChange(
-        datePickerState.activeIndex,
-        'TanggalPengiriman',
-        date.toISOString().split('T')[0],
-      ); // Format ISO
-    }
-    setDatePickerState({show: false, activeIndex: null});
   };
 
   useEffect(() => {
@@ -209,11 +195,18 @@ export default function DataPacking({
         key={index}
         style={{
           borderWidth: wp(0.25),
+          borderColor: Globalstyle.borderColor,
           borderRadius: wp(3),
           marginBottom: wp(5),
         }}>
         <Pressable onPress={() => toggleCollapse(index)}>
-          <View style={{padding: wp(3)}}>
+          <View
+            style={{
+              padding: wp(3),
+              backgroundColor: Globalstyle.lightWhiteColor,
+              borderTopRightRadius: wp(3),
+              borderTopLeftRadius: wp(3),
+            }}>
             <View
               style={{flexDirection: 'row', justifyContent: 'space-between'}}>
               <Text style={styles.textPacking}>Packing {index + 1}</Text>
@@ -229,7 +222,14 @@ export default function DataPacking({
               {TransactionName} - {CustomerName} - {totalPacked} pcs
             </Text>
           </View>
-          {isCollapsed && <View style={{borderBottomWidth: wp(0.25)}} />}
+          {isCollapsed && (
+            <View
+              style={{
+                borderBottomWidth: wp(0.25),
+                borderColor: Globalstyle.borderColor,
+              }}
+            />
+          )}
         </Pressable>
 
         {/* isi */}
@@ -252,9 +252,6 @@ export default function DataPacking({
                   color="white"
                 />
                 <Text style={{color: 'white', marginLeft: wp(1.5)}}>Copy</Text>
-                {/* <Text style={{color: 'white', textAlign: 'center'}}>
-                  Samakan Data dengan Packing 1
-                </Text> */}
               </TouchableOpacity>
             )}
             {/* dibuat oleh tanggal */}
@@ -359,9 +356,12 @@ export default function DataPacking({
                     }))}
                     labelField="label"
                     valueField="value"
-                    value={inputData.Expedisi}
+                    value={inputData.ExpedisiCode}
                     onChange={item => {
-                      handleInputChange(index, 'Expedisi', item.value);
+                      handleInputChange(index, 'Expedisi', item.label);
+                      setTimeout(() => {
+                        handleInputChange(index, 'ExpedisiCode', item.value);
+                      }, 10);
                     }}
                   />
                 </View>
@@ -432,7 +432,7 @@ export default function DataPacking({
                 <FormInputPacking
                   keyboardType="numeric"
                   desc="Hari"
-                  title={'Eta'}
+                  title={'Estimasi Tiba'}
                   width="50%"
                   value={inputData.ETA}
                   onChangeText={value => handleInputChange(index, 'ETA', value)}
