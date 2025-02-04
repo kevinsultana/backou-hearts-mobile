@@ -9,68 +9,48 @@ import {
   View,
 } from 'react-native';
 import React, {useEffect, useState} from 'react';
-import HeaderBar from '../components/HeaderBar/HeaderBar';
+import HeaderBar from '../../../components/HeaderBar/HeaderBar';
 import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
-import APIHeaders from '../API/APIHeaders';
-import APIUserInfo from '../API/APIUserInfo';
-import APIURL from '../API/APIURL';
-import ViewData from '../components/ViewData/ViewData';
-import Globalstyle from '../style/globalstyle';
-import BottomActionPC from '../components/BottomActionPC/BottomActionPC';
-import Gap from '../components/Gap';
+import APIHeaders from '../../../API/APIHeaders';
+import APIUserInfo from '../../../API/APIUserInfo';
+import APIURL from '../../../API/APIURL';
+import ViewData from '../../../components/ViewData/ViewData';
+import Globalstyle from '../../../style/globalstyle';
+import BottomActionPC from '../../../components/BottomActionPC/BottomActionPC';
+import Gap from '../../../components/Gap';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import Clipboard from '@react-native-clipboard/clipboard';
-import ModalKonfirmasiPengiriman from '../components/ModalKonfirmasiPengiriman/ModalKonfirmasiPengiriman';
-import SkeletonLoaderItemPacking from '../components/SkeletonLoader/SkeletonLoaderItemPacking';
+import ModalKonfirmasiPengiriman from '../../../components/ModalKonfirmasiPengiriman/ModalKonfirmasiPengiriman';
+import SkeletonLoaderItemPacking from '../../../components/SkeletonLoader/SkeletonLoaderItemPacking';
+import EncryptedStorage from 'react-native-encrypted-storage';
+import BaseApi from '../../../API/BaseApi';
 
 export default function LihatDokumenPacking({navigation, route}) {
   const {data} = route.params || [];
-  // console.log('data', JSON.stringify(data, null, 2));
-  const packlistdocno = data.PackListDocNo;
-
+  const PackListSysNo = data.PackListSysNo;
   const [dataItems, setDataItems] = useState([]);
   const [loading, setLoading] = useState(true);
 
   const getPackingListRegister = async () => {
-    // console.log('packlistdocno', packlistdocno);
     try {
-      const response = await APIURL.post(
-        'packinglist/list',
-        {
-          CompanyCode: '102041000',
-          StartDate: '2024-12-01',
-          EndDate: '2025-12-31',
-          LastUpdateDate: '',
-          PackListDocNo: `${packlistdocno}`,
-          PackListSysNo: '',
-          SoDocNo: '',
-          SoSysNo: '',
-          WhsGroup: '',
-          WhsCode: '',
-          ProfitCenter: '',
-          Status: '',
-          DealerRepCode: '01030',
-          DeliveryStatus: '',
-          // "ExternalApp":"Mobile-Pack",
-          UserInfo: [APIUserInfo],
+      const token = await EncryptedStorage.getItem('token');
+      const userToken = JSON.parse(token);
+      const response = await BaseApi.get('/packing-list-register', {
+        params: {pack_list_sys_no: PackListSysNo},
+        headers: {
+          Authorization: `Bearer ${userToken.accessToken}`,
         },
-        {
-          headers: APIHeaders.APIHeaders.packinglist,
-        },
-      );
-      const fetchedData = response.data.GetPackingListRegisterResult;
-      //   console.log('packinglist', JSON.stringify(fetchedData, null, 2));
+      });
+      const fetchedData =
+        response.data.packing_list_register.GetPackingListRegisterResult;
       setDataItems(fetchedData);
       setLoading(false);
     } catch (error) {
       setLoading(false);
       console.log(error);
-      if (isAxiosError(error)) {
-        console.log(error.response.data);
-      }
     }
   };
 
@@ -79,6 +59,9 @@ export default function LihatDokumenPacking({navigation, route}) {
   }, []);
 
   const combineData = data => {
+    if (!Array.isArray(data)) {
+      return []; // Return array kosong jika data bukan array
+    }
     const grouped = {};
 
     data.forEach(item => {
@@ -157,7 +140,7 @@ export default function LihatDokumenPacking({navigation, route}) {
     return date.toLocaleString('id-ID', options);
   };
 
-  const formattedDateTime = formatTanggal(data.PackListDate);
+  const formattedDateTime = formatTanggal(data.ChangeDatetime);
   // console.log('formattedDateTime', JSON.stringify(combinedResult, null, 2));
   const historyCreateDate = formatTanggal(data.CreationDatetime);
   const changeDate = formatTanggal(data.ChangeDatetime);
@@ -229,7 +212,12 @@ export default function LihatDokumenPacking({navigation, route}) {
           {/* nama kontak dan nomor kontak */}
           <View style={{flexDirection: 'row', marginTop: wp(4)}}>
             <ViewData title="Nama Kontak" value={data.DlvrCp} flex={2} />
-            <ViewData title="Nomor Kontak" value={data.DlvrPhoneNo} />
+            <TouchableOpacity onPress={() => copyToClipboard(data.DlvrCpPhone)}>
+              <View style={{flexDirection: 'row', width: wp(29)}}>
+                <ViewData title="Nomor Kontak" value={data.DlvrPhoneNo} />
+                <Icon name={'content-copy'} size={wp(5)} color={'black'} />
+              </View>
+            </TouchableOpacity>
           </View>
           {/* tanggal pengiriman */}
           <View style={{flexDirection: 'row', marginTop: wp(4)}}>
@@ -279,7 +267,7 @@ export default function LihatDokumenPacking({navigation, route}) {
         ) : (
           <View style={{marginHorizontal: wp(6), marginTop: wp(6)}}>
             <Text style={styles.textTitle}>Item Packing</Text>
-            {combinedResult[0].ItemData.map((item, index) => (
+            {combinedResult[0]?.ItemData.map((item, index) => (
               <View
                 key={index}
                 style={{
@@ -312,26 +300,64 @@ export default function LihatDokumenPacking({navigation, route}) {
               marginTop: wp(4),
               // alignItems: 'center',
             }}>
-            <View
-              style={{
-                width: wp(4),
-                height: wp(4),
-                borderRadius: wp(2),
-                backgroundColor: '#E8F91D',
-              }}
-            />
-            <Gap width={wp(2)} />
             <View>
-              <Text style={styles.textItemForm}>Paket telah di ambil</Text>
-              <Gap height={wp(2)} />
-              <Text style={styles.textListItems}>
-                {changeDate}
-                {'  '}
-                {data.ChangeUserName}
-              </Text>
-              <Gap height={wp(2)} />
-              <Text style={styles.textItemForm}>Lihat Detail</Text>
-              <Gap height={wp(2)} />
+              <View
+                style={{
+                  width: wp(4),
+                  height: wp(4),
+                  borderRadius: wp(2),
+                  backgroundColor: '#E8F91D',
+                }}
+              />
+              {data.Deliverystatus === 'DLV' && (
+                <>
+                  <View
+                    style={{
+                      width: wp(0.5),
+                      height: wp(14.2),
+                      marginLeft: wp(1.8),
+                      backgroundColor: '#E8F91D',
+                    }}
+                  />
+
+                  <View
+                    style={{
+                      width: wp(4),
+                      height: wp(4),
+                      borderRadius: wp(2),
+                      backgroundColor: '#E8F91D',
+                    }}
+                  />
+                </>
+              )}
+            </View>
+            <Gap width={wp(3)} />
+            <View>
+              {data.Deliverystatus === 'DLV' && (
+                <>
+                  <Text style={styles.textItemForm}>Paket telah di ambil</Text>
+                  <Gap height={wp(2)} />
+                  <Text style={styles.textListItems}>
+                    {changeDate}
+                    {'  '}
+                    {data.ChangeUserName}
+                  </Text>
+                  <Gap height={wp(2)} />
+                  <TouchableOpacity
+                    onPress={() =>
+                      navigation.navigate('DetailRiwayat', {data, dataItems})
+                    }>
+                    <Text
+                      style={[
+                        styles.textItemForm,
+                        {textDecorationLine: 'underline'},
+                      ]}>
+                      Lihat Detail
+                    </Text>
+                  </TouchableOpacity>
+                  <Gap height={wp(4)} />
+                </>
+              )}
               <Text style={styles.textItemForm}>Paket telah di buat</Text>
               <Gap height={wp(2)} />
               <Text style={styles.textListItems}>
@@ -340,28 +366,6 @@ export default function LihatDokumenPacking({navigation, route}) {
               </Text>
             </View>
           </View>
-
-          <View
-            style={{
-              position: 'absolute',
-              bottom: 30,
-              width: wp(0.5),
-              height: wp(20),
-              marginLeft: wp(2),
-              backgroundColor: '#E8F91D',
-            }}
-          />
-          <Gap height={wp(2)} />
-          <View
-            style={{
-              position: 'absolute',
-              bottom: 30,
-              width: wp(4),
-              height: wp(4),
-              borderRadius: wp(2),
-              backgroundColor: '#E8F91D',
-            }}
-          />
         </View>
         <Gap height={wp(20)} />
       </ScrollView>

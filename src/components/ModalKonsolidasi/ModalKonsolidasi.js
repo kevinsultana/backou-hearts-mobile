@@ -193,7 +193,7 @@ export default function ModalKonsolidasi({
               </Text>
             </View>
           </View>
-          <View>
+          <View style={{height: wp(70)}}>
             <FlatList
               data={modifiedData}
               renderItem={renderItem}

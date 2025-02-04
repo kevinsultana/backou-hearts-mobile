@@ -6,24 +6,26 @@ import {
   View,
 } from 'react-native';
 import React, {useEffect, useState} from 'react';
-import HeaderBar from '../components/HeaderBar/HeaderBar';
-import PackingStats from '../components/PackingStats/PackingStats';
-import SearchBar from '../components/SearchBar/SearchBar';
-import ModalFilter from '../components/ModalFilter/ModalFilter';
-import IconFilter from '../components/IconFilter/IconFilter';
-import Gap from '../components/Gap';
-import DataKonfirmasiItem from '../components/DataKonfirmasiItem/DataKonfirmasiItem';
+import HeaderBar from '../../components/HeaderBar/HeaderBar';
+import PackingStats from '../../components/PackingStats/PackingStats';
+import SearchBar from '../../components/SearchBar/SearchBar';
+import ModalFilter from '../../components/ModalFilter/ModalFilter';
+import IconFilter from '../../components/IconFilter/IconFilter';
+import Gap from '../../components/Gap';
+import DataKonfirmasiItem from '../../components/DataKonfirmasiItem/DataKonfirmasiItem';
 import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
-import BottomAction from '../components/BottomAction/BottomAction';
-import ModalKonfirmasi from '../components/ModalKonfirmasi/ModalKonfirmasi';
-import APIURL from '../API/APIURL';
-import APIUserInfo from '../API/APIUserInfo';
-import Globalstyle from '../style/globalstyle';
+import BottomAction from '../../components/BottomAction/BottomAction';
+import ModalKonfirmasi from '../../components/ModalKonfirmasi/ModalKonfirmasi';
+import APIURL from '../../API/APIURL';
+import APIUserInfo from '../../API/APIUserInfo';
+import Globalstyle from '../../style/globalstyle';
 import {isAxiosError} from 'axios';
-import SkeletonLoaderConfirmItem from '../components/SkeletonLoader/SkeletonLoaderConfirmItem';
+import SkeletonLoaderConfirmItem from '../../components/SkeletonLoader/SkeletonLoaderConfirmItem';
+import BaseApi from '../../API/BaseApi';
+import EncryptedStorage from 'react-native-encrypted-storage';
 export default function KonfirmasiItem({navigation, route}) {
   const {checkedItemsData} = route.params || [];
   const [loadingData, setLoadingData] = useState(false);
@@ -38,36 +40,18 @@ export default function KonfirmasiItem({navigation, route}) {
   const GetPickingListData = async data => {
     setLoadingData(true);
     try {
+      const token = await EncryptedStorage.getItem('token');
+      const userToken = JSON.parse(token);
       const responses = await Promise.all(
         checkedItemsData.map(async item => {
-          const response = await APIURL.post(
-            '/pickinglist/list',
-            {
-              CompanyCode: '102041000',
-              StartDate: '',
-              EndDate: '',
-              LastUpdateDate: '2015-01-01',
-              PickingListDocNo: '',
-              PickingListSysNo: item.PickingListSysNo,
-              SoDocNo: '',
-              SoSysNo: '',
-              SoStatus: '20',
-              WhsGroup: '',
-              WhsCode: '',
-              ProfitCenter: '',
-              Status: '20',
-              DealerRepCode: '',
-              UserInfo: [APIUserInfo],
+          const response = await BaseApi.get('/picking-list-register', {
+            params: {
+              picking_list_sys_no: item.PickingListSysNo,
             },
-            {
-              headers: {
-                id: 'hmsi',
-                Pwd: 'hmsi:hmsipassword123',
-                ProcFlag: 'GetPickingListRegister',
-              },
-            },
-          );
-          return response.data.GetPickingListRegisterResult;
+            headers: {Authorization: `bearer ${userToken.accessToken}`},
+          });
+          return response.data.picking_list_register
+            .GetPickingListRegisterResult;
         }),
       );
 
@@ -76,7 +60,8 @@ export default function KonfirmasiItem({navigation, route}) {
         ConfirmItemQty:
           Math.floor(item.SupplyQty) - Math.floor(item.PackingQty),
       }));
-      setPickingData(combinedResults);
+      const filterPRData = combinedResults.filter(item => item.PR !== 'True');
+      setPickingData(filterPRData);
       setLoadingData(false);
     } catch (error) {
       setLoadingData(false);
@@ -92,13 +77,72 @@ export default function KonfirmasiItem({navigation, route}) {
     GetPickingListData();
   }, []);
 
+  // const GetPickingListData = async data => {
+  //   setLoadingData(true);
+  //   try {
+  //     const responses = await Promise.all(
+  //       checkedItemsData.map(async item => {
+  //         const response = await APIURL.post(
+  //           '/pickinglist/list',
+  //           {
+  //             CompanyCode: '102041000',
+  //             StartDate: '',
+  //             EndDate: '',
+  //             LastUpdateDate: '2015-01-01',
+  //             PickingListDocNo: '',
+  //             PickingListSysNo: item.PickingListSysNo,
+  //             SoDocNo: '',
+  //             SoSysNo: '',
+  //             SoStatus: '20',
+  //             WhsGroup: '',
+  //             WhsCode: '',
+  //             ProfitCenter: '',
+  //             Status: '20',
+  //             DealerRepCode: '',
+  //             UserInfo: [APIUserInfo],
+  //           },
+  //           {
+  //             headers: {
+  //               id: 'hmsi',
+  //               Pwd: 'hmsi:hmsipassword123',
+  //               ProcFlag: 'GetPickingListRegister',
+  //             },
+  //           },
+  //         );
+  //         return response.data.GetPickingListRegisterResult;
+  //       }),
+  //     );
+
+  //     const combinedResults = responses.flat().map(item => ({
+  //       ...item,
+  //       ConfirmItemQty:
+  //         Math.floor(item.SupplyQty) - Math.floor(item.PackingQty),
+  //     }));
+  //     const filterPRData = combinedResults.filter(item => item.PR !== 'True');
+  //     // console.log('filterPRData', JSON.stringify(filterPRData, null, 2));
+  //     setPickingData(filterPRData);
+  //     setLoadingData(false);
+  //   } catch (error) {
+  //     setLoadingData(false);
+
+  //     if (isAxiosError(error)) {
+  //       console.log('error axios', error.response?.data);
+  //     }
+  //     console.log(error);
+  //   }
+  // };
+
+  // useEffect(() => {
+  //   GetPickingListData();
+  // }, []);
+
   const [isDisabled, setIsDisabled] = useState(false);
 
   const checkAllItemsConfirmed = () => {
     const allItemsConfirmed = pickingData.every(
       item => item.ConfirmItemQty > 0,
     );
-    setIsDisabled(!allItemsConfirmed); // Set disabled true jika ada ConfirmItemQty yang 0, false jika semua > 0
+    setIsDisabled(!allItemsConfirmed);
   };
 
   useEffect(() => {

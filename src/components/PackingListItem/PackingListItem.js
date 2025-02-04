@@ -51,20 +51,18 @@ export default function PackingListItem({
               fontFamily: 'Roboto',
               fontWeight: '400',
               color:
-                item.PackListStatusDesc === 'Close'
+                item.Deliverystatus === 'DLV'
                   ? Globalstyle.greenColor
                   : Globalstyle.blueColor,
               backgroundColor:
-                item.PackListStatusDesc === 'Close'
+                item.Deliverystatus === 'DLV'
                   ? Globalstyle.greenColorBG
                   : Globalstyle.blueColorBG,
               paddingHorizontal: wp(2),
               paddingVertical: hp(0.5),
               borderRadius: 4,
             }}>
-            {item.PackListStatusDesc === 'Close'
-              ? 'Selesai'
-              : 'Menunggu Pengiriman'}
+            {item.Deliverystatus === 'DLV' ? 'Selesai' : 'Menunggu Pengiriman'}
           </Text>
         </View>
 
@@ -90,7 +88,7 @@ export default function PackingListItem({
             alignSelf: 'flex-end',
             marginTop: hp(1.5),
           }}>
-          {item.PackListStatusDesc === 'Ready' && (
+          {item.Deliverystatus !== 'DLV' && (
             <TouchableOpacity onPress={() => onPressUbah(item)}>
               <Text style={styles.btnEdit}>Ubah</Text>
             </TouchableOpacity>

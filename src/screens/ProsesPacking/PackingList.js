@@ -1,23 +1,25 @@
 import {ActivityIndicator, SafeAreaView, StyleSheet, View} from 'react-native';
 import React, {useContext, useEffect, useState} from 'react';
-import HeaderBar from '../components/HeaderBar/HeaderBar';
-import SearchBar from '../components/SearchBar/SearchBar';
-import DataPicker from '../components/DataPicker/DataPicker';
-import PackingListItem from '../components/PackingListItem/PackingListItem';
-import PackingBtn from '../components/PackingBtn/PackingBtn';
-import ModalFilter from '../components/ModalFilter/ModalFilter';
-import IconFilter from '../components/IconFilter/IconFilter';
+import HeaderBar from '../../components/HeaderBar/HeaderBar';
+import SearchBar from '../../components/SearchBar/SearchBar';
+import DataPicker from '../../components/DataPicker/DataPicker';
+import PackingListItem from '../../components/PackingListItem/PackingListItem';
+import PackingBtn from '../../components/PackingBtn/PackingBtn';
+import ModalFilter from '../../components/ModalFilter/ModalFilter';
+import IconFilter from '../../components/IconFilter/IconFilter';
 import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
-import Globalstyle from '../style/globalstyle';
+import Globalstyle from '../../style/globalstyle';
 import {isAxiosError} from 'axios';
-import APIURL from '../API/APIURL';
-import APIUserInfo from '../API/APIUserInfo';
-import APIHeaders from '../API/APIHeaders';
-import {GlobalContext} from '../context/GlobalContext';
-import SkeletonLoaderPacking from '../components/SkeletonLoader/SkeletonLoaderPacking';
+import APIURL from '../../API/APIURL';
+import APIUserInfo from '../../API/APIUserInfo';
+import APIHeaders from '../../API/APIHeaders';
+import {GlobalContext} from '../../context/GlobalContext';
+import SkeletonLoaderPacking from '../../components/SkeletonLoader/SkeletonLoaderPacking';
+import BaseApi from '../../API/BaseApi';
+import EncryptedStorage from 'react-native-encrypted-storage';
 
 export default function PackingList({navigation}) {
   const [modalFilter, setModalFilter] = useState(false);
@@ -59,33 +61,62 @@ export default function PackingList({navigation}) {
     });
   };
 
+  // const getDataPackingList = async () => {
+  //   setLoading(true);
+  //   try {
+  //     const response = await APIURL.post(
+  //       'packinglistsummary/list',
+  //       {
+  //         CompanyCode: '102041000',
+  //         StartDate: '',
+  //         EndDate: '',
+  //         LastUpdateDate: '2015-01-01',
+  //         PackListDocNo: '',
+  //         PackListSysNo: '',
+  //         SoDocNo: '',
+  //         SoSysNo: '',
+  //         WhsGroup: '',
+  //         WhsCode: '',
+  //         ProfitCenter: '',
+  //         Status: '',
+  //         DealerRepCode: '01030',
+  //         ExternalApp: 'Mobile-Pack',
+  //         UserInfo: [APIUserInfo],
+  //       },
+  //       {
+  //         headers: APIHeaders.APIHeaders.packingSummary,
+  //       },
+  //     );
+  //     const fetchedData = response.data.GetPackingListSummaryRegisterResult;
+  // setDataPackingList(
+  //   sortDataPackingList(fetchedData, 'PackListDate', 'A-Z'),
+  // );
+  // setFilteredData(sortDataPackingList(fetchedData, 'PackListDocNo', 'A-Z'));
+  // setPackingListSummary(
+  //   sortDataPackingList(fetchedData, 'PackListDate', 'A-Z'),
+  // );
+  //     setLoading(false);
+  //   } catch (error) {
+  //     setLoading(false);
+
+  //   if (isAxiosError(error)) {
+  //     console.log('error axios', error);
+  //   } else console.log('error syntax', error);
+  // }
+  // };
+
   const getDataPackingList = async () => {
     setLoading(true);
     try {
-      const response = await APIURL.post(
-        'packinglistsummary/list',
-        {
-          CompanyCode: '102041000',
-          StartDate: '',
-          EndDate: '',
-          LastUpdateDate: '2015-01-01',
-          PackListDocNo: '',
-          PackListSysNo: '',
-          SoDocNo: '',
-          SoSysNo: '',
-          WhsGroup: '',
-          WhsCode: '',
-          ProfitCenter: '',
-          Status: '20',
-          DealerRepCode: '01030',
-          ExternalApp: 'Mobile-Pack',
-          UserInfo: [APIUserInfo],
+      const token = await EncryptedStorage.getItem('token');
+      const userToken = JSON.parse(token);
+      const response = await BaseApi.get('/packing-list-summary', {
+        headers: {
+          Authorization: `Bearer ${userToken.accessToken}`,
         },
-        {
-          headers: APIHeaders.APIHeaders.packingSummary,
-        },
-      );
-      const fetchedData = response.data.GetPackingListSummaryRegisterResult;
+      });
+      const fetchedData =
+        response.data.packing_list_summary.GetPackingListSummaryRegisterResult;
       setDataPackingList(
         sortDataPackingList(fetchedData, 'PackListDate', 'A-Z'),
       );
@@ -96,16 +127,17 @@ export default function PackingList({navigation}) {
       setLoading(false);
     } catch (error) {
       setLoading(false);
-
+      console.log(error);
       if (isAxiosError(error)) {
         console.log('error axios', error);
       } else console.log('error syntax', error);
     }
   };
+
   const filterDataByStatus = status => {
     if (status) {
       const filtered = dataPackingList.filter(
-        item => item.PackListStatusDesc.toLowerCase() === status.toLowerCase(),
+        item => item.Deliverystatus.toLowerCase() === status.toLowerCase(),
       );
       setFilteredData(filtered);
     } else {
@@ -139,8 +171,8 @@ export default function PackingList({navigation}) {
   };
 
   const statusMapping = {
-    Ready: 'Menunggu Pengiriman',
-    Close: 'Selesai',
+    PRP: 'Menunggu Pengiriman',
+    DLV: 'Selesai',
   };
 
   const flterDataBySearch = query => {
@@ -148,7 +180,7 @@ export default function PackingList({navigation}) {
     if (query) {
       const filtered = dataPackingList.filter(item => {
         const formattedDate = formatDate(item.PackListDate);
-        const statusDescription = statusMapping[item.PackListStatusDesc] || '';
+        const statusDescription = statusMapping[item.DeliveryStatus] || '';
 
         return (
           item.PackListDocNo.toLowerCase().includes(query.toLowerCase()) ||
@@ -164,13 +196,8 @@ export default function PackingList({navigation}) {
     }
   };
 
-  // const responApiInsert = useContext(GlobalContext);
-  // console.log('responApiInsert', JSON.stringify(responApiInsert, null, 2));
-  // const responApiInsert = useContext(GlobalContext);
-  // const newPackListDocNo2 = responApiInsert.responApiInsert.Data.map(
-  //   item => item.PackListDocNo,
-  // );
-  // console.log('newPackListDocNo2', JSON.stringify(newPackListDocNo2, null, 2));
+  const [resetTrigger, setResetTrigger] = useState(0);
+  const handleRefresh = () => setResetTrigger(prev => prev + 1);
 
   return (
     <SafeAreaView style={styles.screen}>
@@ -184,7 +211,10 @@ export default function PackingList({navigation}) {
             <SearchBar value={searchQuery} onChangeText={flterDataBySearch} />
           </View>
           <View style={{width: '45%'}}>
-            <DataPicker onSelectStatus={filterDataByStatus} />
+            <DataPicker
+              resetTrigger={resetTrigger}
+              onSelectStatus={filterDataByStatus}
+            />
           </View>
           <View>
             <IconFilter onPress={() => setModalFilter(true)} />
@@ -209,7 +239,10 @@ export default function PackingList({navigation}) {
           // <ActivityIndicator size={'large'} color={Globalstyle.redColor} />
         )}
         <PackingListItem
-          onRefresh={() => getDataPackingList()}
+          onRefresh={() => {
+            getDataPackingList();
+            handleRefresh();
+          }}
           data={filteredData}
           onPressLihat={item =>
             navigation.navigate('LihatDokumenPacking', {data: item})

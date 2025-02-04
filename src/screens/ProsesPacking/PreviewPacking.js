@@ -1,10 +1,10 @@
 import {SafeAreaView, StyleSheet, Text, View} from 'react-native';
-import React from 'react';
-import HeaderBar from '../components/HeaderBar/HeaderBar';
-import PackingStats from '../components/PackingStats/PackingStats';
-import DataPreviewPacking from '../components/DataPreviewPacking/DataPreviewPacking';
-import Globalstyle from '../style/globalstyle';
-import BottomAction from '../components/BottomAction/BottomAction';
+import React, {useState} from 'react';
+import HeaderBar from '../../components/HeaderBar/HeaderBar';
+import PackingStats from '../../components/PackingStats/PackingStats';
+import DataPreviewPacking from '../../components/DataPreviewPacking/DataPreviewPacking';
+import Globalstyle from '../../style/globalstyle';
+import BottomAction from '../../components/BottomAction/BottomAction';
 import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
@@ -33,6 +33,11 @@ export default function PreviewPacking({navigation, route}) {
   //   JSON.stringify(dataPacking, null, 2),
   // );
   // console.log('completedData', JSON.stringify(completedData, null, 2));
+  // const [editCompletedData, setEditCompletedData] = useState(completedData);
+  // console.log('editCompletedData', JSON.stringify(editCompletedData, null, 2));
+  // const handleDataEdit = data => {
+  //   console.log('handle edit', JSON.stringify(data, null, 2));
+  // };
 
   return (
     <SafeAreaView style={{flex: 1, backgroundColor: Globalstyle.whiteColor}}>
@@ -75,6 +80,7 @@ export default function PreviewPacking({navigation, route}) {
           processPackingData={completedData}
           pickingSummaryData={pickingSummaryData}
           dataPacking={dataPacking}
+          // handleDataEdit={data => setEditCompletedData(data)}
         />
       </View>
 

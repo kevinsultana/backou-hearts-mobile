@@ -23,66 +23,24 @@ import {
 import EncryptedStorage from 'react-native-encrypted-storage';
 import axios, {isAxiosError} from 'axios';
 import {GlobalContext} from '../../context/GlobalContext';
+import BaseApi from '../../API/BaseApi';
 
 export default function Home({navigation}) {
   // API DARI JEKI UNOTEK
-  // const {userProfile, setUserProfile} = useContext(GlobalContext);
-  // // console.log(userProfile);
-  // const getProfile = async () => {
-  //   try {
-  //     const token = await EncryptedStorage.getItem('token');
-  //     const userToken = JSON.parse(token);
-  //     // console.log(userToken.accessToken);
-  //     const response = await axios.get(
-  //       'https://g691m0k7-8000.asse.devtunnels.ms/user-profile',
-  //       {
-  //         headers: {
-  //           Accept: 'application/json',
-  //           Authorization: `Bearer ${userToken.accessToken}`,
-  //         },
-  //       },
-  //     );
-  //     const dataUserProfile = response.data.user_profile.GetUserProfileResult;
-  //     setUserProfile(dataUserProfile);
-  //     // console.log(JSON.stringify(dataUserProfile, null, 2));
-  //   } catch (error) {
-  //     if (isAxiosError(error)) {
-  //       console.error('Axios Error:', error.response?.data || error.message);
-  //     } else {
-  //       console.error('Error:', error.message);
-  //     }
-  //   }
-  // };
-
-  // useEffect(() => {
-  //   getProfile();
-  // }, []);
-
-  const {userProfile, setUserProfile, setUserLogin} = useContext(GlobalContext);
-
-  // console.log(JSON.stringify(userLogin, null, 2));
-
+  const {userProfile, setUserProfile} = useContext(GlobalContext);
+  // console.log(userProfile);
   const getProfile = async () => {
-    const userProfile = await EncryptedStorage.getItem('userAuth');
-    const userData = JSON.parse(userProfile);
     try {
-      const response = await axios.post(
-        'http://apitest.hinodms.co.id/Request.ashx',
-        {
-          EmployeeNo: userData.EmployeeNo,
+      const token = await EncryptedStorage.getItem('token');
+      const userToken = JSON.parse(token);
+      // console.log(userToken.accessToken);
+      const response = await BaseApi.get('/user-profile', {
+        headers: {
+          Authorization: `Bearer ${userToken.accessToken}`,
         },
-        {
-          headers: {
-            Id: 'unotek',
-            Pwd: 'unotek:unotekpassword123',
-            ProcFlag: 'GetUserProfile',
-            'Content-Type': 'application/json',
-          },
-        },
-      );
-      // console.log(JSON.stringify(response.data.GetUserProfileResult, null, 2));
-      setUserProfile(response.data.GetUserProfileResult);
-      setUserLogin(userData);
+      });
+      const dataUserProfile = response.data.UserProfile;
+      setUserProfile(dataUserProfile);
     } catch (error) {
       if (isAxiosError(error)) {
         console.error('Axios Error:', error.response?.data || error.message);
@@ -95,6 +53,44 @@ export default function Home({navigation}) {
   useEffect(() => {
     getProfile();
   }, []);
+
+  // const {userProfile, setUserProfile, setUserLogin} = useContext(GlobalContext);
+
+  // console.log(JSON.stringify(userLogin, null, 2));
+
+  // const getProfile = async () => {
+  //   const userProfile = await EncryptedStorage.getItem('userAuth');
+  //   const userData = JSON.parse(userProfile);
+  //   try {
+  //     const response = await axios.post(
+  //       'http://apitest.hinodms.co.id/Request.ashx',
+  //       {
+  //         EmployeeNo: userData.EmployeeNo,
+  //       },
+  //       {
+  //         headers: {
+  //           Id: 'unotek',
+  //           Pwd: 'unotek:unotekpassword123',
+  //           ProcFlag: 'GetUserProfile',
+  //           'Content-Type': 'application/json',
+  //         },
+  //       },
+  //     );
+  //     // console.log(JSON.stringify(response.data.GetUserProfileResult, null, 2));
+  //     setUserProfile(response.data.GetUserProfileResult);
+  //     setUserLogin(userData);
+  //   } catch (error) {
+  //     if (isAxiosError(error)) {
+  //       console.error('Axios Error:', error.response?.data || error.message);
+  //     } else {
+  //       console.error('Error:', error.message);
+  //     }
+  //   }
+  // };
+
+  // useEffect(() => {
+  //   getProfile();
+  // }, []);
 
   return (
     <SafeAreaView style={{backgroundColor: 'white', flex: 1}}>

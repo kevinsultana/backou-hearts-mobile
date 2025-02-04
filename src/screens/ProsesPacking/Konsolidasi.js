@@ -1,24 +1,24 @@
-import {SafeAreaView, StyleSheet, Text, View} from 'react-native';
+import {Button, SafeAreaView, StyleSheet, Text, View} from 'react-native';
 import React, {useEffect, useState} from 'react';
-import HeaderBar from '../components/HeaderBar/HeaderBar';
-import PackingStats from '../components/PackingStats/PackingStats';
-import KonsolidasiItemPacking from '../components/KonsolidasiItemPacking/KonsolidasiItemPacking';
-import ModalKonsolidasi from '../components/ModalKonsolidasi/ModalKonsolidasi';
-import DataKonsolidasiItem from '../components/DataKonsolidasiItem/DataKonsolidasiItem';
-import BottomAction from '../components/BottomAction/BottomAction';
+import HeaderBar from '../../components/HeaderBar/HeaderBar';
+import PackingStats from '../../components/PackingStats/PackingStats';
+import KonsolidasiItemPacking from '../../components/KonsolidasiItemPacking/KonsolidasiItemPacking';
+import ModalKonsolidasi from '../../components/ModalKonsolidasi/ModalKonsolidasi';
+import DataKonsolidasiItem from '../../components/DataKonsolidasiItem/DataKonsolidasiItem';
+import BottomAction from '../../components/BottomAction/BottomAction';
 import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
-import Globalstyle from '../style/globalstyle';
+import Globalstyle from '../../style/globalstyle';
 
 export default function Konsolidasi({navigation, route}) {
   const {pickingListRegister, pickingSummaryData} = route.params || [];
 
-  console.log(
-    'pickingListRegister',
-    JSON.stringify(pickingListRegister, null, 2),
-  );
+  // console.log(
+  //   'pickingListRegister',
+  //   JSON.stringify(pickingListRegister, null, 2),
+  // );
 
   // console.log('updateData', JSON.stringify(updateData, null, 2));
 
@@ -47,8 +47,6 @@ export default function Konsolidasi({navigation, route}) {
     setData(groupData);
     setfinishedKonsolidasi(1);
   }, []);
-
-  console.log(JSON.stringify(data, null, 2));
 
   return (
     <SafeAreaView style={{backgroundColor: Globalstyle.whiteColor, flex: 1}}>

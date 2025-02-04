@@ -4,20 +4,19 @@ import {
   SceneStyleInterpolators,
 } from '@react-navigation/bottom-tabs';
 
-import PackingList from '../screens/PackingList';
-import PickingList from '../screens/PickingList';
-import KonfirmasiItem from '../screens/KonfirmasiItem';
-import Konsolidasi from '../screens/Konsolidasi';
+import PackingList from '../screens/ProsesPacking/PackingList';
+import PickingList from '../screens/ProsesPacking/PickingList';
+import KonfirmasiItem from '../screens/ProsesPacking/KonfirmasiItem';
+import Konsolidasi from '../screens/ProsesPacking/Konsolidasi';
 import PrintLabel from '../screens/PrintLabel';
-import QRCodeScanner from '../screens/QRCodeScanner';
 import PrintLabelStock from '../screens/PrintLabelStock';
-import ProcessPacking from '../screens/ProcessPacking';
-import PreviewPacking from '../screens/PreviewPacking';
-import PreviewQRCode from '../screens/PreviewQRCode';
-import PrintPackagingLabel from '../screens/PrintPackagingLabel';
-import SplashScreen from '../screens/SplashScreen';
-import LihatDokumenPacking from '../screens/LihatDokumenPacking';
-import UbahDokumentPacking from '../screens/UbahDokumentPacking';
+import ProcessPacking from '../screens/ProsesPacking/ProcessPacking';
+import PreviewPacking from '../screens/ProsesPacking/PreviewPacking';
+import PreviewQRCode from '../screens/ProsesPacking/PreviewQRCode';
+import PrintPackagingLabel from '../screens/ProsesPacking/PrintPackagingLabel';
+import SplashScreen from '../screens/Auth/SplashScreen';
+import LihatDokumenPacking from '../screens/ProsesPacking/DetailPacking/LihatDokumenPacking';
+import UbahDokumentPacking from '../screens/ProsesPacking/DetailPacking/UbahDokumentPacking';
 
 // bottom tabs
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
@@ -33,7 +32,8 @@ import Login from '../screens/Auth/Login';
 import NewPassword from '../screens/Auth/NewPassword';
 import VerificationCode from '../screens/Auth/VerificationCode';
 import ForgotPassword from '../screens/Auth/ForgotPassword';
-import PrintLabelDokumenPC from '../screens/PrintLabelDokumenPC';
+import PrintLabelDokumenPC from '../screens/ProsesPacking/DetailPacking/PrintLabelDokumenPC';
+import DetailRiwayat from '../screens/ProsesPacking/DetailPacking/DetailRiwayat';
 
 const Stack = createNativeStackNavigator();
 const Tab = createBottomTabNavigator();
@@ -184,15 +184,7 @@ export default function Navigator() {
         name="PrintLabel"
         component={PrintLabel}
       />
-      <Stack.Screen
-        options={{
-          headerShown: false,
-          statusBarBackgroundColor: '#BE071C',
-          statusBarStyle: 'light',
-        }}
-        name="QRCodeScanner"
-        component={QRCodeScanner}
-      />
+
       <Stack.Screen
         options={{
           headerShown: false,
@@ -264,6 +256,15 @@ export default function Navigator() {
         }}
         name="PrintLabelDokumenPC"
         component={PrintLabelDokumenPC}
+      />
+      <Stack.Screen
+        options={{
+          headerShown: false,
+          statusBarBackgroundColor: '#BE071C',
+          statusBarStyle: 'light',
+        }}
+        name="DetailRiwayat"
+        component={DetailRiwayat}
       />
     </Stack.Navigator>
   );

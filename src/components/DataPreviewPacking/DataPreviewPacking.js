@@ -22,6 +22,7 @@ export default function DataPreviewPacking({
   processPackingData,
   pickingSummaryData,
   dataPacking,
+  handleDataEdit,
 }) {
   // console.log(
   //   'datapreviewpacking flatlist',
@@ -259,6 +260,7 @@ export default function DataPreviewPacking({
             const updatedDataList = [...data];
             updatedDataList[editingIndex] = updatedData;
             setData(updatedDataList);
+            // handleDataEdit(updatedData);
             // setEditingIndex(null);
           }}
         />

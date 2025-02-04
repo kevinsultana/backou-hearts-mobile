@@ -6,11 +6,11 @@ import {
   View,
 } from 'react-native';
 import React, {useContext, useEffect, useState} from 'react';
-import HeaderBar from '../components/HeaderBar/HeaderBar';
-import PackingStats from '../components/PackingStats/PackingStats';
-import DataPacking from '../components/DataPacking/DataPacking';
-import BottomAction from '../components/BottomAction/BottomAction';
-import Globalstyle from '../style/globalstyle';
+import HeaderBar from '../../components/HeaderBar/HeaderBar';
+import PackingStats from '../../components/PackingStats/PackingStats';
+import DataPacking from '../../components/DataPacking/DataPacking';
+import BottomAction from '../../components/BottomAction/BottomAction';
+import Globalstyle from '../../style/globalstyle';
 import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,

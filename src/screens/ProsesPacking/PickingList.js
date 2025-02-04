@@ -10,23 +10,25 @@ import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
-import HeaderBar from '../components/HeaderBar/HeaderBar';
-import PackingStats from '../components/PackingStats/PackingStats';
-import SearchBar from '../components/SearchBar/SearchBar';
-import ModalFilter from '../components/ModalFilter/ModalFilter';
-import PickingListItem from '../components/PickingListItem/PickingListItem';
-import BottomAction from '../components/BottomAction/BottomAction';
-import IconFilter from '../components/IconFilter/IconFilter';
-import IconCamera from '../components/IconCamera/IconCamera';
-import Gap from '../components/Gap';
-import Globalstyle from '../style/globalstyle';
-import APIURL from '../API/APIURL';
-import APIUserInfo from '../API/APIUserInfo';
-import APIHeaders from '../API/APIHeaders';
+import HeaderBar from '../../components/HeaderBar/HeaderBar';
+import PackingStats from '../../components/PackingStats/PackingStats';
+import SearchBar from '../../components/SearchBar/SearchBar';
+import ModalFilter from '../../components/ModalFilter/ModalFilter';
+import PickingListItem from '../../components/PickingListItem/PickingListItem';
+import BottomAction from '../../components/BottomAction/BottomAction';
+import IconFilter from '../../components/IconFilter/IconFilter';
+import IconCamera from '../../components/IconCamera/IconCamera';
+import Gap from '../../components/Gap';
+import Globalstyle from '../../style/globalstyle';
+import APIURL from '../../API/APIURL';
+import APIUserInfo from '../../API/APIUserInfo';
+import APIHeaders from '../../API/APIHeaders';
 import {isAxiosError} from 'axios';
-import ModalCamera from '../components/ModalCamera/ModalCamera';
-import SkeletonLoaderPicking from '../components/SkeletonLoader/SkeletonLoaderPicking';
+import ModalCamera from '../../components/ModalCamera/ModalCamera';
+import SkeletonLoaderPicking from '../../components/SkeletonLoader/SkeletonLoaderPicking';
 import Toast from 'react-native-toast-message';
+import EncryptedStorage from 'react-native-encrypted-storage';
+import BaseApi from '../../API/BaseApi';
 
 export default function PickingList({navigation, route}) {
   const data = route.params?.qrCode;
@@ -97,53 +99,35 @@ export default function PickingList({navigation, route}) {
     setModalFilter(false);
   };
 
-  const GetPickingListData = async () => {
+  const getPickingListData = async () => {
     setLoadingData(true);
     try {
-      const response = await APIURL.post(
-        '/pickinglistsummary/list',
-        {
-          CompanyCode: '102041000',
-          StartDate: '',
-          EndDate: '',
-          LastUpdateDate: '2015-01-01',
-          PickingListDocNo: '',
-          PickingListSysNo: '',
-          SoDocNo: '',
-          SoSysNo: '',
-          SoStatus: '20',
-          WhsGroup: '',
-          WhsCode: '',
-          ProfitCenter: '',
-          Status: '20',
-          DealerRepCode: '',
-          UserInfo: [APIUserInfo],
+      const token = await EncryptedStorage.getItem('token');
+      const userToken = JSON.parse(token);
+      const response = await BaseApi.get('/picking-list-summary', {
+        headers: {
+          Authorization: `Bearer ${userToken.accessToken}`,
         },
-        {
-          headers: APIHeaders.APIHeaders.pickingSummary,
-        },
-      );
-      const fetchedData = response.data.GetPickingListSummaryRegisterResult;
+      });
+      const fetchedData =
+        response.data.picking_list.GetPickingListSummaryRegisterResult;
       setOriginalData(fetchedData);
+      const filterPRData = fetchedData.filter(item => item.PR !== 'True');
       setPickingData(
         reorderData(
-          sortData(fetchedData, 'PickingListDate', 'A-Z'),
+          sortData(filterPRData, 'PickingListDate', 'A-Z'),
           checkedItems,
         ),
       );
-    } catch (error) {
-      if (isAxiosError(error)) {
-        console.error('Axios Error:', error.response.data);
-      } else {
-        console.error(error);
-      }
-    } finally {
       setLoadingData(false);
+    } catch (error) {
+      setLoadingData(false);
+      console.log(error);
     }
   };
 
   useEffect(() => {
-    GetPickingListData();
+    getPickingListData();
   }, []);
 
   useEffect(() => {
@@ -231,19 +215,27 @@ export default function PickingList({navigation, route}) {
   const filterDataBySearch = query => {
     setSearchQuery(query);
     if (query) {
-      const filtered = originalData.filter(item => {
+      const matched = [];
+      const unmatched = [];
+
+      originalData.forEach(item => {
         const formatDated = formatDate(item.PickingListDate);
-        return (
+        const isMatch =
           item.PickingListDocNo.toLowerCase().includes(query.toLowerCase()) ||
           item.CustomerName.toLowerCase().includes(query.toLowerCase()) ||
           item.TransactionName.toLowerCase().includes(query.toLowerCase()) ||
           item.SoDocNo.toLowerCase().includes(query.toLowerCase()) ||
           formatDated.toLowerCase().includes(query.toLowerCase()) ||
-          item.WhCode.toLowerCase().includes(query.toLowerCase()) ||
-          item.TransactionName.toLowerCase().includes(query.toLowerCase())
-        );
+          item.WhCode.toLowerCase().includes(query.toLowerCase());
+
+        if (isMatch) {
+          matched.push(item);
+        } else {
+          unmatched.push(item);
+        }
       });
-      setPickingData(reorderData(filtered, checkedItems));
+
+      setPickingData(reorderData([...matched, ...unmatched], checkedItems));
     } else {
       setPickingData(originalData);
     }

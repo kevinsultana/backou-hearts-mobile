@@ -30,6 +30,7 @@ import ImageResizer from 'react-native-image-resizer';
 import RNFS from 'react-native-fs';
 import {GlobalContext} from '../../context/GlobalContext';
 import {launchImageLibrary} from 'react-native-image-picker';
+import Toast from 'react-native-toast-message';
 
 export default function ModalKonfirmasiPengiriman({
   visible,
@@ -142,7 +143,7 @@ export default function ModalKonfirmasiPengiriman({
         800,
         800,
         'JPEG',
-        90,
+        80,
       );
 
       const stat = await RNFS.stat(resizedImage.uri);
@@ -174,6 +175,29 @@ export default function ModalKonfirmasiPengiriman({
   // console.log('data', JSON.stringify(data, null, 2));
 
   const isSubmitDisabled = !base64Photo || (!pickupName && !airwayBillNo);
+
+  // const DataAPI = {
+  //   AirwaybillNo: airwayBillNo,
+  //   CompanyCode: data.CompanyCode,
+  //   DeliveryDate: formattedDate,
+  //   DeliveryImage: `data:image/jpeg;base64,${base64Photo}`,
+  //   DeliveryStatus: 'Delivered',
+  //   ExpeditionCode: data.DeliveryExpedition,
+  //   ExpeditionName: data.DeliveryExpeditionName,
+  //   PackingListNo: data.PackListDocNo,
+  //   ModifiedUserId: userProfile[0]?.EmployeeNo,
+  //   ModifiedUserName: userProfile[0]?.EmployeeName,
+  //   PickupName: pickupName,
+  //   ExternalApp: 'Mobile-Pack',
+  //   UserInfo: [
+  //     {
+  //       LoginID: userLogin.EmployeeNo,
+  //       Password: userLogin.Password,
+  //     },
+  //   ],
+  // };
+
+  // console.log('DataAPI', JSON.stringify(DataAPI, null, 2));
 
   const submitUpdate = async () => {
     try {
@@ -209,16 +233,21 @@ export default function ModalKonfirmasiPengiriman({
         },
       );
       // console.log(JSON.stringify(response.data, null, 2));
-      Alert.alert('Sukses', response.data.UpdatePackingListResult.Message);
+      Toast.show({
+        type: 'success',
+        text1: 'Sukses',
+        text2: response.data.UpdatePackingListResult.Message,
+      });
       onRequestClose();
       navigatePackScreen();
     } catch (error) {
       if (isAxiosError(error)) {
         console.error('Axios Error:', error.response?.data);
-        Alert.alert(
-          error.response?.data.ResponseDesc,
-          error.response?.data.Message,
-        );
+        Toast.show({
+          type: 'error',
+          text1: error.response?.data.ResponseDesc,
+          text2: error.response?.data.Message,
+        });
       } else {
         console.error('Error:', error.message);
       }
@@ -394,12 +423,14 @@ export default function ModalKonfirmasiPengiriman({
               <Gap height={wp(2)} />
               <TextInput
                 placeholder="Masukan No. Resi"
+                placeholderTextColor={Globalstyle.placeholderTextColor}
                 style={{
                   backgroundColor: Globalstyle.lightWhiteColor,
                   borderRadius: wp(2),
                   fontSize: wp(3),
                   paddingVertical: wp(3),
                   paddingHorizontal: wp(2),
+                  color: Globalstyle.blackColor,
                 }}
                 value={airwayBillNo}
                 onChangeText={text => setAirwayBillNo(text)}
@@ -420,12 +451,14 @@ export default function ModalKonfirmasiPengiriman({
               <Gap height={wp(2)} />
               <TextInput
                 placeholder="Diambil oleh"
+                placeholderTextColor={Globalstyle.placeholderTextColor}
                 style={{
                   backgroundColor: Globalstyle.lightWhiteColor,
                   borderRadius: wp(2),
                   fontSize: wp(3),
                   paddingVertical: wp(3),
                   paddingHorizontal: wp(2),
+                  color: Globalstyle.blackColor,
                 }}
                 value={pickupName}
                 onChangeText={text => setPickupName(text)}
@@ -504,17 +537,6 @@ export default function ModalKonfirmasiPengiriman({
                 }}>
                 Metode Unggah Foto
               </Text>
-              <TouchableOpacity>
-                <Text
-                  style={{
-                    fontSize: wp(3),
-                    fontWeight: '400',
-                    color: 'red',
-                    fontFamily: 'Roboto',
-                  }}>
-                  Reset Gambar
-                </Text>
-              </TouchableOpacity>
             </View>
 
             {/* action btn camera */}
@@ -582,34 +604,7 @@ export default function ModalKonfirmasiPengiriman({
                 </View>
               </TouchableOpacity>
             </View>
-
-            {/* bottom action */}
-            <View
-              style={{
-                paddingHorizontal: wp(4),
-                paddingVertical: wp(3.5),
-              }}>
-              <TouchableOpacity>
-                <View
-                  style={{
-                    backgroundColor: Globalstyle.redColor,
-                    paddingHorizontal: wp(3),
-                    paddingVertical: wp(4),
-                    alignItems: 'center',
-                    borderRadius: wp(3),
-                  }}>
-                  <Text
-                    style={{
-                      color: 'white',
-                      fontSize: wp(3.5),
-                      fontWeight: '700',
-                      fontFamily: 'Roboto',
-                    }}>
-                    Tambahkan
-                  </Text>
-                </View>
-              </TouchableOpacity>
-            </View>
+            <Gap height={wp(6)} />
           </View>
         </View>
       </Modal>

@@ -16,6 +16,7 @@ export default function BottomAction({
   // selectAll,
   // onSelectAll,
   backBtn,
+  backBtnTitle = 'Back',
   onPressBackBtn,
   textAction,
   Arrow,
@@ -68,7 +69,7 @@ export default function BottomAction({
                     color: Globalstyle.redColor,
                     fontFamily: 'Roboto',
                   }}>
-                  Back
+                  {backBtnTitle}
                 </Text>
               </View>
             </TouchableOpacity>

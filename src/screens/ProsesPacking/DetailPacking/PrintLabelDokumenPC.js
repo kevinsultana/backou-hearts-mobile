@@ -4,15 +4,15 @@ import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
-import HeaderBar from '../components/HeaderBar/HeaderBar';
-import LabelPreview from '../components/LabelPreview/LabelPreview';
-import Globalstyle from '../style/globalstyle';
-import BottomAction from '../components/BottomAction/BottomAction';
-import ModalPrinterSelect from '../components/ModalPrinterSelect/ModalPrinterSelect';
-import ModalKonfirmasiSukses from '../components/ModalKonfirmasiSukses/ModalKonfirmasiSukses';
+import HeaderBar from '../../../components/HeaderBar/HeaderBar';
+import LabelPreview from '../../../components/LabelPreview/LabelPreview';
+import Globalstyle from '../../../style/globalstyle';
+import BottomAction from '../../../components/BottomAction/BottomAction';
+import ModalPrinterSelect from '../../../components/ModalPrinterSelect/ModalPrinterSelect';
+import ModalKonfirmasiSukses from '../../../components/ModalKonfirmasiSukses/ModalKonfirmasiSukses';
 import RNFS from 'react-native-fs';
 import {BluetoothTscPrinter} from 'react-native-bluetooth-escpos-printer';
-import LabelPreviewPC from '../components/LabelPreviewPC/LabelPreviewPC';
+import LabelPreviewPC from '../../../components/LabelPreviewPC/LabelPreviewPC';
 
 export default function PrintLabelDokumenPC({navigation, route}) {
   const {data, dataItems} = route.params;

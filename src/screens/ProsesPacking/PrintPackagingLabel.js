@@ -4,15 +4,15 @@ import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
-import HeaderBar from '../components/HeaderBar/HeaderBar';
-import LabelPreview from '../components/LabelPreview/LabelPreview';
-import Globalstyle from '../style/globalstyle';
-import BottomAction from '../components/BottomAction/BottomAction';
-import ModalPrinterSelect from '../components/ModalPrinterSelect/ModalPrinterSelect';
-import ModalKonfirmasiSukses from '../components/ModalKonfirmasiSukses/ModalKonfirmasiSukses';
+import HeaderBar from '../../components/HeaderBar/HeaderBar';
+import LabelPreview from '../../components/LabelPreview/LabelPreview';
+import Globalstyle from '../../style/globalstyle';
+import BottomAction from '../../components/BottomAction/BottomAction';
+import ModalPrinterSelect from '../../components/ModalPrinterSelect/ModalPrinterSelect';
+import ModalKonfirmasiSukses from '../../components/ModalKonfirmasiSukses/ModalKonfirmasiSukses';
 import RNFS from 'react-native-fs';
 import {BluetoothTscPrinter} from 'react-native-bluetooth-escpos-printer';
-import {GlobalContext} from '../context/GlobalContext';
+import {GlobalContext} from '../../context/GlobalContext';
 
 export default function PrintPackagingLabel({navigation, route}) {
   const {
@@ -106,9 +106,12 @@ export default function PrintPackagingLabel({navigation, route}) {
       </View>
       <View style={{marginHorizontal: wp(4), marginVertical: wp(3.5)}}>
         <BottomAction
+          backBtnTitle="Back to Home"
           backBtn={true}
           textAction={'Pilih Printer'}
-          onPressBackBtn={() => navigation.goBack()}
+          onPressBackBtn={() =>
+            navigation.reset({index: 0, routes: [{name: 'BottomTabNavigator'}]})
+          }
           onPress={() => {
             setModalPrinterSelect(true);
           }}

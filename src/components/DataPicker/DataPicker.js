@@ -1,4 +1,4 @@
-import React, {useState} from 'react';
+import React, {useEffect, useState} from 'react';
 import {StyleSheet, Text, View} from 'react-native';
 import {Dropdown} from 'react-native-element-dropdown';
 
@@ -10,13 +10,18 @@ import {
 
 const data = [
   // {label: 'Select Status', value: ''},
-  {label: 'Selesai', value: 'Close'},
-  {label: 'Menunggu Pengiriman', value: 'Ready'},
+  {label: 'All Status', value: ''},
+  {label: 'Selesai', value: 'DLV'},
+  {label: 'Menunggu Pengiriman', value: 'PRP'},
 ];
 
-const DataPicker = ({onSelectStatus}) => {
+const DataPicker = ({onSelectStatus, resetTrigger}) => {
   const [value, setValue] = useState(null);
   const [isFocus, setIsFocus] = useState(false);
+
+  useEffect(() => {
+    setValue(null);
+  }, [resetTrigger]);
 
   const renderLabel = () => {
     if (value || isFocus) {
@@ -29,24 +34,32 @@ const DataPicker = ({onSelectStatus}) => {
     return null;
   };
 
+  const getSelectedStyle = () => {
+    if (value === 'DLV') {
+      return {
+        color: Globalstyle.greenColor,
+        backgroundColor: Globalstyle.greenColorBG,
+      };
+    } else if (value === 'PRP') {
+      return {
+        color: Globalstyle.blueColor,
+        backgroundColor: Globalstyle.blueColorBG,
+      };
+    } else {
+      return {
+        color: 'black',
+        backgroundColor: 'white',
+      };
+    }
+  };
+
   return (
     <View style={styles.container}>
       {renderLabel()}
       <Dropdown
         style={[styles.dropdown, isFocus && {borderColor: 'blue'}]}
         placeholderStyle={styles.placeholderStyle}
-        selectedTextStyle={[
-          styles.selectedTextStyle,
-          value === 'Close'
-            ? {
-                color: Globalstyle.greenColor,
-                backgroundColor: Globalstyle.greenColorBG,
-              }
-            : {
-                color: Globalstyle.blueColor,
-                backgroundColor: Globalstyle.blueColorBG,
-              },
-        ]}
+        selectedTextStyle={[styles.selectedTextStyle, getSelectedStyle()]}
         // inputSearchStyle={styles.inputSearchStyle}
         // iconStyle={styles.iconStyle}
         data={data}

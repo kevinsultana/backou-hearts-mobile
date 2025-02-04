@@ -1,18 +1,20 @@
 import {ActivityIndicator, SafeAreaView, StyleSheet, View} from 'react-native';
 import React, {useContext, useEffect, useState} from 'react';
-import HeaderBar from '../components/HeaderBar/HeaderBar';
-import PackingStats from '../components/PackingStats/PackingStats';
-import BottomAction from '../components/BottomAction/BottomAction';
-import LabelPreview from '../components/LabelPreview/LabelPreview';
+import HeaderBar from '../../components/HeaderBar/HeaderBar';
+import PackingStats from '../../components/PackingStats/PackingStats';
+import BottomAction from '../../components/BottomAction/BottomAction';
+import LabelPreview from '../../components/LabelPreview/LabelPreview';
 import {widthPercentageToDP as wp} from 'react-native-responsive-screen';
-import Globalstyle from '../style/globalstyle';
-import ModalKonfirmasi from '../components/ModalKonfirmasi/ModalKonfirmasi';
-import ModalKonfirmasiSukses from '../components/ModalKonfirmasiSukses/ModalKonfirmasiSukses';
-import APIURL from '../API/APIURL';
-import APIUserInfo from '../API/APIUserInfo';
+import Globalstyle from '../../style/globalstyle';
+import ModalKonfirmasi from '../../components/ModalKonfirmasi/ModalKonfirmasi';
+import ModalKonfirmasiSukses from '../../components/ModalKonfirmasiSukses/ModalKonfirmasiSukses';
+import APIURL from '../../API/APIURL';
+import APIUserInfo from '../../API/APIUserInfo';
 import axios, {isAxiosError} from 'axios';
-import {GlobalContext} from '../context/GlobalContext';
-import SkeletonLoaderLabelPacking from '../components/SkeletonLoader/SkeletonLoaderLabelPacking';
+import {GlobalContext} from '../../context/GlobalContext';
+import SkeletonLoaderLabelPacking from '../../components/SkeletonLoader/SkeletonLoaderLabelPacking';
+import EncryptedStorage from 'react-native-encrypted-storage';
+import BaseApi from '../../API/BaseApi';
 
 export default function PreviewQRCode({navigation, route}) {
   const {
@@ -37,60 +39,61 @@ export default function PreviewQRCode({navigation, route}) {
   const todaysDate = date.toISOString().split('T')[0];
   // console.log('date', date);
 
-  const [packingSummaryData, setPackingSummaryData] = useState([]);
+  // const [packingSummaryData, setPackingSummaryData] = useState([]);
   const [loading, setLoading] = useState(true);
+  setTimeout(() => setLoading(false), 2000);
 
   // console.log(
   //   'packingSummaryData',
   //   JSON.stringify(packingSummaryData, null, 2),
   // );
 
-  const getPackingSummaryData = async () => {
-    const SoDocNo = pickingSummaryData[0].SoDocNo;
-    // console.log('PackingListDocNo', PackingListDocNo);
-    try {
-      const response = await APIURL.post(
-        '/packinglistsummary/list',
-        {
-          CompanyCode: '102041000',
-          StartDate: '2024-12-01',
-          EndDate: todaysDate,
-          LastUpdateDate: '',
-          PackListDocNo: '',
-          PackListSysNo: '',
-          SoDocNo: SoDocNo,
-          SoSysNo: '',
-          WhsGroup: '',
-          WhsCode: '',
-          ProfitCenter: '',
-          Status: '',
-          DealerRepCode: '',
-          DeliveryStatus: '',
-          ExternalApp: 'Mobile-Pack',
-          UserInfo: [APIUserInfo],
-        },
-        {
-          headers: {
-            id: 'hmsi',
-            Pwd: 'hmsi:hmsipassword123',
-            ProcFlag: 'GetPackingListSummaryRegister',
-          },
-        },
-      );
-      setPackingSummaryData(response.data.GetPackingListSummaryRegisterResult);
-    } catch (error) {
-      if (isAxiosError(error)) {
-        console.log('error axios', error.response.data);
-      }
-      console.log(error);
-    } finally {
-      setLoading(false);
-    }
-  };
+  // const getPackingSummaryData = async () => {
+  //   const SoDocNo = pickingSummaryData[0].SoDocNo;
+  //   // console.log('PackingListDocNo', PackingListDocNo);
+  //   try {
+  //     const response = await APIURL.post(
+  //       '/packinglistsummary/list',
+  //       {
+  //         CompanyCode: '102041000',
+  //         StartDate: '2024-12-01',
+  //         EndDate: todaysDate,
+  //         LastUpdateDate: '',
+  //         PackListDocNo: '',
+  //         PackListSysNo: '',
+  //         SoDocNo: SoDocNo,
+  //         SoSysNo: '',
+  //         WhsGroup: '',
+  //         WhsCode: '',
+  //         ProfitCenter: '',
+  //         Status: '',
+  //         DealerRepCode: '',
+  //         DeliveryStatus: '',
+  //         ExternalApp: 'Mobile-Pack',
+  //         UserInfo: [APIUserInfo],
+  //       },
+  //       {
+  //         headers: {
+  //           id: 'hmsi',
+  //           Pwd: 'hmsi:hmsipassword123',
+  //           ProcFlag: 'GetPackingListSummaryRegister',
+  //         },
+  //       },
+  //     );
+  //     setPackingSummaryData(response.data.GetPackingListSummaryRegisterResult);
+  //   } catch (error) {
+  //     if (isAxiosError(error)) {
+  //       console.log('error axios', error.response.data);
+  //     }
+  //     console.log(error);
+  //   } finally {
+  //     setLoading(false);
+  //   }
+  // };
 
-  useEffect(() => {
-    getPackingSummaryData();
-  }, []);
+  // useEffect(() => {
+  //   getPackingSummaryData();
+  // }, []);
 
   const [modalSubmit, setModalSubmit] = useState(null);
   const [modalSukses, setModalSukses] = useState(false);
@@ -130,6 +133,23 @@ export default function PreviewQRCode({navigation, route}) {
 
   // console.log('dataApiInsert', JSON.stringify(dataApiInsert, null, 2));
 
+  // const submit = async () => {
+  //   try {
+  //     const token = await EncryptedStorage.getItem('token');
+  //     const userToken = JSON.parse(token);
+  //     // console.log(userToken);
+  //     const response = await BaseApi.post('/insert-packing-list', {
+  //       params: {dataApiInsert},
+  //       headers: {Authorization: `bearer ${userToken.accessToken}`},
+  //     });
+  //     console.log('response', response.data);
+  //   } catch (error) {
+  //     if (isAxiosError(error)) {
+  //       console.log('error axios', JSON.stringify(error.response, null, 2));
+  //     }
+  //   }
+  // };
+
   const submit = async () => {
     try {
       const response = await axios.post(
@@ -161,7 +181,7 @@ export default function PreviewQRCode({navigation, route}) {
         dataItems: dataItems,
         pickingSummaryData: pickingSummaryData,
         dataPacking: dataPacking,
-        packingSummaryData: packingSummaryData,
+        // packingSummaryData: packingSummaryData,
         completedData: completedData,
       });
     } catch (error) {

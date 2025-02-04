@@ -24,6 +24,7 @@ import RNFS from 'react-native-fs';
 import {CameraRoll} from '@react-native-camera-roll/camera-roll';
 import ImageResizer from 'react-native-image-resizer';
 import {GlobalContext} from '../../context/GlobalContext';
+import Toast from 'react-native-toast-message';
 
 export default function LabelPreview({
   processPackingData,
@@ -106,10 +107,10 @@ export default function LabelPreview({
       await RNFS.copyFile(base64, tempFilePath);
       const fileName = `LabelPacking${index + 1}-${item.PackingListDocNo}`;
       await saveToGallery(tempFilePath, fileName);
-      Alert.alert('Success', 'Image saved to gallery.');
+      Toast.show({type: 'success', text1: 'Image saved to gallery.'});
     } catch (error) {
       console.error('Error converting or saving image:', error);
-      Alert.alert('Error', 'Failed to save image as JPG.');
+      Toast.show({type: 'error', text1: 'Failed to save image.'});
     }
   };
 

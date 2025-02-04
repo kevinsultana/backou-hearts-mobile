@@ -7,65 +7,47 @@ import {
   View,
 } from 'react-native';
 import React, {useEffect, useState} from 'react';
-import HeaderBar from '../components/HeaderBar/HeaderBar';
+import HeaderBar from '../../../components/HeaderBar/HeaderBar';
 import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
-import APIHeaders from '../API/APIHeaders';
-import APIUserInfo from '../API/APIUserInfo';
-import APIURL from '../API/APIURL';
-import ViewData from '../components/ViewData/ViewData';
-import Globalstyle from '../style/globalstyle';
-import BottomActionPC from '../components/BottomActionPC/BottomActionPC';
-import Gap from '../components/Gap';
-import ModalKonfirmasiPengiriman from '../components/ModalKonfirmasiPengiriman/ModalKonfirmasiPengiriman';
-import SkeletonLoaderItemPacking from '../components/SkeletonLoader/SkeletonLoaderItemPacking';
+import APIHeaders from '../../../API/APIHeaders';
+import APIUserInfo from '../../../API/APIUserInfo';
+import APIURL from '../../../API/APIURL';
+import ViewData from '../../../components/ViewData/ViewData';
+import Globalstyle from '../../../style/globalstyle';
+import BottomActionPC from '../../../components/BottomActionPC/BottomActionPC';
+import Gap from '../../../components/Gap';
+import ModalKonfirmasiPengiriman from '../../../components/ModalKonfirmasiPengiriman/ModalKonfirmasiPengiriman';
+import SkeletonLoaderItemPacking from '../../../components/SkeletonLoader/SkeletonLoaderItemPacking';
+import EncryptedStorage from 'react-native-encrypted-storage';
+import BaseApi from '../../../API/BaseApi';
 
 export default function UbahDokumentPacking({navigation, route}) {
   const {data} = route.params;
-  const packlistdocno = data.PackListDocNo;
+  const PackListSysNo = data.PackListSysNo;
 
   const [dataItems, setDataItems] = useState([]);
   const [loading, setLoading] = useState(true);
 
   const getPackingListRegister = async () => {
-    // console.log('packlistdocno', packlistdocno);
     try {
-      const response = await APIURL.post(
-        'packinglist/list',
-        {
-          CompanyCode: '102041000',
-          StartDate: '2024-12-01',
-          EndDate: '2025-12-31',
-          LastUpdateDate: '',
-          PackListDocNo: `${packlistdocno}`,
-          PackListSysNo: '',
-          SoDocNo: '',
-          SoSysNo: '',
-          WhsGroup: '',
-          WhsCode: '',
-          ProfitCenter: '',
-          Status: '',
-          DealerRepCode: '01030',
-          DeliveryStatus: '',
-          // "ExternalApp":"Mobile-Pack",
-          UserInfo: [APIUserInfo],
+      const token = await EncryptedStorage.getItem('token');
+      const userToken = JSON.parse(token);
+      const response = await BaseApi.get('/packing-list-register', {
+        params: {pack_list_sys_no: PackListSysNo},
+        headers: {
+          Authorization: `Bearer ${userToken.accessToken}`,
         },
-        {
-          headers: APIHeaders.APIHeaders.packinglist,
-        },
-      );
-      const fetchedData = response.data.GetPackingListRegisterResult;
-      //   console.log('packinglist', JSON.stringify(fetchedData, null, 2));
+      });
+      const fetchedData =
+        response.data.packing_list_register.GetPackingListRegisterResult;
       setDataItems(fetchedData);
       setLoading(false);
     } catch (error) {
       setLoading(false);
       console.log(error);
-      if (isAxiosError(error)) {
-        console.log(error.response.data);
-      }
     }
   };
 
@@ -312,7 +294,7 @@ export default function UbahDokumentPacking({navigation, route}) {
         visible={modal}
         onRequestClose={() => setModal(false)}
         todaysDate={formattedTodaysDate}
-        navigatePackScreen={() => navigation.popTo('PackingList')}
+        navigatePackScreen={() => navigation.popTo('BottomTabNavigator')}
       />
     </SafeAreaView>
   );
