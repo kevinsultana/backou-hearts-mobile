@@ -24,19 +24,13 @@ export default function DataPreviewPacking({
   dataPacking,
   handleDataEdit,
 }) {
-  // console.log(
-  //   'datapreviewpacking flatlist',
-  //   JSON.stringify(processPackingData, null, 2),
-  // );
-
-  // console.log('datapreviewpacking', JSON.stringify(dataPacking, null, 2));
-
+  // Ambil userProfile dari GlobalContext
   const {userProfile} = useContext(GlobalContext);
 
+  // Konversi processPackingData (objek) menjadi array
   const [data, setData] = useState(Object.values(processPackingData));
 
-  // console.log('newdata', JSON.stringify(data, null, 2));
-
+  // State untuk kontrol collapse/expand tiap packing
   const [expandedItems, setExpandedItems] = useState(
     Array(data.length).fill(true),
   );
@@ -44,22 +38,38 @@ export default function DataPreviewPacking({
   const toggleExpand = index => {
     setExpandedItems(prevState => {
       const updatedState = [...prevState];
-      updatedState[index] = !updatedState[index]; // Toggle item tertentu
+      updatedState[index] = !updatedState[index];
       return updatedState;
     });
   };
 
-  const [modalEdit, setModalEdit] = useState(false);
+  // State untuk modal edit data
   const [editingIndex, setEditingIndex] = useState(null);
 
   const renderItem = ({item, index}) => {
+    // Format tanggal
     const date = new Date(item.TanggalPengiriman);
     const options = {year: 'numeric', month: 'long', day: 'numeric'};
     const formattedDate = date.toLocaleDateString('id-ID', options);
+    const todaysDate = new Date().toLocaleDateString('id-ID', options);
 
+    // Data header dari pickingSummaryData
     const {TransactionName, CustomerName} = pickingSummaryData[0] || {};
 
     const isExpanded = expandedItems[index];
+
+    // Aggregasi item pada ItemPacked berdasarkan ItemCode dan ItemName
+    const aggregatedItems = Object.values(
+      item.ItemPacked.reduce((acc, subItem) => {
+        const key = `${subItem.ItemCode}-${subItem.ItemName}`;
+        if (!acc[key]) {
+          acc[key] = {...subItem, Qty: Number(subItem.Qty)};
+        } else {
+          acc[key].Qty += Number(subItem.Qty);
+        }
+        return acc;
+      }, {}),
+    );
 
     return (
       <View
@@ -113,10 +123,9 @@ export default function DataPreviewPacking({
                 marginBottom: wp(4),
               }}>
               <Text style={styles.textListItems}>List Item</Text>
-              {/* <IconAnt name="edit" size={wp(5)} color={Globalstyle.redColor} /> */}
             </View>
             <View style={{padding: wp(2)}}>
-              {item.ItemPacked.map((subItem, subIndex) => (
+              {aggregatedItems.map((subItem, subIndex) => (
                 <View key={subIndex} style={{marginBottom: wp(4)}}>
                   <Text style={styles.textListItems}>{subItem.ItemCode}</Text>
                   <View
@@ -160,14 +169,14 @@ export default function DataPreviewPacking({
                 <View style={{flex: 2}}>
                   <Text style={styles.textItemForm}>Dibuat Oleh</Text>
                   <View style={{marginTop: wp(2)}} />
-                  <Text style={styles.textListItems}>
-                    {userProfile[0].ChangeUserName}
+                  <Text style={[styles.textListItems, {width: wp(40)}]}>
+                    {userProfile[0].EmployeeName}
                   </Text>
                 </View>
                 <View style={{flex: 1.2}}>
                   <Text style={styles.textItemForm}>Tanggal Packing</Text>
                   <View style={{marginTop: wp(2)}} />
-                  <Text style={styles.textListItems}>{formattedDate}</Text>
+                  <Text style={styles.textListItems}>{todaysDate}</Text>
                 </View>
               </View>
               <View style={{flexDirection: 'row', marginTop: wp(4)}}>
@@ -180,17 +189,19 @@ export default function DataPreviewPacking({
                 </View>
                 {item.MetodePengiriman === 'Delivery' && (
                   <View style={{flex: 1.2}}>
-                    <Text style={styles.textItemForm}>Metode Expedisi</Text>
+                    <Text style={styles.textItemForm}>Expedisi</Text>
                     <View style={{marginTop: wp(2)}} />
                     <Text style={styles.textListItems}>{item.Expedisi}</Text>
                   </View>
                 )}
               </View>
-              <View style={{flexDirection: 'row', marginTop: 16}}>
+              <View style={{flexDirection: 'row', marginTop: wp(4)}}>
                 <View style={{flex: 2}}>
                   <Text style={styles.textItemForm}>Nama Kontak</Text>
                   <View style={{marginTop: wp(2)}} />
-                  <Text style={styles.textListItems}>{item.NamaKontak}</Text>
+                  <Text style={[styles.textListItems, {width: wp(40)}]}>
+                    {item.NamaKontak}
+                  </Text>
                 </View>
                 <View style={{flex: 1.2}}>
                   <Text style={styles.textItemForm}>Nomor Kontak</Text>
@@ -209,19 +220,32 @@ export default function DataPreviewPacking({
                 <View style={{flex: 2}}>
                   <Text style={styles.textItemForm}>Alamat Pengiriman</Text>
                   <View style={{marginTop: wp(2)}} />
-                  <Text style={styles.textListItems}>
+                  <Text style={[styles.textListItems, {width: wp(80)}]}>
                     {item.AlamatPengiriman}
                   </Text>
                 </View>
               </View>
+              {item.MetodePengiriman === 'Delivery' && (
+                <View style={{marginTop: wp(4)}}>
+                  <View style={{flex: 2}}>
+                    <Text style={styles.textItemForm}>Alamat Pengirim</Text>
+                    <View style={{marginTop: wp(2)}} />
+                    <Text style={[styles.textListItems, {width: wp(80)}]}>
+                      {item.AlamatPengirim}
+                    </Text>
+                  </View>
+                </View>
+              )}
               <View style={{marginTop: wp(4), flexDirection: 'row'}}>
                 <View style={{flex: 2}}>
                   <Text style={styles.textItemForm}>Berat</Text>
                   <View style={{marginTop: wp(2)}} />
-                  <Text style={styles.textListItems}>{item.Berat} kg</Text>
+                  <Text style={[styles.textListItems, {width: wp(80)}]}>
+                    {!item.Berat ? '-' : item.Berat} kg
+                  </Text>
                 </View>
                 {item.MetodePengiriman === 'Delivery' && (
-                  <View style={{flex: 1.5}}>
+                  <View style={{flex: 1.2}}>
                     <Text style={styles.textItemForm}>Estimasi Tiba</Text>
                     <View style={{marginTop: wp(2)}} />
                     <Text style={styles.textListItems}>{item.ETA} Hari</Text>
@@ -232,7 +256,9 @@ export default function DataPreviewPacking({
                 <View style={{flex: 2}}>
                   <Text style={styles.textItemForm}>Keterangan</Text>
                   <View style={{marginTop: wp(2)}} />
-                  <Text style={styles.textListItems}>{item.Keterangan}</Text>
+                  <Text style={styles.textListItems}>
+                    {!item.Keterangan ? '-' : item.Keterangan}
+                  </Text>
                 </View>
               </View>
             </View>
@@ -248,7 +274,6 @@ export default function DataPreviewPacking({
         data={data}
         renderItem={renderItem}
         showsVerticalScrollIndicator={false}
-        // keyExtractor={item => item.id.toString()}
         ListEmptyComponent={() => <Text>Data Kosong</Text>}
       />
       {editingIndex !== null && (
@@ -260,8 +285,6 @@ export default function DataPreviewPacking({
             const updatedDataList = [...data];
             updatedDataList[editingIndex] = updatedData;
             setData(updatedDataList);
-            // handleDataEdit(updatedData);
-            // setEditingIndex(null);
           }}
         />
       )}

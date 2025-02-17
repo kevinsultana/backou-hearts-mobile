@@ -6,13 +6,14 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import React from 'react';
+import React, {useContext} from 'react';
 import Gap from '../Gap';
 import Globalstyle from '../../style/globalstyle';
 import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
+import {GlobalContext} from '../../context/GlobalContext';
 
 export default function PackingListItem({
   data,
@@ -21,6 +22,12 @@ export default function PackingListItem({
   onRefresh,
 }) {
   // console.log('data', JSON.stringify(data, null, 2));
+  const {userPrivilege} = useContext(GlobalContext);
+
+  const privilegePacking = userPrivilege?.menus.find(
+    menu => menu.menu_name === 'PACKING',
+  );
+
   const renderItem = ({item}) => {
     const originalDate = item.PackListDate;
     const date = new Date(originalDate);
@@ -30,7 +37,7 @@ export default function PackingListItem({
     const formattedDate = `${day} ${month} ${year}`;
 
     const quantity = item.TotalQtyPack;
-    const formattedQuantity = Math.floor(quantity);
+    const formattedQuantity = parseFloat(quantity);
 
     return (
       <View
@@ -71,14 +78,16 @@ export default function PackingListItem({
         <Text style={styles.textDate}>{formattedDate}</Text>
 
         <View style={styles.detailContainer}>
-          <Text style={styles.textDate}>{item.CustomerName}</Text>
+          <Text style={[styles.textDate, {width: wp(55)}]}>
+            {item.CustomerName}
+          </Text>
           <Text style={styles.textDate}>{item.TotalPackListLine} Item</Text>
         </View>
         <View style={{flexDirection: 'row', justifyContent: 'space-between'}}>
-          <Text style={styles.textDate}>
+          <Text style={[styles.textDate, {width: wp(45)}]}>
             {item.DlvrCp} - {item.DlvrPhoneNo}
           </Text>
-          <Text style={styles.textDate}>{formattedQuantity} Quantity</Text>
+          <Text style={styles.textDate}>{formattedQuantity} Qty</Text>
         </View>
         <View
           style={{
@@ -88,10 +97,14 @@ export default function PackingListItem({
             alignSelf: 'flex-end',
             marginTop: hp(1.5),
           }}>
-          {item.Deliverystatus !== 'DLV' && (
-            <TouchableOpacity onPress={() => onPressUbah(item)}>
-              <Text style={styles.btnEdit}>Ubah</Text>
-            </TouchableOpacity>
+          {privilegePacking.allow_update === false ? null : (
+            <>
+              {item.Deliverystatus !== 'DLV' && (
+                <TouchableOpacity onPress={() => onPressUbah(item)}>
+                  <Text style={styles.btnEdit}>Ubah</Text>
+                </TouchableOpacity>
+              )}
+            </>
           )}
           <Gap width={wp(5)} />
           <TouchableOpacity onPress={() => onPressLihat(item)}>

@@ -51,8 +51,40 @@ export default function UbahDokumentPacking({navigation, route}) {
     }
   };
 
+  const [expedisi, setExpedisi] = useState([]);
+  const getExpedisi = async () => {
+    try {
+      const response = await APIURL.post(
+        '/expeditionmaster/list',
+        {
+          CompanyCode: '102041000',
+          ExpeditionCode: '',
+          UserInfo: [
+            {
+              LoginID: '38834',
+              Password: 'password1',
+            },
+          ],
+        },
+        {
+          headers: APIHeaders.APIHeaders.expeditionMaster,
+        },
+      );
+      const fetchedData = response.data.GetExpeditionMasterResult;
+      // console.log(JSON.stringify(fetchedData, null, 2));
+      setExpedisi(fetchedData);
+    } catch (error) {
+      if (isAxiosError(error)) {
+        console.log(error.response.data);
+      }
+    }
+  };
+
+  // console.log(expedisi);
+
   useEffect(() => {
     getPackingListRegister();
+    getExpedisi();
   }, []);
 
   const combineData = data => {
@@ -77,7 +109,7 @@ export default function UbahDokumentPacking({navigation, route}) {
         ItemName: item.ItemName,
         LocCode: item.LocCode,
         QtyPick: item.QtyPick,
-        QtyPack: item.QtyPack,
+        QtyPack: item.QtyPack ? parseFloat(item.QtyPack) : item.QtyPack,
         PackListLineNo: item.PackListLineNo,
       });
     });
@@ -224,7 +256,11 @@ export default function UbahDokumentPacking({navigation, route}) {
           <View style={{flexDirection: 'row', marginTop: wp(4)}}>
             <ViewData
               title={'Berat'}
-              value={`${data.DeliveryWeight} Kg`}
+              value={`${
+                data.DeliveryWeight === '0.00'
+                  ? '-'
+                  : data.DeliveryWeight + 'Kg'
+              }`}
               flex={2}
             />
             <ViewData
@@ -263,9 +299,7 @@ export default function UbahDokumentPacking({navigation, route}) {
                     justifyContent: 'space-between',
                   }}>
                   <Text style={styles.textItemForm}>{item.ItemName}</Text>
-                  <Text style={styles.textItemForm}>
-                    {Math.floor(item.QtyPack)} Qty
-                  </Text>
+                  <Text style={styles.textItemForm}>{item.QtyPack} Qty</Text>
                 </View>
               </View>
             ))}
@@ -274,19 +308,21 @@ export default function UbahDokumentPacking({navigation, route}) {
 
         <Gap height={wp(25)} />
       </ScrollView>
-      <View style={styles.botAction}>
-        <BottomActionPC
-          backBtn={true}
-          backBtnTitle={'QR Code'}
-          onPressBackBtn={() =>
-            navigation.navigate('PrintLabelDokumenPC', {data, dataItems})
-          }
-          textAction={
-            data.DeliveryMethod === 'DLV' ? 'Delivery' : 'Self Pick-Up'
-          }
-          onPress={() => setModal(true)}
-        />
-      </View>
+      {loading ? null : (
+        <View style={styles.botAction}>
+          <BottomActionPC
+            backBtn={true}
+            backBtnTitle={'QR Code'}
+            onPressBackBtn={() =>
+              navigation.navigate('PrintLabelDokumenPC', {data, dataItems})
+            }
+            textAction={
+              data.DeliveryMethod === 'DLV' ? 'Delivery' : 'Self Pick-Up'
+            }
+            onPress={() => setModal(true)}
+          />
+        </View>
+      )}
 
       {/* modal Konfirmasi pengiriman */}
       <ModalKonfirmasiPengiriman
@@ -294,7 +330,8 @@ export default function UbahDokumentPacking({navigation, route}) {
         visible={modal}
         onRequestClose={() => setModal(false)}
         todaysDate={formattedTodaysDate}
-        navigatePackScreen={() => navigation.popTo('BottomTabNavigator')}
+        navigatePackScreen={() => navigation.popTo('PackingList')}
+        expedisi={expedisi}
       />
     </SafeAreaView>
   );

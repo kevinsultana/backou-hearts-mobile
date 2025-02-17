@@ -83,7 +83,7 @@ export default function LihatDokumenPacking({navigation, route}) {
         ItemName: item.ItemName,
         LocCode: item.LocCode,
         QtyPick: item.QtyPick,
-        QtyPack: item.QtyPack,
+        QtyPack: item.QtyPack ? parseFloat(item.QtyPack) : item.QtyPack,
         PackListLineNo: item.PackListLineNo,
       });
     });
@@ -95,7 +95,7 @@ export default function LihatDokumenPacking({navigation, route}) {
 
   // console.log('combinedResult', JSON.stringify(combinedResult, null, 2));
 
-  // console.log('dataItems', JSON.stringify(dataItems, null, 2));
+  // console.log('data', JSON.stringify(data, null, 2));
 
   function formatDate(dateString) {
     const months = [
@@ -144,6 +144,7 @@ export default function LihatDokumenPacking({navigation, route}) {
   // console.log('formattedDateTime', JSON.stringify(combinedResult, null, 2));
   const historyCreateDate = formatTanggal(data.CreationDatetime);
   const changeDate = formatTanggal(data.ChangeDatetime);
+
   // console.log(JSON.stringify(data, null, 2));
 
   const copyToClipboard = text => {
@@ -206,13 +207,24 @@ export default function LihatDokumenPacking({navigation, route}) {
               flex={2}
             />
             {data.DeliveryMethod === 'DLV' && (
-              <ViewData title="Expedisi" value={data.DeliveryExpedition} />
+              <ViewData title="Ekspedisi" value={data.DeliveryExpedition} />
             )}
           </View>
+          {/* nomer resi */}
+          {data.ResiNo === '0' ? null : (
+            <View style={{marginTop: wp(4)}}>
+              <TouchableOpacity
+                style={{flexDirection: 'row'}}
+                onPress={() => copyToClipboard(data.ResiNo)}>
+                <ViewData title="No. Resi" value={data.ResiNo} flex={0.25} />
+                <Icon name={'content-copy'} size={wp(5)} color={'black'} />
+              </TouchableOpacity>
+            </View>
+          )}
           {/* nama kontak dan nomor kontak */}
           <View style={{flexDirection: 'row', marginTop: wp(4)}}>
             <ViewData title="Nama Kontak" value={data.DlvrCp} flex={2} />
-            <TouchableOpacity onPress={() => copyToClipboard(data.DlvrCpPhone)}>
+            <TouchableOpacity onPress={() => copyToClipboard(data.DlvrPhoneNo)}>
               <View style={{flexDirection: 'row', width: wp(29)}}>
                 <ViewData title="Nomor Kontak" value={data.DlvrPhoneNo} />
                 <Icon name={'content-copy'} size={wp(5)} color={'black'} />
@@ -243,7 +255,11 @@ export default function LihatDokumenPacking({navigation, route}) {
           <View style={{flexDirection: 'row', marginTop: wp(4)}}>
             <ViewData
               title={'Berat'}
-              value={`${data.DeliveryWeight} Kg`}
+              value={`${
+                data.DeliveryWeight === '0.00'
+                  ? '-'
+                  : data.DeliveryWeight + 'Kg'
+              }`}
               flex={2}
             />
             <ViewData
@@ -282,9 +298,7 @@ export default function LihatDokumenPacking({navigation, route}) {
                     justifyContent: 'space-between',
                   }}>
                   <Text style={styles.textItemForm}>{item.ItemName}</Text>
-                  <Text style={styles.textItemForm}>
-                    {Math.floor(item.QtyPack)} Qty
-                  </Text>
+                  <Text style={styles.textItemForm}>{item.QtyPack} Qty</Text>
                 </View>
               </View>
             ))}
@@ -335,18 +349,35 @@ export default function LihatDokumenPacking({navigation, route}) {
             <View>
               {data.Deliverystatus === 'DLV' && (
                 <>
-                  <Text style={styles.textItemForm}>Paket telah di ambil</Text>
+                  {data.DeliveryMethod === 'DLV' ? (
+                    <Text style={styles.textItemForm}>
+                      Paket telah di kirim
+                    </Text>
+                  ) : (
+                    <Text style={styles.textItemForm}>
+                      Paket telah di ambil
+                    </Text>
+                  )}
                   <Gap height={wp(2)} />
-                  <Text style={styles.textListItems}>
-                    {changeDate}
-                    {'  '}
-                    {data.ChangeUserName}
-                  </Text>
+                  {data.DeliveryMethod === 'DLV' ? (
+                    <Text style={styles.textListItems}>
+                      {changeDate}
+                      {'  '}
+                      {data.ChangeUserName}
+                    </Text>
+                  ) : (
+                    <Text style={styles.textListItems}>
+                      {changeDate}
+                      {'  '}
+                      {data.DlvrCp}
+                    </Text>
+                  )}
                   <Gap height={wp(2)} />
                   <TouchableOpacity
                     onPress={() =>
                       navigation.navigate('DetailRiwayat', {data, dataItems})
-                    }>
+                    }
+                    disabled={loading}>
                     <Text
                       style={[
                         styles.textItemForm,
@@ -372,6 +403,7 @@ export default function LihatDokumenPacking({navigation, route}) {
       <View style={styles.botAction}>
         <BottomActionPC
           textAction={'Qr Code'}
+          disabled={loading}
           onPress={() =>
             navigation.navigate('PrintLabelDokumenPC', {
               data,

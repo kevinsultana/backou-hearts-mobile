@@ -56,8 +56,8 @@ export default function PrintPackagingLabel({navigation, route}) {
 
           const option = {
             width: 100,
-            height: 100,
-            Gap: 5,
+            height: 102,
+            Gap: 1,
             direction: BluetoothTscPrinter.DIRECTION.FORWARD,
             reference: [0, 0],
             tear: BluetoothTscPrinter.TEAR.ON,
@@ -91,9 +91,15 @@ export default function PrintPackagingLabel({navigation, route}) {
     return item.PackingListDocNo;
   });
 
+  const {userPrivilege} = useContext(GlobalContext);
+
+  const privilegePacking = userPrivilege?.menus.find(
+    menu => menu.menu_name === 'PACKING',
+  );
+
   return (
     <SafeAreaView style={{flex: 1, backgroundColor: Globalstyle.whiteColor}}>
-      <HeaderBar onPress={() => navigation.goBack()} />
+      <HeaderBar />
       <View style={{marginTop: wp(5), marginHorizontal: wp(4), flex: 1}}>
         <LabelPreview
           dataImagePrint={handleDataImagePrint}
@@ -107,11 +113,10 @@ export default function PrintPackagingLabel({navigation, route}) {
       <View style={{marginHorizontal: wp(4), marginVertical: wp(3.5)}}>
         <BottomAction
           backBtnTitle="Back to Home"
+          disabled={!privilegePacking.allow_print}
           backBtn={true}
           textAction={'Pilih Printer'}
-          onPressBackBtn={() =>
-            navigation.reset({index: 0, routes: [{name: 'BottomTabNavigator'}]})
-          }
+          onPressBackBtn={() => navigation.popTo('PackingList')}
           onPress={() => {
             setModalPrinterSelect(true);
           }}
@@ -136,9 +141,7 @@ export default function PrintPackagingLabel({navigation, route}) {
           onPressVisible={() => setModalProsesPrint(false)}
           actionBtnTitle={'Selanjutnya'}
           actionBtnTitle2={'Kembali'}
-          onPressConfirm={() =>
-            navigation.reset({index: 0, routes: [{name: 'BottomTabNavigator'}]})
-          }
+          onPressConfirm={() => navigation.popTo('PackingList')}
           onPressBackBtn={() => setModalProsesPrint(false)}
           message={
             'Proses Print QR Code Sedang Berjalan Harap Menunggu Sampai Selesai...'

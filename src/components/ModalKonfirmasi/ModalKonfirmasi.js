@@ -26,7 +26,7 @@ export default function ModalKonfirmasi({
       transparent={true}
       visible={visible}
       onRequestClose={onPressVisible}>
-      <Pressable style={styles.modalBackdrop} onPress={onPressVisible} />
+      <Pressable style={styles.modalBackdrop} />
       <View style={styles.modalContainer}>
         <View
           style={{

@@ -16,6 +16,13 @@ export default function FormInputPacking({
   keyboardType = 'default',
   desc = 'Kg',
   required = true,
+  autoCapitalize = 'sentences',
+  multiLine = false,
+  numberOfLines,
+  textAlignVertical,
+  style,
+  placeholder,
+  placeholderTextColor,
 }) {
   return (
     <View>
@@ -31,42 +38,19 @@ export default function FormInputPacking({
         </Text>
         {required && <Text style={{color: 'red', marginLeft: wp(1)}}>*</Text>}
       </View>
-      <View style={{flexDirection: 'row', alignItems: 'baseline'}}>
-        {/* {datePicker ? (
-          <View style={{borderBottomWidth: 1, width: width}}>
-            <Text
-              style={{
-                fontSize: 12,
-                fontWeight: '700',
-                color: 'black',
-                fontFamily: 'Roboto',
-                marginVertical: 18,
-              }}>
-              {value}
-            </Text>
-          </View>
-        ) : (
-          <TextInput
-          editable={false}
-            value={value}
-            onChangeText={onChangeText}
-            style={{borderBottomWidth: 1, width: width}}
-          />
-        )} */}
+      <View style={{flexDirection: 'row'}}>
         <TextInput
           editable={datePicker ? false : true}
           value={value}
           onChangeText={onChangeText}
-          style={{
-            fontSize: wp(3),
-            fontWeight: '400',
-            fontFamily: 'Roboto',
-            borderBottomWidth: 1,
-            borderColor: Globalstyle.lightGreyColor,
-            width: width,
-            color: 'black',
-          }}
+          autoCapitalize={autoCapitalize}
+          multiline={multiLine}
+          numberOfLines={numberOfLines}
+          textAlignVertical={textAlignVertical}
+          style={[styles.input, {width: width, style}]}
           keyboardType={keyboardType}
+          placeholder={placeholder}
+          placeholderTextColor={placeholderTextColor}
         />
         <Gap width={wp(2.5)} />
         {width === '50%' && (
@@ -76,6 +60,7 @@ export default function FormInputPacking({
               fontWeight: '400',
               color: 'black',
               fontFamily: 'Roboto',
+              textAlignVertical: 'bottom',
             }}>
             {desc}
           </Text>
@@ -85,4 +70,13 @@ export default function FormInputPacking({
   );
 }
 
-const styles = StyleSheet.create({});
+const styles = StyleSheet.create({
+  input: {
+    fontSize: wp(3),
+    fontWeight: '400',
+    fontFamily: 'Roboto',
+    borderBottomWidth: 1,
+    borderColor: Globalstyle.lightGreyColor,
+    color: 'black',
+  },
+});

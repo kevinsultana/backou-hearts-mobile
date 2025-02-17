@@ -11,6 +11,8 @@ export const GlobalProvider = ({children}) => {
   const [userProfile, setUserProfile] = useState([]);
   const [userLogin, setUserLogin] = useState([]);
   const [responApiInsert, setResponApiInsert] = useState(null);
+  const [warehouseAuth, setWarehouseAuth] = useState(null);
+  const [userPrivilege, setUserPrivilege] = useState(null);
 
   return (
     <GlobalContext.Provider
@@ -31,6 +33,10 @@ export const GlobalProvider = ({children}) => {
         setUserLogin,
         responApiInsert,
         setResponApiInsert,
+        warehouseAuth,
+        setWarehouseAuth,
+        userPrivilege,
+        setUserPrivilege,
       }}>
       {children}
     </GlobalContext.Provider>

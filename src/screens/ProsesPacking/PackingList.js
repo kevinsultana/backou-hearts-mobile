@@ -1,5 +1,5 @@
 import {ActivityIndicator, SafeAreaView, StyleSheet, View} from 'react-native';
-import React, {useContext, useEffect, useState} from 'react';
+import React, {useCallback, useContext, useEffect, useState} from 'react';
 import HeaderBar from '../../components/HeaderBar/HeaderBar';
 import SearchBar from '../../components/SearchBar/SearchBar';
 import DataPicker from '../../components/DataPicker/DataPicker';
@@ -20,6 +20,7 @@ import {GlobalContext} from '../../context/GlobalContext';
 import SkeletonLoaderPacking from '../../components/SkeletonLoader/SkeletonLoaderPacking';
 import BaseApi from '../../API/BaseApi';
 import EncryptedStorage from 'react-native-encrypted-storage';
+import {useFocusEffect} from '@react-navigation/native';
 
 export default function PackingList({navigation}) {
   const [modalFilter, setModalFilter] = useState(false);
@@ -134,20 +135,30 @@ export default function PackingList({navigation}) {
     }
   };
 
+  // console.log(JSON.stringify(filteredData, null, 2));
+
   const filterDataByStatus = status => {
     if (status) {
       const filtered = dataPackingList.filter(
-        item => item.Deliverystatus.toLowerCase() === status.toLowerCase(),
+        item => item.Deliverystatus === status,
       );
-      setFilteredData(filtered);
+      setFilteredData(sortDataPackingList(filtered, filterField, filterOption));
     } else {
-      setFilteredData(dataPackingList);
+      setFilteredData(
+        sortDataPackingList(dataPackingList, filterField, filterOption),
+      );
     }
   };
 
-  useEffect(() => {
-    getDataPackingList();
-  }, []);
+  useFocusEffect(
+    useCallback(() => {
+      getDataPackingList();
+      handleRefresh();
+      handleRefreshModal();
+    }, []),
+  );
+
+  // console.log(filterField, filterOption);
 
   useEffect(() => {
     if (filterField && filterOption) {
@@ -198,6 +209,15 @@ export default function PackingList({navigation}) {
 
   const [resetTrigger, setResetTrigger] = useState(0);
   const handleRefresh = () => setResetTrigger(prev => prev + 1);
+  const handleRefreshModal = () => setResetTrigger(prev => prev + 1);
+
+  const {userPrivilege} = useContext(GlobalContext);
+
+  const privilegePacking = userPrivilege?.menus.find(
+    menu => menu.menu_name === 'PACKING',
+  );
+
+  // console.log(JSON.stringify(privilegePacking, null, 2));
 
   return (
     <SafeAreaView style={styles.screen}>
@@ -208,16 +228,24 @@ export default function PackingList({navigation}) {
       <View style={styles.searchBarContainer}>
         <View style={styles.searchBarView}>
           <View style={{width: '45%'}}>
-            <SearchBar value={searchQuery} onChangeText={flterDataBySearch} />
+            <SearchBar
+              editable={loading ? false : true}
+              value={searchQuery}
+              onChangeText={flterDataBySearch}
+            />
           </View>
           <View style={{width: '45%'}}>
             <DataPicker
+              disable={loading ? true : false}
               resetTrigger={resetTrigger}
               onSelectStatus={filterDataByStatus}
             />
           </View>
           <View>
-            <IconFilter onPress={() => setModalFilter(true)} />
+            <IconFilter
+              disabled={loading ? true : false}
+              onPress={() => setModalFilter(true)}
+            />
           </View>
         </View>
       </View>
@@ -229,6 +257,8 @@ export default function PackingList({navigation}) {
           onSelectFilter={handleSelectFilter}
           onPressVisible={() => setModalFilter(false)}
           visible={modalFilter}
+          resetTrigger={resetTrigger}
+          pickListDate={false}
         />
       </View>
 
@@ -242,6 +272,10 @@ export default function PackingList({navigation}) {
           onRefresh={() => {
             getDataPackingList();
             handleRefresh();
+            handleRefreshModal();
+            setFilterField(null);
+            setFilterOption(null);
+            setSearchQuery('');
           }}
           data={filteredData}
           onPressLihat={item =>
@@ -254,9 +288,11 @@ export default function PackingList({navigation}) {
       </View>
 
       {/* footer action */}
-      <View style={styles.btnAction}>
-        <PackingBtn onPress={() => navigation.navigate('PickingList')} />
-      </View>
+      {privilegePacking.allow_create === false ? null : (
+        <View style={styles.btnAction}>
+          <PackingBtn onPress={() => navigation.navigate('PickingList')} />
+        </View>
+      )}
     </SafeAreaView>
   );
 }

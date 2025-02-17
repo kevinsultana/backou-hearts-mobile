@@ -1,4 +1,5 @@
 import {
+  Alert,
   FlatList,
   Pressable,
   StyleSheet,
@@ -21,6 +22,7 @@ import APIURL from '../../API/APIURL';
 import APIHeaders from '../../API/APIHeaders';
 import {isAxiosError} from 'axios';
 import {GlobalContext} from '../../context/GlobalContext';
+import Toast from 'react-native-toast-message';
 
 export default function DataPacking({
   dataPackingItem,
@@ -35,7 +37,9 @@ export default function DataPacking({
 
   const {userProfile} = useContext(GlobalContext);
 
-  const [collapseStates, setCollapseStates] = useState({});
+  // const [collapseStates, setCollapseStates] = useState({});
+  const [collapseStates, setCollapseStates] = useState({0: true});
+
   const [dataInputs, setDataInputs] = useState(
     dataPackingItem.reduce((acc, item, index) => {
       acc = {...acc, [index]: {item}};
@@ -95,7 +99,7 @@ export default function DataPacking({
   const metodePengiriman = [
     // {label: 'Pilih Pengiriman', value: ''},
     {label: 'Delivery', value: 'Delivery'},
-    {label: 'Pickup', value: 'Self Pick Up'},
+    {label: 'Self Pick Up', value: 'Self Pick Up'},
   ];
 
   const getExpedisi = async () => {
@@ -153,11 +157,36 @@ export default function DataPacking({
         NomorKontak: pickingSummaryData?.[0]?.DeliveryContactNo || '',
         AlamatPengiriman: pickingSummaryData?.[0]?.DeliveryAddress || '',
         AlamatPengirim: pickingSummaryData?.[0]?.WhAddress || '',
+        Berat: '0.00',
       };
       return acc;
     }, {});
     setDataInputs(initialDataInputs);
   }, []);
+
+  const handleBeratChange = (value, index) => {
+    // Hanya izinkan angka dan titik
+    let sanitizedValue = value.replace(/[^0-9.]/g, '');
+
+    // Jika ada lebih dari satu titik, hanya izinkan titik pertama
+    const parts = sanitizedValue.split('.');
+    if (parts.length > 2) {
+      sanitizedValue = parts[0] + '.' + parts[1];
+    }
+
+    // Batasi dua angka di belakang koma jika ada titik
+    if (sanitizedValue.indexOf('.') !== -1) {
+      const [integerPart, decimalPart] = sanitizedValue.split('.');
+      sanitizedValue = integerPart + '.' + decimalPart.slice(0, 2);
+    }
+
+    // // Jika input kosong, kamu bisa mengatur ulang ke "0.00"
+    // if (sanitizedValue === '') {
+    //   sanitizedValue = '0.00';
+    // }
+
+    handleInputChange(index, 'Berat', sanitizedValue);
+  };
 
   const copyDataFromFirstPacking = index => {
     if (index > 0 && dataPackingItem[0]) {
@@ -176,6 +205,8 @@ export default function DataPacking({
       });
     }
   };
+
+  const isVisibleSave = dataPackingItem.length > 1;
 
   const renderItem = ({item, index}) => {
     const date = new Date();
@@ -242,16 +273,24 @@ export default function DataPacking({
                   padding: wp(2),
                   borderRadius: wp(2),
                   marginBottom: wp(4),
-                  width: wp(20),
+                  width: wp(35),
                   flexDirection: 'row',
+                  alignItems: 'center',
                 }}
                 onPress={() => copyDataFromFirstPacking(index)}>
                 <FontistoIcon
                   name="checkbox-active"
-                  size={wp(5)}
+                  size={wp(3)}
                   color="white"
                 />
-                <Text style={{color: 'white', marginLeft: wp(1.5)}}>Copy</Text>
+                <Text
+                  style={{
+                    color: 'white',
+                    marginLeft: wp(1.5),
+                    fontSize: wp(3),
+                  }}>
+                  Salin dari packing 1
+                </Text>
               </TouchableOpacity>
             )}
             {/* dibuat oleh tanggal */}
@@ -263,13 +302,21 @@ export default function DataPacking({
               }}>
               <View style={{flex: 2}}>
                 <Text style={styles.textItemForm}>Di Buat Oleh</Text>
-                <Text style={[styles.textItemForm, {fontWeight: '700'}]}>
-                  {userProfile[0]?.ChangeUserName}
+                <Text
+                  style={[
+                    styles.textItemForm,
+                    {fontWeight: '700', width: wp(45)},
+                  ]}>
+                  {userProfile[0]?.EmployeeName}
                 </Text>
               </View>
               <View style={{flex: 1.3}}>
                 <Text style={styles.textItemForm}>Tanggal Packing</Text>
-                <Text style={[styles.textItemForm, {fontWeight: '700'}]}>
+                <Text
+                  style={[
+                    styles.textItemForm,
+                    {fontWeight: '700', width: wp(30)},
+                  ]}>
                   {formattedDate}
                 </Text>
               </View>
@@ -343,7 +390,9 @@ export default function DataPacking({
                       fontWeight: '400',
                       fontFamily: 'Roboto',
                     }}
-                    placeholder="Pilih Expedisi"
+                    placeholder={
+                      expedisi.length === 0 ? 'Loading...' : 'Pilih Expedisi'
+                    }
                     placeholderStyle={{
                       color: 'black',
                       fontSize: wp(3),
@@ -354,6 +403,16 @@ export default function DataPacking({
                       label: item.ExpeditionName,
                       value: item.ExpeditionCode,
                     }))}
+                    search
+                    searchPlaceholder="Cari Expedisi"
+                    searchPlaceholderTextColor={
+                      Globalstyle.placeholderTextColor
+                    }
+                    inputSearchStyle={{
+                      backgroundColor: Globalstyle.lightWhiteColor,
+                      color: 'black',
+                      fontSize: wp(3),
+                    }}
                     labelField="label"
                     valueField="value"
                     value={inputData.ExpedisiCode}
@@ -372,47 +431,89 @@ export default function DataPacking({
             <View style={{marginBottom: 16}}>
               <FormInputPacking
                 title={'Nama Kontak'}
+                autoCapitalize="words"
                 value={inputData.NamaKontak}
-                onChangeText={value =>
-                  handleInputChange(index, 'NamaKontak', value)
-                }
+                onChangeText={value => {
+                  const onlyLetters = value.replace(/[^a-zA-Z\s]/g, ''); // Hanya huruf dan spasi
+
+                  if (onlyLetters.length > 30) {
+                    Toast.show({
+                      type: 'error',
+                      text1: 'Nama Kontak tidak boleh lebih dari 30 karakter',
+                    });
+                  }
+                  const limitedValue = onlyLetters.slice(0, 30); // Batasi maksimal 30 karakter
+                  handleInputChange(index, 'NamaKontak', limitedValue);
+                }}
               />
             </View>
             <View style={{marginBottom: wp(4)}}>
               <FormInputPacking
                 title={'Nomor Kontak'}
                 value={inputData.NomorKontak}
-                onChangeText={value =>
-                  handleInputChange(index, 'NomorKontak', value)
+                keyboardType="phone-pad"
+                onChangeText={value => {
+                  const onlyNumbers = value.replace(/[^0-9]/g, ''); // Hanya angka
+
+                  // Jika user mulai mengetik, validasi angka pertama dan kedua
+                  if (onlyNumbers.length >= 2 && !/^08/.test(onlyNumbers)) {
+                    Toast.show({
+                      type: 'error',
+                      text1: 'Nomor Kontak harus dimulai dengan 08',
+                    });
+                    return;
+                  }
+
+                  // Validasi panjang nomor hanya jika pengguna telah mengetik lebih banyak
+                  if (onlyNumbers.length > 13) {
+                    Toast.show({
+                      type: 'error',
+                      text1: 'Nomor Kontak tidak boleh lebih dari 13 karakter',
+                    });
+                  }
+
+                  const limitedValue = onlyNumbers.slice(0, 13); // Batasi maksimal 13 karakter
+
+                  // Update state jika valid
+                  handleInputChange(index, 'NomorKontak', limitedValue);
+                }}
+                style={
+                  inputData.NomorKontak && inputData.NomorKontak.length < 10
+                    ? {borderBottomColor: 'red'}
+                    : {borderBottomColor: Globalstyle.lightGreyColor}
                 }
               />
             </View>
             <View
               style={{
                 marginBottom: wp(4),
-                flexDirection: 'row',
-                alignItems: 'flex-end',
               }}>
-              <FormInputPacking
-                title={'Tanggal Pengiriman'}
-                width="90%"
-                datePicker={true}
-                value={inputData.TanggalPengiriman}
-                onChangeText={value =>
-                  handleInputChange(index, 'TanggalPengiriman', value)
-                }
-              />
-              <TouchableOpacity onPress={() => showDatePicker(index)}>
-                <Icon
-                  name="calendar-sharp"
-                  size={wp(5)}
-                  color={Globalstyle.greyColor}
+              <Pressable
+                onPress={() => showDatePicker(index)}
+                style={{flexDirection: 'row', alignItems: 'flex-end'}}>
+                <FormInputPacking
+                  title={'Tanggal Pengiriman'}
+                  width="90%"
+                  datePicker={true}
+                  value={inputData.TanggalPengiriman}
+                  onChangeText={value =>
+                    handleInputChange(index, 'TanggalPengiriman', value)
+                  }
                 />
-              </TouchableOpacity>
+                <TouchableOpacity onPress={() => showDatePicker(index)}>
+                  <Icon
+                    name="calendar-sharp"
+                    size={wp(5)}
+                    color={Globalstyle.greyColor}
+                  />
+                </TouchableOpacity>
+              </Pressable>
             </View>
             <View style={{marginBottom: wp(4)}}>
               <FormInputPacking
                 title={'Alamat Pengiriman'}
+                multiline={true}
+                textAlignVertical={'top'}
                 value={inputData.AlamatPengiriman}
                 onChangeText={value =>
                   handleInputChange(index, 'AlamatPengiriman', value)
@@ -426,7 +527,7 @@ export default function DataPacking({
                 required={false}
                 width="50%"
                 value={inputData.Berat}
-                onChangeText={value => handleInputChange(index, 'Berat', value)}
+                onChangeText={value => handleBeratChange(value, index)}
               />
               {inputData.MetodePengiriman === 'Delivery' && (
                 <FormInputPacking
@@ -462,9 +563,12 @@ export default function DataPacking({
         )}
 
         {/* action Btn */}
-        {isCollapsed && (
+        {isCollapsed && isVisibleSave && (
           <View style={{marginVertical: wp(5)}}>
-            <TouchableOpacity onPress={() => toggleCollapse(index)}>
+            <TouchableOpacity
+              onPress={() => {
+                toggleCollapse(index), toggleCollapse(index + 1);
+              }}>
               <Text
                 style={{
                   fontSize: wp(3),
@@ -485,6 +589,7 @@ export default function DataPacking({
     <View>
       <FlatList
         showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
         data={dataPackingItem}
         renderItem={renderItem}
       />

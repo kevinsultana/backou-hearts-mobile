@@ -156,6 +156,26 @@ export default function ModalCamera({visible, onPressVisible, scannedData}) {
                   height: wp(80),
                 }}
               />
+              <View style={{alignSelf: 'center', marginTop: wp(72)}}>
+                <TouchableOpacity
+                  onPress={onPressVisible}
+                  style={{
+                    backgroundColor: Globalstyle.redColor,
+                    paddingHorizontal: wp(25),
+                    paddingVertical: wp(3),
+                    borderRadius: wp(5),
+                  }}>
+                  <Text
+                    style={{
+                      color: 'white',
+                      fontFamily: 'Roboto',
+                      fontSize: wp(4),
+                      fontWeight: '700',
+                    }}>
+                    Kembali
+                  </Text>
+                </TouchableOpacity>
+              </View>
             </View>
           </View>
         )}

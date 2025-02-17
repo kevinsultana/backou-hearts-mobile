@@ -23,6 +23,7 @@ import ViewShot from 'react-native-view-shot';
 import RNFS from 'react-native-fs';
 import {CameraRoll} from '@react-native-camera-roll/camera-roll';
 import ImageResizer from 'react-native-image-resizer';
+import SHA256 from 'crypto-js/sha256';
 
 export default function LabelPreviewPC({
   data,
@@ -32,10 +33,10 @@ export default function LabelPreviewPC({
 }) {
   //   console.log(data);
   const flatlistData = [data];
-  //   console.log(JSON.stringify(flatlistData, null, 2));
+  // console.log(JSON.stringify(flatlistData, null, 2));
   const itemCount = dataItems.length;
   const totalQty = dataItems.reduce(
-    (total, item) => total + Math.floor(item.QtyPack),
+    (total, item) => total + parseFloat(item.QtyPack),
     0,
   );
   // console.log(totalQty);
@@ -88,6 +89,8 @@ export default function LabelPreviewPC({
     const options = {year: 'numeric', month: 'long', day: 'numeric'};
     const formattedDate = tanggal.toLocaleDateString('id-ID', options);
 
+    // const packlistdocno = SHA256(item.PackListDocNo).toString();
+    // console.log('packlistdocno', packlistdocno);
     return (
       <View
         style={{
@@ -137,15 +140,12 @@ export default function LabelPreviewPC({
             borderColor: Globalstyle.borderColor,
           }}
         />
-        {/* <Image
-          source={{uri: `data:image/png;base64,${Base64Image}`}}
-          style={{width: wp(90), height: hp(50), resizeMode: 'contain'}}
-        /> */}
         <ViewShot
           ref={ref => {
-            if (ref) viewRef.current[index] = ref; // Simpan referensi jika ada
+            if (ref) viewRef.current[index] = ref;
           }}
-          style={{paddingHorizontal: wp(3.5), backgroundColor: 'white'}}>
+          style={{paddingHorizontal: wp(3.5), backgroundColor: 'white'}}
+          options={{format: 'png', quality: 1}}>
           <View
             style={{
               marginVertical: wp(4),
@@ -190,7 +190,8 @@ export default function LabelPreviewPC({
                     color: 'black',
                   }}>
                   {/* {WhAddress} */}
-                  {item.CompAddress1} {item.CompAddress2} {item.CompAddress3}
+                  {/* {item.CompAddress1} {item.CompAddress2} {item.CompAddress3} */}
+                  {item.DlvrAddr}
                 </Text>
               </View>
 
@@ -199,9 +200,10 @@ export default function LabelPreviewPC({
                 <Image
                   source={require('../../assets/LogoLabelHino.png')}
                   style={{
-                    width: wp(22),
-                    height: wp(4),
-                    resizeMode: 'cover',
+                    marginLeft: wp(0.5),
+                    width: wp(24),
+                    height: wp(5),
+                    resizeMode: 'contain',
                   }}
                 />
               </View>
@@ -265,7 +267,9 @@ export default function LabelPreviewPC({
                   </Text>
                   <View style={{marginVertical: wp(2)}}>
                     <QRCode
-                      value={item.PackListDocNo}
+                      value={`https://grading.unotek.co.id/form-code-document/${encodeURIComponent(
+                        item.PackListDocNo,
+                      )}/${item.CompanyCode}/${item.DealerRepCode}`}
                       size={wp(18)}
                       color="black"
                       backgroundColor="white"
@@ -292,7 +296,8 @@ export default function LabelPreviewPC({
                 <View
                   style={{
                     flexDirection: 'row',
-                    height: wp(14),
+                    height: item.DeliveryWeight === '0.00' ? wp(7) : wp(14),
+                    width: wp(35),
                   }}>
                   <View
                     style={{
@@ -300,7 +305,9 @@ export default function LabelPreviewPC({
                       marginLeft: wp(3),
                       justifyContent: 'space-between',
                     }}>
-                    <Text style={styles.textDescHeader}>Berat</Text>
+                    {item.DeliveryWeight !== '0.00' && (
+                      <Text style={styles.textDescHeader}>Berat</Text>
+                    )}
                     <Text style={styles.textDescHeader}>Total Item</Text>
                     <Text style={styles.textDescHeader}>Total Qty</Text>
                   </View>
@@ -310,7 +317,9 @@ export default function LabelPreviewPC({
                       marginLeft: wp(2),
                       justifyContent: 'space-between',
                     }}>
-                    <Text style={styles.textDescDetail}>:</Text>
+                    {item.DeliveryWeight !== '0.00' && (
+                      <Text style={styles.textDescDetail}>:</Text>
+                    )}
                     <Text style={styles.textDescDetail}>:</Text>
                     <Text style={styles.textDescDetail}>:</Text>
                   </View>
@@ -320,14 +329,16 @@ export default function LabelPreviewPC({
                       marginLeft: wp(2),
                       justifyContent: 'space-between',
                     }}>
-                    <Text style={styles.textDescDetail}>
-                      {item.DeliveryWeight} Kg
-                    </Text>
+                    {item.DeliveryWeight !== '0.00' && (
+                      <Text style={styles.textDescDetail}>
+                        {item.DeliveryWeight} Kg
+                      </Text>
+                    )}
                     <Text style={styles.textDescDetail}>{itemCount} Item</Text>
                     <Text style={styles.textDescDetail}>{totalQty} pcs</Text>
                   </View>
                 </View>
-                <View style={{marginHorizontal: wp(10)}}>
+                <View style={{marginLeft: wp(3)}}>
                   <Barcode
                     maxWidth={wp(43.5)}
                     height={wp(10.5)}

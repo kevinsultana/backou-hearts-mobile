@@ -1,3 +1,5 @@
+// DataKonsolidasiItem.js
+import React, {useState} from 'react';
 import {
   FlatList,
   Image,
@@ -7,184 +9,163 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import React, {useState} from 'react';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
 import Globalstyle from '../../style/globalstyle';
+import Gap from '../Gap';
 
-export default function DataKonsolidasiItem(data) {
-  const [showMenu, setShowMenu] = useState(null); // Menyimpan state menu per item
-  const [selectedItem, setSelectedItem] = useState(null); // Menyimpan item yang dipilih
+export default function DataKonsolidasiItem({
+  data,
+  onEditGroup,
+  onDeleteGroup,
+}) {
+  const [showMenu, setShowMenu] = useState(null);
+  const [selectedGroupIndex, setSelectedGroupIndex] = useState(null);
 
-  // console.log(JSON.stringify(data, null, 2));
-
-  const handleShowMenu = (item, index) => {
-    setSelectedItem(item); // Menyimpan item yang dipilih
-    setShowMenu(index); // Menampilkan menu berdasarkan index
+  const handleShowMenu = index => {
+    setSelectedGroupIndex(index);
+    setShowMenu(index);
   };
 
   const handleCloseMenu = () => {
-    setShowMenu(null); // Menutup menu
+    setShowMenu(null);
   };
 
   const handleEdit = () => {
-    console.log('Edit:', selectedItem); // Handle edit
-    handleCloseMenu(); // Menutup menu setelah edit
+    if (onEditGroup && selectedGroupIndex !== null) {
+      onEditGroup(selectedGroupIndex);
+    }
+    handleCloseMenu();
   };
 
   const handleDelete = () => {
-    console.log('Delete:', JSON.stringify(selectedItem, null, 2)); // Handle delete
-    handleCloseMenu(); // Menutup menu setelah delete
+    if (onDeleteGroup && selectedGroupIndex !== null) {
+      onDeleteGroup(selectedGroupIndex);
+    }
+    handleCloseMenu();
   };
 
-  const deleteThis = (item, index) => {
-    // data.filter(item => item);
-    console.log(item, index);
-  };
-  const renderItem = ({item, index}) => {
-    // console.log('item', JSON.stringify(item, null, 2));
-    const totalPacked = item.reduce((total, item) => total + item.Qty, 0);
+  // Agregasi data di dalam setiap grup (array) berdasarkan ItemCode dan ItemName
+  const renderGroup = ({item, index}) => {
+    // "item" adalah satu grup packing (array of objek)
+    const aggregated = item.reduce((acc, curr) => {
+      const key = `${curr.ItemCode}-${curr.ItemName}`;
+      if (!acc[key]) {
+        acc[key] = {
+          ...curr,
+          Qty: Number(curr.Qty),
+        };
+      } else {
+        acc[key].Qty += Number(curr.Qty);
+      }
+      return acc;
+    }, {});
+    const aggregatedItems = Object.values(aggregated);
+    const totalQty = aggregatedItems.reduce(
+      (sum, item) => sum + Number(item.Qty),
+      0,
+    );
+    const isLocked = aggregatedItems.every(item => item.locked);
+
     return (
-      <View
-        style={{
-          marginVertical: wp(2),
-          borderWidth: wp(0.25),
-          borderRadius: wp(2.5),
-          borderColor: Globalstyle.borderColor,
-        }}>
-        <View
-          style={{
-            flexDirection: 'row',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            borderBottomWidth: wp(0.25),
-            borderColor: Globalstyle.borderColor,
-            padding: wp(3),
-            backgroundColor: Globalstyle.lightWhiteColor,
-            borderEndStartRadius: wp(2.5),
-            borderTopStartRadius: wp(2.5),
-          }}>
+      <View key={index} style={styles.groupContainer}>
+        <View style={styles.groupHeader}>
           <View>
-            <Text
-              style={{fontSize: wp(3.5), fontWeight: '700', color: 'black'}}>
-              Packing {index + 1}
-            </Text>
-            <Text style={styles.textDesc}>Total {totalPacked} Item</Text>
+            <Text style={styles.groupTitle}>Packing {index + 1}</Text>
+            <Text style={styles.groupDesc}>Total {totalQty} Item</Text>
           </View>
-          <TouchableOpacity onPress={() => handleShowMenu(item, index)}>
-            <Icon name="dots-vertical" color="black" size={wp(6)} />
-          </TouchableOpacity>
+          {!isLocked && (
+            <TouchableOpacity onPress={() => handleShowMenu(index)}>
+              <Icon name="dots-vertical" color="black" size={wp(6)} />
+            </TouchableOpacity>
+          )}
         </View>
-
-        {/* Menampilkan menu pilihan edit dan delete jika showMenu sesuai */}
-        {showMenu === index && (
-          <View style={styles.menu}>
-            <TouchableOpacity onPress={handleEdit} style={styles.menuItem}>
-              <Text style={styles.menuText}>Edit</Text>
-            </TouchableOpacity>
-            <TouchableOpacity onPress={handleDelete} style={styles.menuItem}>
-              <Text style={[styles.menuText, {color: Globalstyle.redColor}]}>
-                Delete
-              </Text>
-            </TouchableOpacity>
-          </View>
-        )}
-        {showMenu === index && (
-          <Pressable style={styles.menuBackdrop} onPress={handleCloseMenu} />
-        )}
-
-        <View>
-          {item.map((item, index) => (
-            <View
-              key={index}
-              style={{
-                flexDirection: 'row',
-                justifyContent: 'space-between',
-                paddingVertical: wp(3),
-                borderTopWidth: index === 0 ? 0 : wp(0.25),
-                borderColor: Globalstyle.borderColor,
-                marginHorizontal: wp(3),
-              }}>
-              <View>
-                <Text
-                  style={{
-                    fontSize: wp(3.5),
-                    fontWeight: '700',
-                    color: 'black',
-                  }}>
-                  {item.ItemCode}
-                </Text>
-                <Text style={styles.textDesc}>{item.ItemName}</Text>
-                <Text style={styles.textDesc}>{item.Qty} Qty</Text>
-              </View>
-              <TouchableOpacity onPress={() => deleteThis(item, index)}>
-                <Text
-                  style={{
-                    fontSize: wp(3),
-                    fontWeight: '400',
-                    color: Globalstyle.redColor,
-                  }}>
+        {showMenu === index && !isLocked && (
+          <>
+            <Pressable style={styles.menuBackdrop} onPress={handleCloseMenu} />
+            <View style={styles.menu}>
+              <TouchableOpacity onPress={handleEdit} style={styles.menuItem}>
+                <Text style={styles.menuText}>Edit</Text>
+              </TouchableOpacity>
+              <TouchableOpacity onPress={handleDelete} style={styles.menuItem}>
+                <Text style={[styles.menuText, {color: Globalstyle.redColor}]}>
                   Delete
                 </Text>
               </TouchableOpacity>
+            </View>
+          </>
+        )}
+        <View>
+          {aggregatedItems.map((aggItem, aggIndex) => (
+            <View key={aggIndex} style={styles.itemContainer}>
+              <View>
+                <Text style={styles.itemCode}>{aggItem.ItemCode}</Text>
+                <Text style={styles.textDesc}>{aggItem.ItemName}</Text>
+                <Text style={styles.textDesc}>{aggItem.Qty} Qty</Text>
+              </View>
             </View>
           ))}
         </View>
       </View>
     );
   };
-  const ListEmptyComponent = () => {
-    return (
-      <View
-        style={{
-          alignItems: 'center',
-          //   marginTop: 166,
-          justifyContent: 'center',
-          height: hp(66),
-        }}>
-        <Image
-          source={require('../../assets/empty.png')}
-          style={{
-            width: wp(50),
-            height: hp(20),
-            resizeMode: 'cover',
-          }}
-        />
-        <Text
-          style={{
-            fontSize: hp(1.6),
-            fontFamily: 'Roboto',
-            textAlign: 'center',
-          }}>
-          Data Belum Tersedia,
-        </Text>
-        <Text
-          style={{
-            fontSize: hp(1.6),
-            fontFamily: 'Roboto',
-            textAlign: 'center',
-          }}>
-          Silakan Buat Konsolidasi Item Packing Terlebih Dahulu
-        </Text>
-      </View>
-    );
-  };
+
+  const ListEmptyComponent = () => (
+    <View style={styles.emptyContainer}>
+      <Image
+        source={require('../../assets/empty.png')}
+        style={styles.emptyImage}
+      />
+      <Text style={styles.emptyText}>Data Belum Tersedia,</Text>
+      <Text style={styles.emptyText}>
+        Silakan Buat Konsolidasi Item Packing Terlebih Dahulu
+      </Text>
+    </View>
+  );
 
   return (
-    <FlatList
-      showsVerticalScrollIndicator={false}
-      data={data.data}
-      renderItem={renderItem}
-      ListEmptyComponent={ListEmptyComponent}
-    />
+    <View>
+      <FlatList
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
+        data={data}
+        renderItem={renderGroup}
+        keyExtractor={(item, index) => `group-${index}`}
+        ListEmptyComponent={ListEmptyComponent}
+        ListFooterComponent={() => <Gap height={wp(20)} />}
+      />
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  textDesc: {
+  groupContainer: {
+    marginVertical: wp(2),
+    borderWidth: wp(0.25),
+    borderRadius: wp(2.5),
+    borderColor: Globalstyle.borderColor,
+    marginHorizontal: wp(2),
+  },
+  groupHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    borderBottomWidth: wp(0.25),
+    borderColor: Globalstyle.borderColor,
+    padding: wp(3),
+    backgroundColor: Globalstyle.lightWhiteColor,
+    borderEndStartRadius: wp(2.5),
+    borderTopStartRadius: wp(2.5),
+  },
+  groupTitle: {
+    fontSize: wp(3.5),
+    fontWeight: '700',
+    color: 'black',
+  },
+  groupDesc: {
     fontSize: wp(3),
     fontWeight: '400',
     fontFamily: 'Roboto',
@@ -216,7 +197,45 @@ const styles = StyleSheet.create({
   },
   menuBackdrop: {
     position: 'absolute',
+    top: 0,
+    left: 0,
     width: '100%',
     height: '100%',
+    zIndex: 0,
+  },
+  itemContainer: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    paddingVertical: wp(3),
+    borderTopWidth: wp(0.25),
+    borderColor: Globalstyle.borderColor,
+    marginHorizontal: wp(3),
+  },
+  itemCode: {
+    fontSize: wp(3.5),
+    fontWeight: '700',
+    color: 'black',
+  },
+  textDesc: {
+    fontSize: wp(3),
+    fontWeight: '400',
+    fontFamily: 'Roboto',
+    color: Globalstyle.blackColor,
+    marginTop: wp(2),
+  },
+  emptyContainer: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    height: hp(66),
+  },
+  emptyImage: {
+    width: wp(50),
+    height: hp(20),
+    resizeMode: 'cover',
+  },
+  emptyText: {
+    fontSize: hp(1.6),
+    fontFamily: 'Roboto',
+    textAlign: 'center',
   },
 });

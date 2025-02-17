@@ -24,7 +24,7 @@ export default function Profile({navigation}) {
   const logout = async () => {
     try {
       await EncryptedStorage.removeItem('token');
-      await EncryptedStorage.removeItem('userAuth');
+      await EncryptedStorage.removeItem('userLoginInfo');
       navigation.reset({
         index: 0,
         routes: [{name: 'Login'}], // Mengatur ulang ke layar Login

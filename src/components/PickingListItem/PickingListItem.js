@@ -1,6 +1,7 @@
 import {
   Alert,
   FlatList,
+  Pressable,
   StyleSheet,
   Text,
   TouchableOpacity,
@@ -14,6 +15,8 @@ import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
+import Toast from 'react-native-toast-message';
+import {Image} from 'react-native-svg';
 
 export default function PickingListItem({
   data,
@@ -30,7 +33,6 @@ export default function PickingListItem({
       Math.floor(item.TotalReturnQty);
     return quantity > 0;
   });
-
   const [activeSoDocNo, setActiveSoDocNo] = useState(null);
 
   const renderItem = ({item, index}) => {
@@ -62,11 +64,11 @@ export default function PickingListItem({
           setActiveSoDocNo(item.SoDocNo);
           onCheckItem(item.PickingListDocNo);
         } else {
-          Alert.alert(
-            'Peringatan',
-            'Silahkan Pilih Dokumeng Picking List Dengan Nomer SO Yang Sama',
-            [{text: 'OK'}],
-          );
+          Toast.show({
+            type: 'error',
+            text1: 'Validasi Gagal',
+            text2: 'Nomor Picking List harus berasal dari Nomor SO yang sama',
+          });
         }
       }
     };
@@ -81,65 +83,83 @@ export default function PickingListItem({
           borderRadius: wp(2.5),
           borderColor: Globalstyle.borderColor,
         }}>
-        <View
-          style={{
-            flexDirection: 'row',
-            alignItems: 'center',
-            margin: wp(3),
-          }}>
-          <Checkbox
-            disabled={formattedQuantity === 0}
-            color={Globalstyle.redColor}
-            status={
-              checkedItems.includes(item.PickingListDocNo)
-                ? 'checked'
-                : 'unchecked'
-            }
-            onPress={handleCheckBoxPress}
-          />
-          <View style={{flex: 1, marginLeft: wp(3)}}>
-            <View
-              style={{
-                flexDirection: 'row',
-                justifyContent: 'space-between',
-                marginBottom: wp(3),
-              }}>
-              <Text style={styles.textOrderNumber}>
-                {item.PickingListDocNo}
-              </Text>
-              <Text
+        <TouchableOpacity onPress={() => handleCheckBoxPress()}>
+          <View
+            style={{
+              flexDirection: 'row',
+              alignItems: 'center',
+              margin: wp(3),
+            }}>
+            <Checkbox
+              disabled={formattedQuantity === 0}
+              color={Globalstyle.redColor}
+              status={
+                checkedItems.includes(item.PickingListDocNo)
+                  ? 'checked'
+                  : 'unchecked'
+              }
+              onPress={handleCheckBoxPress}
+            />
+            <View style={{flex: 1, marginLeft: wp(3)}}>
+              <View
                 style={{
-                  fontSize: wp(3),
-                  fontFamily: 'Roboto',
-                  fontWeight: '400',
-                  color: Globalstyle.placeholderTextColor,
+                  flexDirection: 'row',
+                  justifyContent: 'space-between',
+                  marginBottom: wp(3),
                 }}>
-                {formattedDate}
-              </Text>
-            </View>
+                <Text style={styles.textOrderNumber}>
+                  {item.PickingListDocNo}
+                </Text>
+                <Text
+                  style={{
+                    fontSize: wp(3),
+                    fontFamily: 'Roboto',
+                    fontWeight: '400',
+                    color: Globalstyle.placeholderTextColor,
+                  }}>
+                  {formattedDate}
+                </Text>
+              </View>
 
-            <View style={styles.detailContainer}>
-              <Text style={styles.textCustomer}>
-                {item.TransactionName} - {item.CustomerName}
-              </Text>
-              <Text style={styles.textDate}>{item.TotalPickingLine} Item</Text>
-            </View>
-            <View
-              style={{
-                flexDirection: 'row',
-                justifyContent: 'space-between',
-                marginTop: wp(2),
-              }}>
-              <Text style={styles.textDate}>
-                {item.WhCode} - {item.SoDocNo}
-              </Text>
-              <Text style={styles.textDate}>{formattedQuantity} Quantity</Text>
+              <View style={styles.detailContainer}>
+                <Text style={styles.textCustomer}>
+                  {item.TransactionName} - {item.CustomerName}
+                </Text>
+                <Text style={styles.textDate}>
+                  {item.TotalPickingLine} Item
+                </Text>
+              </View>
+              <View
+                style={{
+                  flexDirection: 'row',
+                  justifyContent: 'space-between',
+                  marginTop: wp(2),
+                }}>
+                <Text style={styles.textDate}>
+                  {item.WhCode} - {item.SoDocNo}
+                </Text>
+                <Text style={styles.textDate}>{formattedQuantity} Qty</Text>
+              </View>
             </View>
           </View>
-        </View>
+        </TouchableOpacity>
       </View>
     );
   };
+
+  const ListEmptyComponent = () => (
+    <View style={styles.emptyContainer}>
+      <Image
+        source={require('../../assets/empty.png')}
+        style={styles.emptyImage}
+      />
+      <Text style={styles.emptyText}>Data Belum Tersedia</Text>
+      <Text style={styles.emptyText}>
+        Silakan Buat Picking List Terlebih Dahulu
+      </Text>
+    </View>
+  );
+
   return (
     <View>
       <FlatList
@@ -151,19 +171,37 @@ export default function PickingListItem({
         keyExtractor={(item, index) => `${item.PackingListSysNo}- ${index}`}
         refreshing={false}
         onRefresh={onRefresh}
+        ListEmptyComponent={ListEmptyComponent}
       />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
+  emptyContainer: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    height: hp(66),
+    // backgroundColor: 'red',
+  },
+  emptyImage: {
+    width: wp(50),
+    height: hp(20),
+    resizeMode: 'cover',
+  },
+  emptyText: {
+    fontSize: hp(1.6),
+    fontFamily: 'Roboto',
+    textAlign: 'center',
+    color: Globalstyle.blackColor,
+  },
   textCustomer: {
     fontSize: wp(3),
     fontFamily: 'Roboto',
     fontWeight: '400',
     color: Globalstyle.blackColor,
-    flex: 1,
     marginRight: wp(3),
+    width: wp(50),
   },
   detailContainer: {
     flexDirection: 'row',

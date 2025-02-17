@@ -25,6 +25,7 @@ import {CameraRoll} from '@react-native-camera-roll/camera-roll';
 import ImageResizer from 'react-native-image-resizer';
 import {GlobalContext} from '../../context/GlobalContext';
 import Toast from 'react-native-toast-message';
+import SHA256 from 'crypto-js/sha256';
 
 export default function LabelPreview({
   processPackingData,
@@ -33,7 +34,7 @@ export default function LabelPreview({
   saveImage,
   dataImagePrint,
   completedData,
-  newPackListDocNo = '----------',
+  newPackListDocNo = '---------------',
 }) {
   // const {CompanyName, CompAddress1, CompAddress2, CompAddress3} =
   //   packingSummaryData[0];
@@ -46,6 +47,14 @@ export default function LabelPreview({
   // );
 
   // console.log(JSON.stringify(processPackingData, null, 2));
+
+  const {userPrivilege} = useContext(GlobalContext);
+
+  const privilegePacking = userPrivilege?.menus.find(
+    menu => menu.menu_name === 'PACKING',
+  );
+
+  // console.log('privilegePacking', privilegePacking.allow_download);
 
   const {TransactionName, CustomerName, CompanyName, WhAddress, SoDocNo} =
     pickingSummaryData[0];
@@ -72,6 +81,9 @@ export default function LabelPreview({
   }, [Base64Image]);
 
   const viewRef = useRef([]);
+
+  const {userProfile} = useContext(GlobalContext);
+  // console.log(JSON.stringify(userProfile, null, 2));
 
   const captureAllViews = async () => {
     try {
@@ -149,16 +161,27 @@ export default function LabelPreview({
   // const responApiInsert = useContext(GlobalContext);
   // console.log(responApiInsert.packingListSummary[0].PackListDocNo);
   // const newPackListDocNo = responApiInsert.packingListSummary[0].PackListDocNo;
+  // console.log(JSON.stringify(dataFlatlist, null, 2));
   const renderItem = ({item, index}) => {
-    const tanggal = new Date(item.TanggalPengiriman);
     const options = {year: 'numeric', month: 'long', day: 'numeric'};
-    const formattedDate = tanggal.toLocaleDateString('id-ID', options);
+    const todaysDate = new Date().toLocaleDateString('id-ID', options);
 
-    const datalength = item.ItemPacked.length;
-    // console.log('datalength', datalength);
+    const aggregatedItems = Object.values(
+      item.ItemPacked.reduce((acc, curr) => {
+        const key = `${curr.ItemCode}-${curr.ItemName}`;
+        if (!acc[key]) {
+          acc[key] = {...curr, Qty: Number(curr.Qty)};
+        } else {
+          acc[key].Qty += Number(curr.Qty);
+        }
+        return acc;
+      }, {}),
+    );
 
-    const TotalPacked = item.ItemPacked.reduce(
-      (total, item) => total + item.Qty,
+    // Gunakan aggregatedItems untuk datalength dan TotalPacked
+    const datalength = aggregatedItems.length;
+    const TotalPacked = aggregatedItems.reduce(
+      (total, curr) => total + Number(curr.Qty),
       0,
     );
 
@@ -185,26 +208,33 @@ export default function LabelPreview({
               {TransactionName} - {CustomerName}
             </Text>
           </View>
-          {saveImage && (
-            <TouchableOpacity
-              onPress={async () => {
-                try {
-                  const ref = viewRef.current[index];
-                  if (ref) {
-                    const base64 = await ref.capture({
-                      format: 'png',
-                      quality: 1,
-                      result: 'base64',
-                    });
-                    await saveImageAsJPG(base64, index, item);
-                  }
-                } catch (error) {
-                  console.error('Error during capture and save:', error);
-                  Alert.alert('Error', 'Failed to capture and save the image.');
-                }
-              }}>
-              <Icon name="download" size={wp(6)} color="black" />
-            </TouchableOpacity>
+          {privilegePacking?.allow_download && (
+            <>
+              {saveImage && (
+                <TouchableOpacity
+                  onPress={async () => {
+                    try {
+                      const ref = viewRef.current[index];
+                      if (ref) {
+                        const base64 = await ref.capture({
+                          format: 'png',
+                          quality: 1,
+                          result: 'base64',
+                        });
+                        await saveImageAsJPG(base64, index, item);
+                      }
+                    } catch (error) {
+                      console.error('Error during capture and save:', error);
+                      Alert.alert(
+                        'Error',
+                        'Failed to capture and save the image.',
+                      );
+                    }
+                  }}>
+                  <Icon name="download" size={wp(6)} color="black" />
+                </TouchableOpacity>
+              )}
+            </>
           )}
         </View>
         <View
@@ -266,7 +296,7 @@ export default function LabelPreview({
                     fontFamily: 'Roboto',
                     color: 'black',
                   }}>
-                  {WhAddress}
+                  {item.AlamatPengirim}
                   {/* {CompAddress1} {CompAddress2} {CompAddress3} */}
                 </Text>
               </View>
@@ -276,9 +306,10 @@ export default function LabelPreview({
                 <Image
                   source={require('../../assets/LogoLabelHino.png')}
                   style={{
-                    width: wp(22),
-                    height: wp(4),
-                    resizeMode: 'cover',
+                    marginLeft: wp(0.5),
+                    width: wp(24),
+                    height: wp(5),
+                    resizeMode: 'contain',
                   }}
                 />
               </View>
@@ -343,7 +374,12 @@ export default function LabelPreview({
                   </Text>
                   <View style={{marginVertical: wp(2)}}>
                     <QRCode
-                      value={newPackListDocNo[index]}
+                      // value={newPackListDocNo[index]}
+                      value={`https://grading.unotek.co.id/form-code-document/${encodeURIComponent(
+                        newPackListDocNo[index],
+                      )}/${userProfile[0]?.CompanyCode}/${
+                        userProfile[0].CostCenter
+                      }`}
                       size={wp(18)}
                       color="black"
                       backgroundColor="white"
@@ -357,7 +393,7 @@ export default function LabelPreview({
                       fontFamily: 'Roboto',
                       marginBottom: wp(2),
                     }}>
-                    {formattedDate}
+                    {todaysDate}
                   </Text>
                 </View>
               </View>
@@ -370,7 +406,10 @@ export default function LabelPreview({
                 <View
                   style={{
                     flexDirection: 'row',
-                    height: wp(14),
+                    height:
+                      !item.Berat || item.Berat === '0.00' || item.Berat === ''
+                        ? wp(7)
+                        : wp(14),
                   }}>
                   <View
                     style={{
@@ -378,7 +417,11 @@ export default function LabelPreview({
                       marginLeft: wp(3),
                       justifyContent: 'space-between',
                     }}>
-                    <Text style={styles.textDescHeader}>Berat</Text>
+                    {!item.Berat ||
+                    item.Berat === '0.00' ||
+                    item.Berat === '' ? null : (
+                      <Text style={styles.textDescHeader}>Berat</Text>
+                    )}
                     <Text style={styles.textDescHeader}>Total Item</Text>
                     <Text style={styles.textDescHeader}>Total Qty</Text>
                   </View>
@@ -388,7 +431,11 @@ export default function LabelPreview({
                       marginLeft: wp(2),
                       justifyContent: 'space-between',
                     }}>
-                    <Text style={styles.textDescDetail}>:</Text>
+                    {!item.Berat ||
+                    item.Berat === '0.00' ||
+                    item.Berat === '' ? null : (
+                      <Text style={styles.textDescDetail}>:</Text>
+                    )}
                     <Text style={styles.textDescDetail}>:</Text>
                     <Text style={styles.textDescDetail}>:</Text>
                   </View>
@@ -398,7 +445,11 @@ export default function LabelPreview({
                       marginLeft: wp(2),
                       justifyContent: 'space-between',
                     }}>
-                    <Text style={styles.textDescDetail}>{item.Berat} Kg</Text>
+                    {!item.Berat ||
+                    item.Berat === '0.00' ||
+                    item.Berat === '' ? null : (
+                      <Text style={styles.textDescDetail}>{item.Berat} Kg</Text>
+                    )}
                     <Text style={styles.textDescDetail}>{datalength} Item</Text>
                     <Text style={styles.textDescDetail}>{TotalPacked} pcs</Text>
                   </View>

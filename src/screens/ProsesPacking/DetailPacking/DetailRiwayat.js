@@ -18,28 +18,31 @@ import {parseString} from 'react-native-xml2js';
 export default function DetailRiwayat({navigation, route}) {
   const {data, dataItems} = route.params;
 
-  // console.log(JSON.stringify(dataItems, null, 2));
+  // console.log(JSON.stringify(data, null, 2));
 
   const base64Image = dataItems[0].DeliveryAttachment;
+  // console.log('base64Image', base64Image);
 
-  const [imageBase64, setImageBase64] = useState('');
+  // const [imageBase64, setImageBase64] = useState('');
 
-  useEffect(() => {
-    parseString(base64Image, (err, result) => {
-      if (err) {
-        console.error('Error parsing XML:', err);
-        return;
-      }
+  // console.log('imageBase64', imageBase64);
 
-      // Mengakses FILE_DATA dari hasil parsing
-      const base64String = result?.atPackList0_Attachment?.$?.FILE_DATA;
-      if (base64String) {
-        setImageBase64(base64String);
-      } else {
-        console.error('Base64 data not found');
-      }
-    });
-  }, []);
+  // useEffect(() => {
+  //   parseString(base64Image, (err, result) => {
+  //     if (err) {
+  //       console.error('Error parsing XML:', err);
+  //       return;
+  //     }
+
+  //     // Mengakses FILE_DATA dari hasil parsing
+  //     const base64String = result?.atPackList0_Attachment?.$?.FILE_DATA;
+  //     if (base64String) {
+  //       setImageBase64(base64String);
+  //     } else {
+  //       // console.error('Base64 data not found');
+  //     }
+  //   });
+  // }, []);
 
   // console.log(base64Image);
 
@@ -81,7 +84,7 @@ export default function DetailRiwayat({navigation, route}) {
   const createDate = formatTanggal(data.CreationDatetime);
   const changeDate = formatTanggal(data.ChangeDatetime);
 
-  const [modalVisible, setModalVisible] = useState(false);
+  const [modalVisible, setModalVisible] = useState(true);
   const [modalGambar, setModalGambar] = useState(false);
   return (
     <SafeAreaView style={{backgroundColor: 'white', flex: 1}}>
@@ -130,13 +133,29 @@ export default function DetailRiwayat({navigation, route}) {
             <View>
               {data.Deliverystatus === 'DLV' && (
                 <>
-                  <Text style={styles.textItemForm}>Paket telah di ambil</Text>
+                  {data.DeliveryMethod === 'SPU' ? (
+                    <Text style={styles.textItemForm}>
+                      Paket telah di ambil
+                    </Text>
+                  ) : (
+                    <Text style={styles.textItemForm}>
+                      Paket telah di kirim
+                    </Text>
+                  )}
                   <Gap height={wp(2)} />
-                  <Text style={styles.textListItems}>
-                    {changeDate}
-                    {'  '}
-                    {data.ChangeUserName}
-                  </Text>
+                  {data.DeliveryMethod === 'DLV' ? (
+                    <Text style={styles.textListItems}>
+                      {changeDate}
+                      {'  '}
+                      {data.ChangeUserName}
+                    </Text>
+                  ) : (
+                    <Text style={styles.textListItems}>
+                      {changeDate}
+                      {'  '}
+                      {data.DlvrCp}
+                    </Text>
+                  )}
                   <Gap height={wp(2)} />
                   <TouchableOpacity onPress={() => setModalVisible(true)}>
                     <Text
@@ -154,24 +173,15 @@ export default function DetailRiwayat({navigation, route}) {
               <Gap height={wp(2)} />
               <Text style={styles.textListItems}>
                 {createDate} {'  '}
-                {data.CreationUserName}
+                {data.ChangeUserName}
               </Text>
             </View>
           </View>
         </View>
       </View>
       {/* modal detail barang */}
-      <Modal
-        visible={modalVisible}
-        animationType="fade"
-        onRequestClose={() => {
-          setModalVisible(false);
-        }}
-        transparent>
-        <Pressable
-          style={styles.modalBackdrop}
-          onPress={() => setModalVisible(false)}
-        />
+      <Modal visible={modalVisible} animationType="fade" transparent>
+        <Pressable style={styles.modalBackdrop} />
         <View style={{flex: 1, justifyContent: 'center'}}>
           <View style={styles.modalContainer}>
             <Text style={styles.text16700}>Detail Barang</Text>
@@ -188,20 +198,35 @@ export default function DetailRiwayat({navigation, route}) {
                 <Image
                   style={{width: wp(30), height: wp(30), resizeMode: 'cover'}}
                   source={{
-                    uri: `data:image/png;base64,${data.DeliveryAttachment}`,
+                    uri: `data:image/png;base64,${base64Image}`,
                   }}
                 />
               </Pressable>
             )}
             <Gap height={wp(4)} />
-            <Text style={[styles.text14400, {marginLeft: wp(2)}]}>
-              Diterima Pada Hari {tanngalDiterima} oleh "data.DeliveryName"
-            </Text>
+            {data.DeliveryMethod === 'SPU' ? (
+              <Text style={[styles.text14400, {marginLeft: wp(2)}]}>
+                Diambil oleh {dataItems[0].DlvrCp.toUpperCase()} Pada Hari{' '}
+                {tanngalDiterima}
+              </Text>
+            ) : (
+              <Text style={[styles.text14400, {marginLeft: wp(2)}]}>
+                Dikirim Pada Hari {tanngalDiterima} oleh{' '}
+                {dataItems[0].ChangeUserName.toUpperCase()}
+              </Text>
+            )}
+            {/* <Text style={[styles.text14400, {marginLeft: wp(2)}]}>
+              {data.DeliveryMethod === 'SPU' ? 'Diambil' : 'Dikirim'} Pada Hari{' '}
+              {tanngalDiterima} oleh {dataItems[0].DlvrCp.toUpperCase()}
+            </Text> */}
             <Gap height={wp(6)} />
             <View style={{marginRight: wp(4)}}>
               <BottomActionPC
                 textAction={'Tutup'}
-                onPress={() => setModalVisible(false)}
+                onPress={() => {
+                  setModalVisible(false);
+                  navigation.goBack();
+                }}
               />
             </View>
           </View>
@@ -241,7 +266,7 @@ export default function DetailRiwayat({navigation, route}) {
                   borderRadius: wp(3),
                 }}
                 source={{
-                  uri: `data:image/jpeg;base64,${data.DeliveryAttachment}`,
+                  uri: `data:image/jpeg;base64,${base64Image}`,
                 }}
               />
             </Pressable>

@@ -16,106 +16,122 @@ import Globalstyle from '../../style/globalstyle';
 
 export default function DataKonfirmasiItem({data, onUpdateQuantity}) {
   const [expandedItems, setExpandedItems] = useState([]);
-
-  // console.log('data', JSON.stringify(data, null, 2));
-
-  useEffect(() => {
-    const allItemCode = data.map(item => item.ItemCode);
-    setExpandedItems(allItemCode);
-  }, [data]);
-
-  const toggleExpand = id => {
-    setExpandedItems(prevExpandedItems =>
-      prevExpandedItems.includes(id)
-        ? prevExpandedItems.filter(itemId => itemId !== id)
-        : [...prevExpandedItems, id],
-    );
-  };
-
-  const incrementQuantity = item => {
-    if (item.SetOrder === 'True') {
-      Alert.alert('Warning', 'Quantity item tidak bisa diubah');
-      return;
-    }
-
-    const maxQty = Math.floor(item.SupplyQty) - Math.floor(item.PackingQty);
-    const newQuantity = item.ConfirmItemQty + 1;
-
-    if (newQuantity <= maxQty) {
-      onUpdateQuantity(item.ItemCode, newQuantity);
-    }
-  };
-
-  const decrementQuantity = item => {
-    if (item.SetOrder === 'True') {
-      Alert.alert('Warning', 'Quantity item tidak bisa diubah');
-      return;
-    }
-
-    const newQuantity = item.ConfirmItemQty - 1;
-
-    if (newQuantity >= 0) {
-      onUpdateQuantity(item.ItemCode, newQuantity);
-    }
-  };
-
   const [inputValues, setInputValues] = useState({});
+  const [validationTimeouts, setValidationTimeouts] = useState({});
 
+  // Saat data berubah, inisialisasi expandedItems dan inputValues
+  // Nilai awal TextInput di-set berdasarkan ConfirmItemQty (dikonversi ke string)
   useEffect(() => {
-    const allItemCode = data.map(item => item.ItemCode);
-    setExpandedItems(allItemCode);
+    const allItemCodes = data.map(item => item.ItemCode);
+    setExpandedItems(allItemCodes);
 
-    // Initialize input values
     const initialValues = data.reduce((acc, item) => {
-      acc[item.ItemCode] = item.ConfirmItemQty.toFixed(2); // Format with 2 decimal points
+      const key = `${item.ItemCode}-${item.PickingListDocNo}`;
+      // Gunakan nilai ConfirmItemQty sebagai nilai awal (dikonversi ke string)
+      acc[key] =
+        item.ConfirmItemQty !== undefined
+          ? item.ConfirmItemQty.toString()
+          : '0';
       return acc;
     }, {});
     setInputValues(initialValues);
   }, [data]);
 
-  const [validationTimeouts, setValidationTimeouts] = useState({});
+  const toggleExpand = id => {
+    setExpandedItems(prev =>
+      prev.includes(id) ? prev.filter(itemId => itemId !== id) : [...prev, id],
+    );
+  };
 
-  const handleInputChange = (text, item) => {
-    const value = parseFloat(text);
-    const totalQty = Math.floor(item.SupplyQty) - Math.floor(item.PackingQty);
-
-    if (!isNaN(value)) {
+  const incrementQuantity = item => {
+    if (item.SetOrder === 'True') {
+      Alert.alert('Warning', 'Qty item tidak bisa diubah');
+      return;
+    }
+    const maxQty = Math.floor(item.SupplyQty) - Math.floor(item.PackingQty);
+    const newQuantity = item.ConfirmItemQty + 1;
+    const key = `${item.ItemCode}-${item.PickingListDocNo}`;
+    if (newQuantity > maxQty) {
+      onUpdateQuantity(item.ItemCode, item.PickingListDocNo, maxQty);
       setInputValues(prev => ({
         ...prev,
-        [item.ItemCode]: text,
+        [key]: maxQty.toString(),
       }));
-
-      // Clear previous validation timeout
-      if (validationTimeouts[item.ItemCode]) {
-        clearTimeout(validationTimeouts[item.ItemCode]);
-      }
-
-      // Set new validation timeout
-      const timeout = setTimeout(() => {
-        if (value < 0 || value > totalQty) {
-          // Reset input value if invalid
-          setInputValues(prev => ({
-            ...prev,
-            [item.ItemCode]: value < 0 ? '0' : totalQty.toFixed(2),
-          }));
-          return;
-        }
-
-        // Call parent callback with valid value
-        onUpdateQuantity(item.ItemCode, value);
-      }, 1500); // 1-second delay
-
-      setValidationTimeouts(prev => ({
+    } else {
+      onUpdateQuantity(item.ItemCode, item.PickingListDocNo, newQuantity);
+      setInputValues(prev => ({
         ...prev,
-        [item.ItemCode]: timeout,
+        [key]: newQuantity.toString(),
       }));
     }
   };
+
+  const decrementQuantity = item => {
+    if (item.SetOrder === 'True') {
+      Alert.alert('Warning', 'Qty item tidak bisa diubah');
+      return;
+    }
+    const newQuantity = item.ConfirmItemQty - 1;
+    const key = `${item.ItemCode}-${item.PickingListDocNo}`;
+    if (newQuantity < 0) {
+      onUpdateQuantity(item.ItemCode, item.PickingListDocNo, 0);
+      setInputValues(prev => ({
+        ...prev,
+        [key]: '0',
+      }));
+    } else {
+      onUpdateQuantity(item.ItemCode, item.PickingListDocNo, newQuantity);
+      setInputValues(prev => ({
+        ...prev,
+        [key]: newQuantity.toString(),
+      }));
+    }
+  };
+
+  const handleInputChange = (text, item) => {
+    const key = `${item.ItemCode}-${item.PickingListDocNo}`;
+    // Simpan nilai input secara langsung, meskipun kosong
+    setInputValues(prev => ({
+      ...prev,
+      [key]: text,
+    }));
+
+    // Hapus timeout validasi sebelumnya jika ada
+    if (validationTimeouts[key]) {
+      clearTimeout(validationTimeouts[key]);
+    }
+
+    // Set timeout validasi selama 1 detik
+    const timeout = setTimeout(() => {
+      let value = parseFloat(text);
+      const totalQty = Math.floor(item.SupplyQty) - Math.floor(item.PackingQty);
+      // Jika input kosong atau bukan angka, anggap nilainya 0
+      if (text === '' || isNaN(value)) {
+        value = 0;
+      }
+      // Validasi: jika value < 0, set ke 0; jika value > totalQty, set ke totalQty.
+      if (value < 0) {
+        value = 0;
+      } else if (value > totalQty) {
+        value = totalQty;
+      }
+      setInputValues(prev => ({
+        ...prev,
+        [key]: value.toString(),
+      }));
+      onUpdateQuantity(item.ItemCode, item.PickingListDocNo, value);
+    }, 1000);
+
+    setValidationTimeouts(prev => ({
+      ...prev,
+      [key]: timeout,
+    }));
+  };
+
   const renderItem = ({item}) => {
     const isExpanded = expandedItems.includes(item.ItemCode);
-
     const totalQty = Math.floor(item.SupplyQty) - Math.floor(item.PackingQty);
-
+    const key = `${item.ItemCode}-${item.PickingListDocNo}`;
     return (
       <View style={styles.card}>
         <Pressable
@@ -125,9 +141,6 @@ export default function DataKonfirmasiItem({data, onUpdateQuantity}) {
             <View style={{flexDirection: 'row', alignItems: 'center'}}>
               <Text style={styles.title}>{item.PickingListDocNo}</Text>
               <Gap width={wp(4)} />
-              {/* {Math.floor(quantity) === Math.floor(item.DemandQty) && (
-                <Icon name="check-circle-outline" size={wp(8)} color="green" />
-              )} */}
             </View>
             <View style={{flexDirection: 'row'}}>
               <Text style={styles.endUser}>{item.TransactionName} </Text>
@@ -144,7 +157,6 @@ export default function DataKonfirmasiItem({data, onUpdateQuantity}) {
         {isExpanded && (
           <View style={styles.content}>
             <View
-              key={item.id}
               style={{
                 paddingTop: wp(4),
                 paddingBottom: wp(6),
@@ -154,21 +166,14 @@ export default function DataKonfirmasiItem({data, onUpdateQuantity}) {
               <View style={{marginBottom: wp(3)}}>
                 <Text style={styles.itemCode}>{item.ItemCode}</Text>
               </View>
-              <View
-                style={{
-                  flexDirection: 'row',
-                }}>
+              <View style={{flexDirection: 'row'}}>
                 <View style={{flex: 1}}>
                   <Text style={styles.itemName}>{item.ItemName}</Text>
                   <Text style={styles.itemDetails}>
                     {item.LocationCode} - {item.WhCode}
                   </Text>
                 </View>
-                <View
-                  style={{
-                    alignItems: 'center',
-                    flexDirection: 'row',
-                  }}>
+                <View style={{alignItems: 'center', flexDirection: 'row'}}>
                   <TouchableOpacity onPress={() => decrementQuantity(item)}>
                     <Icon
                       name="minus-circle-outline"
@@ -179,18 +184,20 @@ export default function DataKonfirmasiItem({data, onUpdateQuantity}) {
                   <TouchableOpacity
                     onPress={() => {
                       if (item.SetOrder === 'True') {
-                        Alert.alert(
-                          'Warning',
-                          'Quantity item tidak bisa diubah',
-                        );
+                        Alert.alert('Warning', 'Qty item tidak bisa diubah');
                       }
                     }}>
                     <TextInput
                       style={styles.textInput}
                       keyboardType="numeric"
-                      value={inputValues[item.ItemCode]}
+                      value={
+                        inputValues[key] !== undefined
+                          ? inputValues[key]
+                          : item.ConfirmItemQty.toString()
+                      }
                       onChangeText={text => handleInputChange(text, item)}
                       editable={item.SetOrder !== 'True'}
+                      placeholder="0"
                     />
                   </TouchableOpacity>
                   <TouchableOpacity onPress={() => incrementQuantity(item)}>
@@ -211,10 +218,12 @@ export default function DataKonfirmasiItem({data, onUpdateQuantity}) {
       </View>
     );
   };
+
   return (
     <View>
       <FlatList
         showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
         data={data}
         renderItem={renderItem}
         keyExtractor={item => `${item.PickingListDocNo}-${item.ItemCode}`}
@@ -234,21 +243,13 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     fontSize: wp(3),
     color: 'black',
-    width: wp(12), // Sesuaikan dengan lebar yang diinginkan
+    width: wp(12),
   },
-
-  quantityTextChange: {
+  quantityText: {
     fontSize: wp(3),
     fontWeight: '400',
     fontFamily: 'Roboto',
-    color: Globalstyle.blackColor,
-    textAlign: 'center',
-    marginHorizontal: wp(2),
-  },
-  container: {
-    flex: 1,
-    padding: wp(4),
-    backgroundColor: Globalstyle.whiteColor,
+    color: '#B1B1B1',
   },
   card: {
     backgroundColor: Globalstyle.bgColorCard,
@@ -280,12 +281,6 @@ const styles = StyleSheet.create({
   content: {
     marginTop: wp(2.5),
   },
-  subItem: {
-    paddingVertical: wp(2),
-    borderTopWidth: wp(0.25),
-    borderTopColor: Globalstyle.borderColor,
-    // backgroundColor: 'aqua',
-  },
   itemCode: {
     fontWeight: '700',
     fontSize: wp(3.5),
@@ -298,26 +293,13 @@ const styles = StyleSheet.create({
     fontWeight: '400',
     fontFamily: 'Roboto',
     marginBottom: wp(2),
+    width: wp(45),
   },
   itemDetails: {
     color: 'black',
     fontSize: wp(3),
     fontWeight: '400',
     fontFamily: 'Roboto',
-  },
-  quantityContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginTop: wp(1),
-  },
-  quantityText: {
-    fontSize: wp(3),
-    fontWeight: '400',
-    fontFamily: 'Roboto',
-    color: '#B1B1B1',
-  },
-  quantityDivider: {
-    fontSize: wp(4),
-    marginHorizontal: wp(1),
+    width: wp(45),
   },
 });

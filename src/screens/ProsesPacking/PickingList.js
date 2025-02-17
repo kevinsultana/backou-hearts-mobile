@@ -1,4 +1,4 @@
-import React, {useEffect, useState} from 'react';
+import React, {useContext, useEffect, useState} from 'react';
 import {
   ActivityIndicator,
   Alert,
@@ -29,6 +29,7 @@ import SkeletonLoaderPicking from '../../components/SkeletonLoader/SkeletonLoade
 import Toast from 'react-native-toast-message';
 import EncryptedStorage from 'react-native-encrypted-storage';
 import BaseApi from '../../API/BaseApi';
+import {GlobalContext} from '../../context/GlobalContext';
 
 export default function PickingList({navigation, route}) {
   const data = route.params?.qrCode;
@@ -99,6 +100,10 @@ export default function PickingList({navigation, route}) {
     setModalFilter(false);
   };
 
+  const {warehouseAuth} = useContext(GlobalContext);
+  const userWhGroup = warehouseAuth.map(item => item.WHGroup);
+  const userWhCode = warehouseAuth.map(item => item.WHCode);
+
   const getPickingListData = async () => {
     setLoadingData(true);
     try {
@@ -109,16 +114,30 @@ export default function PickingList({navigation, route}) {
           Authorization: `Bearer ${userToken.accessToken}`,
         },
       });
+
       const fetchedData =
         response.data.picking_list.GetPickingListSummaryRegisterResult;
-      setOriginalData(fetchedData);
-      const filterPRData = fetchedData.filter(item => item.PR !== 'True');
+
+      // Filter berdasarkan userWhGroup dan userWhCode
+      const filterWhGroupCode = fetchedData.filter(
+        item => userWhGroup.includes(item.WhGroupCode), // Cek apakah WhGroupCode ada dalam userWhGroup
+      );
+
+      const filterWhCode = filterWhGroupCode.filter(
+        item => userWhCode.includes(item.WhCode), // Cek apakah WhCode ada dalam userWhCode
+      );
+
+      // Filter PR yang tidak bernilai 'True'
+      const filterPRData = filterWhCode.filter(item => item.PR !== 'True');
+
+      setOriginalData(filterPRData);
       setPickingData(
         reorderData(
           sortData(filterPRData, 'PickingListDate', 'A-Z'),
           checkedItems,
         ),
       );
+
       setLoadingData(false);
     } catch (error) {
       setLoadingData(false);
@@ -147,59 +166,73 @@ export default function PickingList({navigation, route}) {
     if (scanQRData) {
       Toast.show({
         type: 'success',
-        text1: 'Item berhasil discan',
-        text2: `${scanQRData}`,
+        text1: 'QR Code Berhasil Discan',
+        text2: `Nomor Picking List : ${scanQRData}`,
+        visibilityTime: 4000,
       });
-
+      // Cari item yang discan
       const scannedItem = pickingData.find(
         item => item.PickingListDocNo === scanQRData,
       );
 
-      if (scannedItem) {
-        // Validasi: Periksa apakah `SoDocNo` dari item yang discan cocok dengan yang sudah di-checked
-        const checkedSoDocNos = checkedItems.map(checkedId => {
-          const checkedItem = pickingData.find(
-            item => item.PickingListDocNo === checkedId,
-          );
-          return checkedItem?.SoDocNo;
+      // Jika item tidak ditemukan, tampilkan pesan error
+      if (!scannedItem) {
+        Toast.show({
+          type: 'error',
+          text1: 'Data Tidak Tersedia',
+          text2: ` Nomor Picking List : ${scanQRData}`,
+          text2Style: {flexWrap: 'nowrap', maxWidth: wp('80%')},
+          visibilityTime: 4000,
         });
-
-        const hasDifferentSoDocNo = checkedSoDocNos.some(
-          soDocNo => soDocNo && soDocNo !== scannedItem.SoDocNo,
-        );
-
-        if (hasDifferentSoDocNo) {
-          Toast.show({
-            type: 'error',
-            text1: 'Validasi Gagal',
-            text2: 'Item yang discan tidak memiliki Nomer SO yang sama ',
-          });
-          return; // Jangan lanjutkan proses jika validasi gagal
-        }
-
-        // Sorting sesuai dengan kebutuhan (scan item, SoDocNo yang sama, sisanya)
-        const sortedData = [
-          scannedItem,
-          ...pickingData.filter(
-            item =>
-              item.SoDocNo === scannedItem.SoDocNo &&
-              item.PickingListDocNo !== scanQRData,
-          ),
-          ...pickingData.filter(item => item.SoDocNo !== scannedItem.SoDocNo),
-        ];
-
-        setPickingData(sortedData);
-
-        // Update `checkedItems` setelah validasi berhasil
-        setCheckedItems(prev => {
-          if (prev.includes(scanQRData)) {
-            return prev.filter(item => item !== scanQRData);
-          } else {
-            return [...prev, scanQRData];
-          }
-        });
+        return; // Hentikan eksekusi jika item tidak ditemukan
       }
+
+      // Validasi: Periksa apakah `SoDocNo` dari item yang discan cocok dengan yang sudah di-checked
+      const checkedSoDocNos = checkedItems.map(checkedId => {
+        const checkedItem = pickingData.find(
+          item => item.PickingListDocNo === checkedId,
+        );
+        return checkedItem?.SoDocNo;
+      });
+
+      const hasDifferentSoDocNo = checkedSoDocNos.some(
+        soDocNo => soDocNo && soDocNo !== scannedItem.SoDocNo,
+      );
+
+      if (hasDifferentSoDocNo) {
+        Toast.show({
+          type: 'error',
+          text1: 'Validasi Gagal',
+          text2: 'Item yang discan tidak memiliki Nomor SO yang sama',
+          visibilityTime: 4000,
+        });
+        return; // Jangan lanjutkan proses jika validasi gagal
+      }
+
+      // Sorting sesuai dengan kebutuhan (scan item, SoDocNo yang sama, sisanya)
+      const sortedData = [
+        scannedItem,
+        ...pickingData.filter(
+          item =>
+            item.SoDocNo === scannedItem.SoDocNo &&
+            item.PickingListDocNo !== scanQRData,
+        ),
+        ...pickingData.filter(item => item.SoDocNo !== scannedItem.SoDocNo),
+      ];
+
+      setPickingData(sortedData);
+
+      // Update `checkedItems` setelah validasi berhasil
+      setCheckedItems(prev => {
+        if (prev.includes(scanQRData)) {
+          return prev.filter(item => item !== scanQRData);
+        } else {
+          return [...prev, scanQRData];
+        }
+      });
     }
+
+    setScanQRData('');
   }, [scanQRData]);
 
   const formatDate = date => {
@@ -231,18 +264,20 @@ export default function PickingList({navigation, route}) {
         if (isMatch) {
           matched.push(item);
         } else {
-          unmatched.push(item);
+          // unmatched.push(item);
         }
       });
 
       setPickingData(reorderData([...matched, ...unmatched], checkedItems));
     } else {
-      setPickingData(originalData);
+      setPickingData(reorderData([...originalData], checkedItems));
     }
   };
 
   const [modalCameraVisible, setModalCameraVisible] = useState(false);
   // console.log(checkedItems);
+  const [resetTrigger, setResetTrigger] = useState(0);
+  const handleRefresh = () => setResetTrigger(prev => prev + 1);
 
   return (
     <SafeAreaView style={{backgroundColor: 'white', flex: 1}}>
@@ -259,13 +294,23 @@ export default function PickingList({navigation, route}) {
           alignItems: 'center',
         }}>
         <View style={{flex: 1}}>
-          <SearchBar value={searchQuery} onChangeText={filterDataBySearch} />
+          <SearchBar
+            editable={!loadingData}
+            value={searchQuery}
+            onChangeText={filterDataBySearch}
+          />
         </View>
         <View style={{marginHorizontal: wp(4)}}>
-          <IconCamera onPress={() => setModalCameraVisible(true)} />
+          <IconCamera
+            disabled={loadingData}
+            onPress={() => setModalCameraVisible(true)}
+          />
         </View>
         <View>
-          <IconFilter onPress={() => setModalFilter(true)} />
+          <IconFilter
+            disabled={loadingData}
+            onPress={() => setModalFilter(true)}
+          />
         </View>
       </View>
 
@@ -288,6 +333,7 @@ export default function PickingList({navigation, route}) {
         onPressVisible={() => setModalFilter(false)}
         onSelectFilter={handleSelectFilter}
         pickListDate={true}
+        resetTrigger={resetTrigger}
       />
 
       <View style={styles.pickingListContainer}>
@@ -322,7 +368,8 @@ export default function PickingList({navigation, route}) {
                     Toast.show({
                       type: 'error',
                       text1: 'Validasi Gagal',
-                      text2: 'Item tidak memiliki Nomer SO yang sama ',
+                      text2:
+                        'Nomor Picking List harus berasal dari Nomor SO yang sama',
                     });
                     return prev; // Jangan lanjutkan jika validasi gagal
                   }
@@ -350,7 +397,10 @@ export default function PickingList({navigation, route}) {
             }}
             checkedItems={checkedItems}
             data={pickingData}
-            onRefresh={() => GetPickingListData()}
+            onRefresh={() => {
+              getPickingListData(), setSearchQuery('');
+              handleRefresh();
+            }}
           />
         )}
       </View>

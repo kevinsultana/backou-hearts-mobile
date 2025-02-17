@@ -72,16 +72,22 @@ export default function ProcessPacking({navigation, route}) {
       // Combine required fields
       const requiredFields = [...alwaysRequiredFields, ...conditionalFields];
 
-      // Validate all required fields
-      return requiredFields.every(
+      // Validasi semua field wajib
+      const fieldsValid = requiredFields.every(
         field => item[field] && item[field].toString().trim() !== '',
       );
+
+      // Tambahan validasi untuk NomorKontak: harus memiliki minimal 10 digit
+      const phoneValid =
+        item.NomorKontak && item.NomorKontak.toString().trim().length >= 10;
+
+      return fieldsValid && phoneValid;
     });
   };
 
   // Update button state when data changes
   useEffect(() => {
-    setIsButtonDisabled(!validateData() || false);
+    setIsButtonDisabled(!validateData());
   }, [completedData]);
 
   return (

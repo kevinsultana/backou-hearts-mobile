@@ -104,23 +104,29 @@ export default function PreviewQRCode({navigation, route}) {
   const num = Math.floor(Math.random() * 100) + 1;
   // console.log(num);
   // console.log('completedData', JSON.stringify(completedData, null, 2));
+  // console.log(JSON.stringify(userProfile, null, 2));
   const dataApiInsert = completedData.map((item, index) => {
     return {
-      CompanyCode: userProfile[0].CompanyCode,
+      CompanyCode: userProfile[0].CompanyCode, // token
       ContactName: item.NamaKontak,
       ContactPhone: item.NomorKontak,
-      CreationUserId: userProfile[0].ChangeUserId,
-      CreationUserName: userProfile[0].ChangeUserName,
+      CreationUserId: userProfile[0].EmployeeNo, // token
+      CreationUserName: userProfile[0].EmployeeName, // token
       DeliveryAddress: item.AlamatPengiriman,
       DeliveryDate: item.TanggalPengiriman,
       DeliveryMethod: item.MetodePengiriman,
       DeliveryStatus: 'On Prepared',
       Eta: item.ETA,
-      ExpeditionCode: item.Expedisi,
+      ExpeditionCode: item.ExpedisiCode,
       ExpeditionName: item.Expedisi,
-      ItemPacking: item.ItemPacked,
-      ModifiedUserId: userProfile[0].ChangeUserId,
-      ModifiedUserName: userProfile[0].ChangeUserName,
+      ItemPacking: item.ItemPacked.map(packing => ({
+        PickingListNo: packing.PickingListNo,
+        ItemName: packing.ItemName,
+        ItemCode: packing.ItemCode,
+        Qty: packing.Qty.toString(), // Mengubah Qty menjadi string
+      })),
+      ModifiedUserId: userProfile[0].EmployeeNo, // token
+      ModifiedUserName: userProfile[0].EmployeeName, // token
       PackingListDate: date,
       Remark: item.Keterangan,
       SalesOrderNo: pickingSummaryData[0].SoDocNo,
@@ -130,6 +136,8 @@ export default function PreviewQRCode({navigation, route}) {
       ExternalApp: 'Mobile-Pack',
     };
   });
+
+  // console.log('dataApiInsert', JSON.stringify(dataApiInsert, null, 2));
 
   // console.log('dataApiInsert', JSON.stringify(dataApiInsert, null, 2));
 
@@ -152,39 +160,35 @@ export default function PreviewQRCode({navigation, route}) {
 
   const submit = async () => {
     try {
+      const userInfo = await EncryptedStorage.getItem('userLoginInfo');
+      const userLogin = JSON.parse(userInfo);
+
       const response = await axios.post(
         'http://apitest.hinodms.co.id/Request.ashx',
         {
           data: dataApiInsert,
           UserInfo: [
             {
-              LoginID: userLogin.EmployeeNo,
-              Password: userLogin.Password,
+              LoginID: userLogin.employeeNo,
+              Password: userLogin.password,
             },
           ],
         },
         {
           headers: {
-            'Content-Type': 'application/json',
             Id: 'hmsi',
             Pwd: 'hmsi:hmsipassword123',
             ProcFlag: 'InsertPackingList',
+            'Content-Type': 'application/json',
           },
         },
       );
       console.log('response', response.data.InsertPackingListResult);
       setResponApiInsert(response.data.InsertPackingListResult);
       setModalSubmit(false);
-      setModalSukses(false);
-      navigation.navigate('PrintPackagingLabel', {
-        processPackingData: processPackingData,
-        dataItems: dataItems,
-        pickingSummaryData: pickingSummaryData,
-        dataPacking: dataPacking,
-        // packingSummaryData: packingSummaryData,
-        completedData: completedData,
-      });
+      setModalSukses(true);
     } catch (error) {
+      console.log(error);
       if (isAxiosError(error)) {
         console.error('Axios Error:', error.response?.data || error.message);
       } else {
@@ -242,8 +246,7 @@ export default function PreviewQRCode({navigation, route}) {
           visible={modalSubmit}
           onPressVisible={() => setModalSubmit(false)}
           onPressConfirm={() => {
-            setModalSubmit(false);
-            setModalSukses(true);
+            submit();
           }}
         />
       </View>
@@ -258,7 +261,14 @@ export default function PreviewQRCode({navigation, route}) {
           }
           actionBtnTitle={'Preview QR Code'}
           onPressConfirm={() => {
-            submit();
+            navigation.navigate('PrintPackagingLabel', {
+              processPackingData: processPackingData,
+              dataItems: dataItems,
+              pickingSummaryData: pickingSummaryData,
+              dataPacking: dataPacking,
+              // packingSummaryData: packingSummaryData,
+              completedData: completedData,
+            });
           }}
         />
       </View>

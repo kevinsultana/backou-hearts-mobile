@@ -15,7 +15,7 @@ const data = [
   {label: 'Menunggu Pengiriman', value: 'PRP'},
 ];
 
-const DataPicker = ({onSelectStatus, resetTrigger}) => {
+const DataPicker = ({onSelectStatus, resetTrigger, disable = false}) => {
   const [value, setValue] = useState(null);
   const [isFocus, setIsFocus] = useState(false);
 
@@ -58,6 +58,7 @@ const DataPicker = ({onSelectStatus, resetTrigger}) => {
       {renderLabel()}
       <Dropdown
         style={[styles.dropdown, isFocus && {borderColor: 'blue'}]}
+        disable={disable}
         placeholderStyle={styles.placeholderStyle}
         selectedTextStyle={[styles.selectedTextStyle, getSelectedStyle()]}
         // inputSearchStyle={styles.inputSearchStyle}

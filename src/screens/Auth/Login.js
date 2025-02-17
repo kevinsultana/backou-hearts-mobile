@@ -46,12 +46,16 @@ export default function Login({navigation}) {
         'token',
         JSON.stringify({accessToken: response.data.access_token}),
       );
+      await EncryptedStorage.setItem(
+        'userLoginInfo',
+        JSON.stringify({employeeNo: userName, password: password}),
+      );
       Toast.show({
         type: 'success',
         text1: 'Login Success',
       });
 
-      navigation.navigate('BottomTabNavigator');
+      navigation.replace('BottomTabNavigator');
       setLoading(false);
     } catch (error) {
       setLoading(false);
@@ -74,7 +78,7 @@ export default function Login({navigation}) {
       const token = await EncryptedStorage.getItem('token');
       const userToken = JSON.parse(token);
       if (userToken !== null) {
-        navigation.navigate('BottomTabNavigator');
+        navigation.replace('BottomTabNavigator');
       }
     } catch (error) {
       console.log(error);

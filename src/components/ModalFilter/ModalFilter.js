@@ -6,7 +6,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import React, {useState} from 'react';
+import React, {useEffect, useState} from 'react';
 // import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import Icon from 'react-native-vector-icons/Octicons';
 
@@ -25,11 +25,17 @@ export default function ModalFilter({
   noSalesOrder,
   noPickinglist,
   pickListDate,
+  resetTrigger,
 }) {
+  const defaultSortField = noPickinglist ? 'PickingListDocNo' : 'PackListDocNo';
+
   const [sortOption, setSortOption] = useState('A-Z');
-  const [sortField, setSortField] = useState(
-    noPickinglist === false ? 'PackListDocNo' : 'PickingListDocNo',
-  );
+  const [sortField, setSortField] = useState(defaultSortField);
+
+  useEffect(() => {
+    setSortOption('A-Z');
+    setSortField(defaultSortField);
+  }, [resetTrigger]);
 
   return (
     <Modal
@@ -201,7 +207,7 @@ export default function ModalFilter({
               onPress={() => setSortField('PickingListDate')}
               style={{marginVertical: hp(1)}}>
               <View style={styles.viewTextSort}>
-                <Text style={styles.textSort}>Tanggal Packing</Text>
+                <Text style={styles.textSort}>Tanggal Picking</Text>
                 <View
                   style={
                     sortField === 'PickingListDate'

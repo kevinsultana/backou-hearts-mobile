@@ -7,6 +7,7 @@ import {
   Button,
   ScrollView,
   TouchableOpacity,
+  Alert,
 } from 'react-native';
 import React, {useEffect, useState} from 'react';
 import {widthPercentageToDP as wp} from 'react-native-responsive-screen';
@@ -17,17 +18,23 @@ import {Dropdown} from 'react-native-element-dropdown';
 import APIURL from '../../API/APIURL';
 import APIHeaders from '../../API/APIHeaders';
 import Gap from '../Gap';
+import Toast from 'react-native-toast-message';
 
 export default function ModalEditData({visible, onRequestClose, data, onSave}) {
   const [localData, setLocalData] = useState(data); // State untuk menyimpan data sementara
   const [expedisi, setExpedisi] = useState([]);
+  const [isDisabled, setIsDisabled] = useState(true);
 
-  console.log(JSON.stringify(localData, null, 2));
+  // console.log(JSON.stringify(localData, null, 2));
 
   useEffect(() => {
     setLocalData(data); // Reset local data saat data berubah
     getExpedisi();
   }, [data]);
+
+  useEffect(() => {
+    validateForm(); // Jalankan validasi setiap kali `localData` berubah
+  }, [localData]);
 
   const getExpedisi = async () => {
     try {
@@ -56,7 +63,7 @@ export default function ModalEditData({visible, onRequestClose, data, onSave}) {
 
   const metodePengiriman = [
     {label: 'Delivery', value: 'Delivery'},
-    {label: 'Pickup', value: 'Self Pick Up'},
+    {label: 'Self Pick Up', value: 'Self Pick Up'},
   ];
 
   const handleInputChange = (key, value) => {
@@ -76,48 +83,62 @@ export default function ModalEditData({visible, onRequestClose, data, onSave}) {
     handleInputChange('MetodePengiriman', value);
   };
 
-  const handleSave = () => {
+  const validateForm = () => {
     const isSelfPickUp = localData.MetodePengiriman === 'Self Pick Up';
     const isDelivery = localData.MetodePengiriman === 'Delivery';
 
-    // Validasi untuk Self Pick Up
-    if (isSelfPickUp) {
-      if (
-        !localData.NamaKontak.trim() ||
-        !localData.NomorKontak.trim() ||
-        !localData.AlamatPengiriman.trim()
-      ) {
-        alert(
-          'Nama Kontak, Nomor Kontak, dan Alamat Pengiriman tidak boleh kosong untuk metode Self Pick Up.',
-        );
-        return;
-      }
+    if (
+      !localData.NomorKontak.trim() ||
+      localData.NomorKontak.trim().length < 10
+    ) {
+      setIsDisabled(true);
+      return;
     }
 
-    // Validasi untuk Delivery
-    if (isDelivery) {
-      if (
-        !localData.Expedisi.trim() ||
-        !localData.NamaKontak.trim() ||
-        !localData.NomorKontak.trim() ||
-        !localData.AlamatPengiriman.trim() ||
-        !localData.ETA.trim()
-      ) {
-        alert(
-          'Ekspedisi, Nama Kontak, Nomor Kontak, Alamat Pengiriman, dan Estimasi Tiba tidak boleh kosong untuk metode Delivery.',
-        );
-        return;
-      }
+    if (
+      (isSelfPickUp &&
+        (!localData.NamaKontak.trim() ||
+          !localData.NomorKontak.trim() ||
+          !localData.AlamatPengiriman.trim())) ||
+      (isDelivery &&
+        (!localData.Expedisi.trim() ||
+          !localData.NamaKontak.trim() ||
+          !localData.NomorKontak.trim() ||
+          !localData.AlamatPengiriman.trim() ||
+          !localData.ETA.trim()))
+    ) {
+      setIsDisabled(true);
+    } else {
+      setIsDisabled(false);
     }
+  };
 
-    // Jika lolos validasi, simpan data
+  const handleSave = () => {
     onSave(localData);
-    onRequestClose(); // Tutup modal setelah data disimpan
+    onRequestClose();
+  };
+
+  const handleBeratChange = value => {
+    let sanitizedValue = value.replace(/[^0-9.]/g, '');
+
+    // Jika ada lebih dari satu titik, hanya izinkan titik pertama
+    const parts = sanitizedValue.split('.');
+    if (parts.length > 2) {
+      sanitizedValue = parts[0] + '.' + parts[1];
+    }
+
+    // Batasi dua angka di belakang koma jika ada titik
+    if (sanitizedValue.indexOf('.') !== -1) {
+      const [integerPart, decimalPart] = sanitizedValue.split('.');
+      sanitizedValue = integerPart + '.' + decimalPart.slice(0, 2);
+    }
+
+    handleInputChange('Berat', sanitizedValue);
   };
 
   return (
     <Modal visible={visible} transparent onRequestClose={onRequestClose}>
-      <Pressable style={styles.overlay} onPress={onRequestClose} />
+      <Pressable style={styles.overlay} />
       <View style={styles.modalContainer}>
         <View style={styles.modalContent}>
           <View style={styles.header}>
@@ -132,8 +153,11 @@ export default function ModalEditData({visible, onRequestClose, data, onSave}) {
           <ScrollView
             style={{maxHeight: wp(85)}}
             showsVerticalScrollIndicator={false}>
-            <View>
-              <Text style={styles.text12400}>Metode Pengiriman</Text>
+            <View style={{marginVertical: wp(4)}}>
+              <View style={{flexDirection: 'row'}}>
+                <Text style={styles.text12400}>Metode Pengiriman</Text>
+                <Text style={{color: 'red', marginLeft: wp(1)}}>*</Text>
+              </View>
               <Dropdown
                 style={styles.dropdown}
                 itemTextStyle={styles.text12400}
@@ -149,13 +173,29 @@ export default function ModalEditData({visible, onRequestClose, data, onSave}) {
 
               {localData.MetodePengiriman !== 'Self Pick Up' && (
                 <>
-                  <Text style={styles.text12400}>Ekspedisi</Text>
+                  <View style={{flexDirection: 'row'}}>
+                    <Text style={styles.text12400}>Ekspedisi</Text>
+                    <Text style={{color: 'red', marginLeft: wp(1)}}>*</Text>
+                  </View>
+
                   <Dropdown
-                    style={styles.dropdown}
+                    style={[styles.dropdown, {width: wp(50)}]}
                     itemTextStyle={styles.text12400}
                     selectedTextStyle={styles.text12400}
+                    search
+                    searchPlaceholder="Cari Expedisi"
+                    searchPlaceholderTextColor={
+                      Globalstyle.placeholderTextColor
+                    }
+                    inputSearchStyle={{
+                      backgroundColor: Globalstyle.lightWhiteColor,
+                      color: 'black',
+                      fontSize: wp(3),
+                    }}
                     placeholderStyle={styles.text12400}
-                    placeholder="Pilih Expedisi"
+                    placeholder={
+                      expedisi.length === 0 ? 'Loading...' : 'Pilih Expedisi'
+                    }
                     data={expedisi.map(item => ({
                       label: item.ExpeditionName,
                       value: item.ExpeditionCode,
@@ -174,15 +214,57 @@ export default function ModalEditData({visible, onRequestClose, data, onSave}) {
               <FormInputPacking
                 title="Nama Kontak"
                 value={localData.NamaKontak}
-                onChangeText={value => handleInputChange('NamaKontak', value)}
-                required={false}
+                autoCapitalize="words"
+                onChangeText={value => {
+                  const onlyLetters = value.replace(/[^a-zA-Z\s]/g, '');
+                  if (onlyLetters.length > 30) {
+                    Alert.alert(
+                      'Error',
+                      'Nama Kontak tidak boleh lebih dari 30 karakter',
+                    );
+                    // Toast.show({
+                    //   type: 'error',
+                    //   text1: 'Nama Kontak tidak boleh lebih dari 30 karakter',
+
+                    // });
+                  }
+                  const limitedValue = onlyLetters.slice(0, 30);
+                  handleInputChange('NamaKontak', limitedValue);
+                }}
+                required={true}
               />
               <Gap height={wp(2)} />
               <FormInputPacking
                 title="Nomor Kontak"
+                keyboardType="phone-pad"
                 value={localData.NomorKontak}
-                onChangeText={value => handleInputChange('NomorKontak', value)}
-                required={false}
+                onChangeText={value => {
+                  const onlyNumbers = value.replace(/\D/g, '');
+                  if (onlyNumbers.length >= 2 && !/^08/.test(onlyNumbers)) {
+                    Alert.alert(
+                      'Error',
+                      'Nomor Kontak harus dimulai dengan 08',
+                    );
+                    // Toast.show({
+                    //   type: 'error',
+                    //   text1: 'Nomor Kontak harus dimulai dengan 08',
+                    // });
+                    return;
+                  }
+                  if (onlyNumbers.length > 13) {
+                    Alert.alert(
+                      'Error',
+                      'Nomor Kontak tidak boleh lebih dari 13 karakter',
+                    );
+                    // Toast.show({
+                    //   type: 'error',
+                    //   text1: 'Nomor Kontak tidak boleh lebih dari 13 karakter',
+                    // });
+                  }
+                  const limitedValue = onlyNumbers.slice(0, 13);
+                  handleInputChange('NomorKontak', limitedValue);
+                }}
+                required={true}
               />
               <Gap height={wp(2)} />
 
@@ -192,14 +274,17 @@ export default function ModalEditData({visible, onRequestClose, data, onSave}) {
                 onChangeText={value =>
                   handleInputChange('AlamatPengiriman', value)
                 }
-                required={false}
+                required={true}
               />
               <Gap height={wp(2)} />
 
               <FormInputPacking
                 title="Berat (Kg)"
                 value={localData.Berat}
-                onChangeText={value => handleInputChange('Berat', value)}
+                keyboardType="numeric"
+                placeholder="0.00"
+                placeholderTextColor={Globalstyle.blackColor}
+                onChangeText={value => handleBeratChange(value)}
                 required={false}
               />
 
@@ -208,9 +293,10 @@ export default function ModalEditData({visible, onRequestClose, data, onSave}) {
                   <Gap height={wp(2)} />
                   <FormInputPacking
                     title="Estimasi Tiba (Hari)"
+                    keyboardType="numeric"
                     value={localData.ETA}
                     onChangeText={value => handleInputChange('ETA', value)}
-                    required={false}
+                    required={true}
                   />
                 </>
               )}
@@ -227,9 +313,13 @@ export default function ModalEditData({visible, onRequestClose, data, onSave}) {
             </View>
           </ScrollView>
           <TouchableOpacity
-            style={{borderTopWidth: wp(0.25)}}
-            onPress={handleSave}>
-            <View style={styles.button}>
+            style={[
+              styles.button,
+              {backgroundColor: isDisabled ? 'gray' : Globalstyle.redColor},
+            ]}
+            onPress={handleSave}
+            disabled={isDisabled}>
+            <View>
               <Text style={styles.textSimpan}>Simpan</Text>
             </View>
           </TouchableOpacity>
@@ -274,6 +364,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     borderBottomWidth: wp(0.25),
     borderBottomColor: Globalstyle.greyColor,
+    paddingVertical: wp(3),
   },
   text12400: {
     fontSize: wp(3),

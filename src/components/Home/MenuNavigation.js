@@ -6,9 +6,12 @@ import {
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
 
-export default function MenuNavigation({icon, title, onPress}) {
+export default function MenuNavigation({icon, title, onPress, disabled}) {
   return (
-    <TouchableOpacity style={{width: wp(14)}} onPress={onPress}>
+    <TouchableOpacity
+      style={{width: wp(14)}}
+      onPress={onPress}
+      disabled={disabled}>
       <View
         style={{
           width: hp(7),

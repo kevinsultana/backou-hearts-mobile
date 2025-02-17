@@ -1,7 +1,5 @@
 import {
-  Alert,
   Image,
-  Linking,
   Modal,
   PermissionsAndroid,
   Platform,
@@ -17,12 +15,7 @@ import {widthPercentageToDP as wp} from 'react-native-responsive-screen';
 import Globalstyle from '../../style/globalstyle';
 import Gap from '../Gap';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
-import {
-  Camera,
-  useCameraDevice,
-  useCameraDevices,
-  useCameraPermission,
-} from 'react-native-vision-camera';
+import {Camera, useCameraDevice} from 'react-native-vision-camera';
 import {check, PERMISSIONS, request, RESULTS} from 'react-native-permissions';
 import Icons from 'react-native-vector-icons/MaterialIcons';
 import axios, {isAxiosError} from 'axios';
@@ -31,6 +24,8 @@ import RNFS from 'react-native-fs';
 import {GlobalContext} from '../../context/GlobalContext';
 import {launchImageLibrary} from 'react-native-image-picker';
 import Toast from 'react-native-toast-message';
+import EncryptedStorage from 'react-native-encrypted-storage';
+import {Dropdown} from 'react-native-element-dropdown';
 
 export default function ModalKonfirmasiPengiriman({
   visible,
@@ -38,6 +33,7 @@ export default function ModalKonfirmasiPengiriman({
   todaysDate,
   data,
   navigatePackScreen,
+  expedisi,
 }) {
   const [hasPermission, setHasPermission] = useState(false);
   // console.log(JSON.stringify(data, null, 2));
@@ -76,41 +72,6 @@ export default function ModalKonfirmasiPengiriman({
   useEffect(() => {
     checkCameraPermission();
   }, []);
-
-  // const PermissionsPage = () => (
-  //   <Modal transparent>
-  //     <View
-  //       style={{
-  //         justifyContent: 'center',
-  //         alignItems: 'center',
-  //         flex: 1,
-  //         //   backgroundColor: 'white',
-  //       }}>
-  //       <View style={styles.viewModalPermission}>
-  //         <Icons name="warning" size={wp(6)} color={Globalstyle.redColor} />
-  //         <Gap width={wp(5)} />
-  //         <Text style={{color: 'black', fontSize: 16}}>
-  //           Izin Kamera Diperlukan
-  //         </Text>
-  //         <Gap width={wp(5)} />
-  //         <TouchableOpacity>
-  //           <View style={styles.viewModalHeader}>
-  //             <Icons
-  //               name="refresh"
-  //               size={wp(6)}
-  //               color={Globalstyle.redColor}
-  //               onPress={async () => {
-  //                 await Linking.openSettings();
-  //               }}
-  //             />
-  //           </View>
-  //         </TouchableOpacity>
-  //       </View>
-  //     </View>
-  //   </Modal>
-  // );
-
-  // if (!hasPermission) return <PermissionsPage />;
 
   const camera = useRef(null);
 
@@ -175,32 +136,15 @@ export default function ModalKonfirmasiPengiriman({
   // console.log('data', JSON.stringify(data, null, 2));
 
   const isSubmitDisabled = !base64Photo || (!pickupName && !airwayBillNo);
-
-  // const DataAPI = {
-  //   AirwaybillNo: airwayBillNo,
-  //   CompanyCode: data.CompanyCode,
-  //   DeliveryDate: formattedDate,
-  //   DeliveryImage: `data:image/jpeg;base64,${base64Photo}`,
-  //   DeliveryStatus: 'Delivered',
-  //   ExpeditionCode: data.DeliveryExpedition,
-  //   ExpeditionName: data.DeliveryExpeditionName,
-  //   PackingListNo: data.PackListDocNo,
-  //   ModifiedUserId: userProfile[0]?.EmployeeNo,
-  //   ModifiedUserName: userProfile[0]?.EmployeeName,
-  //   PickupName: pickupName,
-  //   ExternalApp: 'Mobile-Pack',
-  //   UserInfo: [
-  //     {
-  //       LoginID: userLogin.EmployeeNo,
-  //       Password: userLogin.Password,
-  //     },
-  //   ],
-  // };
-
-  // console.log('DataAPI', JSON.stringify(DataAPI, null, 2));
+  const [expeditionCode, setExpeditionCode] = useState(data.DeliveryExpedition);
+  const [expeditionName, setExpeditionName] = useState(
+    data.DeliveryExpeditionName,
+  );
 
   const submitUpdate = async () => {
     try {
+      const userInfo = await EncryptedStorage.getItem('userLoginInfo');
+      const userLogin = JSON.parse(userInfo);
       const response = await axios.post(
         'http://apitest.hinodms.co.id/Request.ashx',
         {
@@ -209,8 +153,8 @@ export default function ModalKonfirmasiPengiriman({
           DeliveryDate: formattedDate,
           DeliveryImage: `data:image/jpeg;base64,${base64Photo}`,
           DeliveryStatus: 'Delivered',
-          ExpeditionCode: data.DeliveryExpedition,
-          ExpeditionName: data.DeliveryExpeditionName,
+          ExpeditionCode: expeditionCode,
+          ExpeditionName: expeditionName,
           PackingListNo: data.PackListDocNo,
           ModifiedUserId: userProfile[0]?.EmployeeNo,
           ModifiedUserName: userProfile[0]?.EmployeeName,
@@ -218,8 +162,8 @@ export default function ModalKonfirmasiPengiriman({
           ExternalApp: 'Mobile-Pack',
           UserInfo: [
             {
-              LoginID: userLogin.EmployeeNo,
-              Password: userLogin.Password,
+              LoginID: userLogin.employeeNo,
+              Password: userLogin.password,
             },
           ],
         },
@@ -236,7 +180,7 @@ export default function ModalKonfirmasiPengiriman({
       Toast.show({
         type: 'success',
         text1: 'Sukses',
-        text2: response.data.UpdatePackingListResult.Message,
+        text2: 'Konfirmasi Pengambilan barang berhasil',
       });
       onRequestClose();
       navigatePackScreen();
@@ -280,13 +224,18 @@ export default function ModalKonfirmasiPengiriman({
     }
   };
 
+  const handleExpeditionChange = item => {
+    setExpeditionCode(item.ExpeditionCode);
+    setExpeditionName(item.ExpeditionName);
+  };
+
   return (
     <Modal
       visible={visible}
       animationType="fade"
       onRequestClose={onRequestClose}
       transparent={true}>
-      <Pressable style={styles.modalBackdrop} onPress={onRequestClose} />
+      <Pressable style={styles.modalBackdrop} />
       <View style={styles.modalContainer}>
         <View
           style={{
@@ -388,25 +337,46 @@ export default function ModalKonfirmasiPengiriman({
           {data.DeliveryMethod === 'DLV' && (
             <View style={{marginHorizontal: wp(4), marginBottom: wp(4)}}>
               <View style={{flexDirection: 'row'}}>
-                <Text style={styles.textDesc}>Metode Expedisi </Text>
+                <Text style={styles.textDesc}>Expedisi </Text>
                 <Text
                   style={{color: 'red', fontSize: wp(3), fontWeight: '400'}}>
                   *
                 </Text>
               </View>
               <Gap height={wp(2)} />
-              <View
+              <Dropdown
+                data={expedisi}
+                labelField={'ExpeditionName'}
+                valueField={'ExpeditionCode'}
+                value={data?.DeliveryExpedition}
+                onChange={handleExpeditionChange}
                 style={{
+                  width: wp(50),
                   backgroundColor: Globalstyle.lightWhiteColor,
-                  width: wp(33),
-                  borderRadius: wp(2),
-                  paddingLeft: wp(2),
+                  paddingHorizontal: wp(2),
                   paddingVertical: wp(3),
-                }}>
-                <Text style={styles.textCaption}>
-                  {data?.DeliveryExpedition}
-                </Text>
-              </View>
+                }}
+                itemTextStyle={{
+                  color: 'black',
+                  fontSize: wp(3),
+                  fontWeight: '400',
+                  fontFamily: 'Roboto',
+                }}
+                selectedTextStyle={{
+                  color: 'black',
+                  fontSize: wp(3),
+                  fontWeight: '400',
+                  fontFamily: 'Roboto',
+                }}
+                inputSearchStyle={{
+                  color: 'black',
+                  fontSize: wp(3),
+                  fontWeight: '400',
+                  fontFamily: 'Roboto',
+                }}
+                searchPlaceholder="Cari Expedisi"
+                search
+              />
             </View>
           )}
 
@@ -451,6 +421,7 @@ export default function ModalKonfirmasiPengiriman({
               <Gap height={wp(2)} />
               <TextInput
                 placeholder="Diambil oleh"
+                autoCapitalize="words"
                 placeholderTextColor={Globalstyle.placeholderTextColor}
                 style={{
                   backgroundColor: Globalstyle.lightWhiteColor,
@@ -461,7 +432,10 @@ export default function ModalKonfirmasiPengiriman({
                   color: Globalstyle.blackColor,
                 }}
                 value={pickupName}
-                onChangeText={text => setPickupName(text)}
+                onChangeText={text => {
+                  const onlyLetters = text.replace(/[^a-zA-Z\s]/g, '');
+                  setPickupName(onlyLetters);
+                }}
               />
             </View>
           )}

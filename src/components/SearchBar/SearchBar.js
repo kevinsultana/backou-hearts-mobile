@@ -13,7 +13,7 @@ import {
 } from 'react-native-responsive-screen';
 import Globalstyle from '../../style/globalstyle';
 
-export default function SearchBar({value, onChangeText}) {
+export default function SearchBar({value, onChangeText, editable = true}) {
   return (
     <View style={{flexDirection: 'row', alignItems: 'center'}}>
       <View
@@ -36,11 +36,21 @@ export default function SearchBar({value, onChangeText}) {
         />
         <TextInput
           placeholder="Search"
+          editable={editable}
           placeholderTextColor={Globalstyle.placeholderTextColor}
           style={{flex: 1, marginRight: wp(1), color: 'black', fontSize: wp(3)}}
           value={value}
           onChangeText={onChangeText}
         />
+        {value.length > 0 && (
+          <TouchableOpacity onPress={() => onChangeText('')}>
+            <Icon
+              name="close"
+              size={hp(2)}
+              color={Globalstyle.placeholderTextColor}
+            />
+          </TouchableOpacity>
+        )}
       </View>
     </View>
   );

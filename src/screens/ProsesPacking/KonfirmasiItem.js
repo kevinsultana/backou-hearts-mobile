@@ -1,5 +1,7 @@
 import {
   ActivityIndicator,
+  KeyboardAvoidingView,
+  Platform,
   SafeAreaView,
   StyleSheet,
   Text,
@@ -26,18 +28,18 @@ import {isAxiosError} from 'axios';
 import SkeletonLoaderConfirmItem from '../../components/SkeletonLoader/SkeletonLoaderConfirmItem';
 import BaseApi from '../../API/BaseApi';
 import EncryptedStorage from 'react-native-encrypted-storage';
+
 export default function KonfirmasiItem({navigation, route}) {
+  1;
   const {checkedItemsData} = route.params || [];
   const [loadingData, setLoadingData] = useState(false);
   const [pickingData, setPickingData] = useState([]);
+  const [originalData, setOriginalData] = useState([]);
 
   const date = new Date();
   const todaysDate = date.toISOString().split('T')[0];
 
-  // console.log('picking data', JSON.stringify(pickingData, null, 2));
-  // console.log('checkedItemsData', JSON.stringify(checkedItemsData, null, 2));
-
-  const GetPickingListData = async data => {
+  const GetPickingListData = async () => {
     setLoadingData(true);
     try {
       const token = await EncryptedStorage.getItem('token');
@@ -62,10 +64,10 @@ export default function KonfirmasiItem({navigation, route}) {
       }));
       const filterPRData = combinedResults.filter(item => item.PR !== 'True');
       setPickingData(filterPRData);
+      setOriginalData(filterPRData);
       setLoadingData(false);
     } catch (error) {
       setLoadingData(false);
-
       if (isAxiosError(error)) {
         console.log('error axios', error.response?.data);
       }
@@ -76,65 +78,6 @@ export default function KonfirmasiItem({navigation, route}) {
   useEffect(() => {
     GetPickingListData();
   }, []);
-
-  // const GetPickingListData = async data => {
-  //   setLoadingData(true);
-  //   try {
-  //     const responses = await Promise.all(
-  //       checkedItemsData.map(async item => {
-  //         const response = await APIURL.post(
-  //           '/pickinglist/list',
-  //           {
-  //             CompanyCode: '102041000',
-  //             StartDate: '',
-  //             EndDate: '',
-  //             LastUpdateDate: '2015-01-01',
-  //             PickingListDocNo: '',
-  //             PickingListSysNo: item.PickingListSysNo,
-  //             SoDocNo: '',
-  //             SoSysNo: '',
-  //             SoStatus: '20',
-  //             WhsGroup: '',
-  //             WhsCode: '',
-  //             ProfitCenter: '',
-  //             Status: '20',
-  //             DealerRepCode: '',
-  //             UserInfo: [APIUserInfo],
-  //           },
-  //           {
-  //             headers: {
-  //               id: 'hmsi',
-  //               Pwd: 'hmsi:hmsipassword123',
-  //               ProcFlag: 'GetPickingListRegister',
-  //             },
-  //           },
-  //         );
-  //         return response.data.GetPickingListRegisterResult;
-  //       }),
-  //     );
-
-  //     const combinedResults = responses.flat().map(item => ({
-  //       ...item,
-  //       ConfirmItemQty:
-  //         Math.floor(item.SupplyQty) - Math.floor(item.PackingQty),
-  //     }));
-  //     const filterPRData = combinedResults.filter(item => item.PR !== 'True');
-  //     // console.log('filterPRData', JSON.stringify(filterPRData, null, 2));
-  //     setPickingData(filterPRData);
-  //     setLoadingData(false);
-  //   } catch (error) {
-  //     setLoadingData(false);
-
-  //     if (isAxiosError(error)) {
-  //       console.log('error axios', error.response?.data);
-  //     }
-  //     console.log(error);
-  //   }
-  // };
-
-  // useEffect(() => {
-  //   GetPickingListData();
-  // }, []);
 
   const [isDisabled, setIsDisabled] = useState(false);
 
@@ -149,9 +92,9 @@ export default function KonfirmasiItem({navigation, route}) {
     checkAllItemsConfirmed();
   }, [pickingData]);
 
-  const handleUpdateQuantity = (itemCode, newQuantity) => {
+  const handleUpdateQuantity = (itemCode, pickingListDocNo, newQuantity) => {
     const updatedPickingData = pickingData.map(item =>
-      item.ItemCode === itemCode
+      item.ItemCode === itemCode && item.PickingListDocNo === pickingListDocNo
         ? {...item, ConfirmItemQty: newQuantity}
         : item,
     );
@@ -160,100 +103,130 @@ export default function KonfirmasiItem({navigation, route}) {
 
   const [modalFilter, setModalFilter] = useState(false);
   const [modalKonfirmasi, setModalKonfirmasi] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
+
+  const filterDataBySearch = query => {
+    setSearchQuery(query);
+    if (query) {
+      const matched = [];
+      const unmatched = [];
+      originalData.forEach(item => {
+        const isMatch =
+          item.PickingListDocNo.toLowerCase().includes(query.toLowerCase()) ||
+          item.ItemCode.toLowerCase().includes(query.toLowerCase()) ||
+          item.ItemName.toLowerCase().includes(query.toLowerCase()) ||
+          item.LocationCode.toLowerCase().includes(query.toLowerCase());
+        if (isMatch) {
+          matched.push(item);
+        }
+      });
+      setPickingData([...matched, ...unmatched]);
+    } else {
+      setPickingData([...originalData]);
+    }
+  };
 
   return (
-    <SafeAreaView style={{backgroundColor: 'white', flex: 1}}>
-      <HeaderBar onPress={() => navigation.goBack()} />
+    <KeyboardAvoidingView
+      style={{flex: 1}}
+      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+      keyboardVerticalOffset={Platform.OS === 'ios' ? 64 : 0}>
+      <SafeAreaView style={{backgroundColor: 'white', flex: 1}}>
+        <HeaderBar onPress={() => navigation.goBack()} />
 
-      {/*    pakcing stats */}
-      <View
-        style={{
-          marginTop: wp(5),
-          marginBottom: wp(3),
-          marginHorizontal: wp(6.5),
-        }}>
-        <PackingStats currentStep={2} />
-      </View>
-
-      {/* serachbar */}
-      <View
-        style={{
-          marginHorizontal: wp(4),
-          flexDirection: 'row',
-          alignItems: 'center',
-        }}>
-        <View style={{flex: 1}}>
-          <SearchBar />
+        {/* Packing Stats */}
+        <View
+          style={{
+            marginTop: wp(5),
+            marginBottom: wp(3),
+            marginHorizontal: wp(6.5),
+          }}>
+          <PackingStats currentStep={2} />
         </View>
-        <Gap width={wp(1.5)} />
-        <View style={{marginLeft: wp(3), marginRight: wp(1)}}>
-          <IconFilter onPress={() => setModalFilter(true)} />
+
+        {/* SearchBar */}
+        <View
+          style={{
+            marginHorizontal: wp(4),
+            flexDirection: 'row',
+            alignItems: 'center',
+          }}>
+          <View style={{flex: 1}}>
+            <SearchBar
+              editable={!loadingData}
+              value={searchQuery}
+              onChangeText={filterDataBySearch}
+            />
+          </View>
         </View>
-      </View>
 
-      {/* modal filter */}
-      <View>
-        <ModalFilter
-          visible={modalFilter}
-          onPressVisible={() => setModalFilter(false)}
-        />
-      </View>
+        {/* Modal Filter */}
+        <View>
+          <ModalFilter
+            visible={modalFilter}
+            onPressVisible={() => setModalFilter(false)}
+          />
+        </View>
 
-      {/* data konfirmasi Item */}
-      <View style={{marginHorizontal: wp(4), flex: 1}}>
-        {loadingData && (
-          <View>
-            <Gap height={wp(2)} />
-            <SkeletonLoaderConfirmItem />
+        {/* Data Konfirmasi Item */}
+        <View style={{marginHorizontal: wp(4), flex: 1}}>
+          {loadingData && (
+            <View>
+              <Gap height={wp(2)} />
+              <SkeletonLoaderConfirmItem />
+            </View>
+          )}
+          <DataKonfirmasiItem
+            onUpdateQuantity={handleUpdateQuantity}
+            data={pickingData}
+          />
+        </View>
+
+        {/* Bottom Action – hanya tampil jika ada data (pickingData tidak kosong) */}
+        {pickingData.length > 0 && (
+          <View
+            style={{
+              height: hp(9),
+              backgroundColor: 'white',
+              paddingHorizontal: wp(4),
+              paddingVertical: hp(1.5),
+            }}>
+            <BottomAction
+              checkBox={false}
+              textTotal={false}
+              backBtn={true}
+              onPressBackBtn={() => navigation.goBack()}
+              onPress={() => {
+                setModalKonfirmasi(true);
+                // filterDataBySearch('');
+              }}
+              textAction={'Next'}
+              Arrow={true}
+              disabled={isDisabled}
+            />
           </View>
         )}
-        <DataKonfirmasiItem
-          onUpdateQuantity={handleUpdateQuantity}
-          data={pickingData}
-        />
-      </View>
 
-      {/* Bottom Action */}
-      <View
-        style={{
-          height: hp(9),
-          backgroundColor: 'white',
-          paddingHorizontal: wp(4),
-          paddingVertical: hp(1.5),
-        }}>
-        <BottomAction
-          checkBox={false}
-          textTotal={false}
-          backBtn={true}
-          onPressBackBtn={() => navigation.goBack()}
-          onPress={() => {
-            setModalKonfirmasi(true);
+        {/* Modal Konfirmasi */}
+        <ModalKonfirmasi
+          actionBtnTitle={'Ya, Konfirm'}
+          message={
+            'Apabila Anda Yakin Telah Mengambil Seluruh Item Yang Ada Pada Dokumen'
+          }
+          onPressConfirm={() => {
+            setModalKonfirmasi(false);
+            navigation.navigate('Konsolidasi', {
+              pickingListRegister: pickingData,
+              pickingSummaryData: checkedItemsData,
+            });
           }}
-          textAction={'Next'}
-          Arrow={true}
-          disabled={isDisabled}
+          visible={modalKonfirmasi}
+          onPressVisible={() => {
+            setModalKonfirmasi(false);
+          }}
         />
-      </View>
-
-      {/* modal Konfirmasi */}
-      <ModalKonfirmasi
-        actionBtnTitle={'Ya, Konfirm'}
-        message={
-          'Apabila Anda Yakin Telah Mengambil Seluruh Item Yang Ada Pada Dokumen'
-        }
-        onPressConfirm={() => {
-          setModalKonfirmasi(false);
-          navigation.navigate('Konsolidasi', {
-            pickingListRegister: pickingData,
-            pickingSummaryData: checkedItemsData,
-          });
-        }}
-        visible={modalKonfirmasi}
-        onPressVisible={() => {
-          setModalKonfirmasi(false);
-        }}
-      />
-    </SafeAreaView>
+      </SafeAreaView>
+    </KeyboardAvoidingView>
   );
 }
 

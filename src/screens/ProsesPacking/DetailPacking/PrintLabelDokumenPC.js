@@ -1,5 +1,5 @@
 import {SafeAreaView, StyleSheet, Text, View} from 'react-native';
-import React, {useState} from 'react';
+import React, {useContext, useState} from 'react';
 import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
@@ -13,6 +13,7 @@ import ModalKonfirmasiSukses from '../../../components/ModalKonfirmasiSukses/Mod
 import RNFS from 'react-native-fs';
 import {BluetoothTscPrinter} from 'react-native-bluetooth-escpos-printer';
 import LabelPreviewPC from '../../../components/LabelPreviewPC/LabelPreviewPC';
+import {GlobalContext} from '../../../context/GlobalContext';
 
 export default function PrintLabelDokumenPC({navigation, route}) {
   const {data, dataItems} = route.params;
@@ -41,8 +42,8 @@ export default function PrintLabelDokumenPC({navigation, route}) {
 
           const option = {
             width: 100,
-            height: 100,
-            Gap: 5,
+            height: 102,
+            Gap: 1,
             direction: BluetoothTscPrinter.DIRECTION.FORWARD,
             reference: [0, 0],
             tear: BluetoothTscPrinter.TEAR.ON,
@@ -68,6 +69,13 @@ export default function PrintLabelDokumenPC({navigation, route}) {
       console.error('Error printing label:', error);
     }
   };
+
+  const {userPrivilege} = useContext(GlobalContext);
+
+  const privilegePacking = userPrivilege?.menus.find(
+    menu => menu.menu_name === 'PACKING',
+  );
+
   return (
     <SafeAreaView style={{flex: 1, backgroundColor: Globalstyle.whiteColor}}>
       <HeaderBar
@@ -81,13 +89,14 @@ export default function PrintLabelDokumenPC({navigation, route}) {
           dataItems={dataItems}
         />
       </View>
-
-      <View style={{marginRight: wp(4), marginBottom: wp(4)}}>
-        <BottomAction
-          textAction={'Print'}
-          onPress={() => setModalPrinterSelect(true)}
-        />
-      </View>
+      {privilegePacking.allow_print === false ? null : (
+        <View style={{marginRight: wp(4), marginBottom: wp(4)}}>
+          <BottomAction
+            textAction={'Print'}
+            onPress={() => setModalPrinterSelect(true)}
+          />
+        </View>
+      )}
 
       <ModalPrinterSelect
         modalVisible={modalPrinterSelect}
@@ -95,7 +104,6 @@ export default function PrintLabelDokumenPC({navigation, route}) {
         onPress={() => {
           printAllLabel();
           setModalPrinterSelect(false);
-          console.log('print label');
         }}
       />
     </SafeAreaView>

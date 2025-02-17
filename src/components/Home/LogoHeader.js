@@ -4,8 +4,9 @@ import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
+import SkeletonLoaderName from '../SkeletonLoader/SkeletonLoaderName';
 
-export default function LogoHeader({userProfile}) {
+export default function LogoHeader({userProfile, isLoading}) {
   // console.log('userProfile', userProfile);
   return (
     <View style={{flexDirection: 'row'}}>
@@ -27,15 +28,19 @@ export default function LogoHeader({userProfile}) {
           }}>
           Welcome,
         </Text>
-        <Text
-          style={{
-            fontSize: hp(2),
-            color: 'black',
-            fontFamily: 'Roboto',
-            fontWeight: '700',
-          }}>
-          {userProfile ? userProfile[0]?.EmployeeName : ''}
-        </Text>
+        {isLoading ? (
+          <SkeletonLoaderName />
+        ) : (
+          <Text
+            style={{
+              fontSize: hp(2),
+              color: 'black',
+              fontFamily: 'Roboto',
+              fontWeight: '700',
+            }}>
+            {userProfile ? userProfile[0]?.EmployeeName : ''}
+          </Text>
+        )}
       </View>
     </View>
   );

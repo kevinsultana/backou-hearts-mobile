@@ -24,12 +24,22 @@ import EncryptedStorage from 'react-native-encrypted-storage';
 import axios, {isAxiosError} from 'axios';
 import {GlobalContext} from '../../context/GlobalContext';
 import BaseApi from '../../API/BaseApi';
+import SkeletonLoaderMenuHome from '../../components/SkeletonLoader/SkeletonLoaderMenuHome';
 
 export default function Home({navigation}) {
+  const [isLoading, setIsLoading] = useState(false);
   // API DARI JEKI UNOTEK
-  const {userProfile, setUserProfile} = useContext(GlobalContext);
-  // console.log(userProfile);
+  const {
+    userProfile,
+    setUserProfile,
+    setWarehouseAuth,
+    warehouseAuth,
+    setUserPrivilege,
+    userPrivilege,
+  } = useContext(GlobalContext);
+  // console.log(JSON.stringify(warehouseAuth, null, 2));
   const getProfile = async () => {
+    setIsLoading(true);
     try {
       const token = await EncryptedStorage.getItem('token');
       const userToken = JSON.parse(token);
@@ -40,8 +50,14 @@ export default function Home({navigation}) {
         },
       });
       const dataUserProfile = response.data.UserProfile;
+      const dataWarehouseAuth = response.data.WarehouseAuthority;
+      const dataPrivilege = response.data?.privilege;
       setUserProfile(dataUserProfile);
+      setWarehouseAuth(dataWarehouseAuth);
+      setUserPrivilege(dataPrivilege);
+      setIsLoading(false);
     } catch (error) {
+      setIsLoading(false);
       if (isAxiosError(error)) {
         console.error('Axios Error:', error.response?.data || error.message);
       } else {
@@ -54,49 +70,16 @@ export default function Home({navigation}) {
     getProfile();
   }, []);
 
-  // const {userProfile, setUserProfile, setUserLogin} = useContext(GlobalContext);
-
-  // console.log(JSON.stringify(userLogin, null, 2));
-
-  // const getProfile = async () => {
-  //   const userProfile = await EncryptedStorage.getItem('userAuth');
-  //   const userData = JSON.parse(userProfile);
-  //   try {
-  //     const response = await axios.post(
-  //       'http://apitest.hinodms.co.id/Request.ashx',
-  //       {
-  //         EmployeeNo: userData.EmployeeNo,
-  //       },
-  //       {
-  //         headers: {
-  //           Id: 'unotek',
-  //           Pwd: 'unotek:unotekpassword123',
-  //           ProcFlag: 'GetUserProfile',
-  //           'Content-Type': 'application/json',
-  //         },
-  //       },
-  //     );
-  //     // console.log(JSON.stringify(response.data.GetUserProfileResult, null, 2));
-  //     setUserProfile(response.data.GetUserProfileResult);
-  //     setUserLogin(userData);
-  //   } catch (error) {
-  //     if (isAxiosError(error)) {
-  //       console.error('Axios Error:', error.response?.data || error.message);
-  //     } else {
-  //       console.error('Error:', error.message);
-  //     }
-  //   }
-  // };
-
-  // useEffect(() => {
-  //   getProfile();
-  // }, []);
+  const privilegePacking = (userPrivilege?.menus || []).find(
+    menu => menu.menu_name === 'PACKING',
+  );
+  // console.log(JSON.stringify(privilegePacking, null, 2));
 
   return (
     <SafeAreaView style={{backgroundColor: 'white', flex: 1}}>
       {/* header */}
       <View style={{marginTop: hp(2), marginHorizontal: wp(4)}}>
-        <LogoHeader userProfile={userProfile} />
+        <LogoHeader userProfile={userProfile} isLoading={isLoading} />
       </View>
 
       {/* hero Image */}
@@ -117,38 +100,46 @@ export default function Home({navigation}) {
       </View>
 
       {/* Menu Navigation */}
-      <View
-        style={{
-          flexDirection: 'row',
-          marginHorizontal: wp(6),
-          justifyContent: 'space-between',
-          marginBottom: hp(3),
-        }}>
-        <MenuNavigation
-          onPress={() => navigation.navigate('PackingList')}
-          title={'Packing List'}
-          icon={'package'}
-        />
-        <MenuNavigation
-          onPress={() => {
-            navigation.navigate('PrintLabel');
-          }}
-          title={'Item Location'}
-          icon={'truck'}
-        />
-        <MenuNavigation
-          onPress={() => {
-            navigation.navigate('PrintLabelStock');
-          }}
-          title={'Stock Counting'}
-          icon={'calculator'}
-        />
-        <MenuNavigation
-          onPress={() => {}}
-          title={'More'}
-          icon={'dots-horizontal-circle'}
-        />
-      </View>
+      {isLoading ? (
+        <SkeletonLoaderMenuHome />
+      ) : (
+        <View
+          style={{
+            flexDirection: 'row',
+            marginHorizontal: wp(6),
+            justifyContent: 'space-between',
+            marginBottom: hp(3),
+          }}>
+          <MenuNavigation
+            onPress={() => navigation.navigate('PackingList')}
+            title={'Packing List'}
+            icon={'package'}
+            disabled={!privilegePacking?.allow_read}
+          />
+          <MenuNavigation
+            onPress={() => {
+              navigation.navigate('PrintLabel');
+            }}
+            title={'Item Location'}
+            icon={'truck'}
+            disabled={isLoading}
+          />
+          <MenuNavigation
+            onPress={() => {
+              navigation.navigate('PrintLabelStock');
+            }}
+            title={'Stock Counting'}
+            icon={'calculator'}
+            disabled={isLoading}
+          />
+          <MenuNavigation
+            onPress={() => {}}
+            title={'More'}
+            icon={'dots-horizontal-circle'}
+            disabled={isLoading}
+          />
+        </View>
+      )}
 
       {/* Latest News */}
       <View style={{marginHorizontal: wp(4)}}>

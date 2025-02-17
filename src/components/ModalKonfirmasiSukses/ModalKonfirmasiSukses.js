@@ -46,12 +46,8 @@ export default function ModalKonfirmasiSukses({
   }, [sukses, time]);
 
   return (
-    <Modal
-      animationType="fade"
-      transparent={true}
-      visible={visible}
-      onRequestClose={onPressVisible}>
-      <Pressable style={styles.modalBackdrop} onPress={onPressVisible} />
+    <Modal animationType="fade" transparent={true} visible={visible}>
+      <Pressable style={styles.modalBackdrop} />
       <View style={styles.modalContainer}>
         <View
           style={{
