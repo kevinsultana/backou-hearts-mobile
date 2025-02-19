@@ -25,7 +25,6 @@ import {CameraRoll} from '@react-native-camera-roll/camera-roll';
 import ImageResizer from 'react-native-image-resizer';
 import {GlobalContext} from '../../context/GlobalContext';
 import Toast from 'react-native-toast-message';
-import SHA256 from 'crypto-js/sha256';
 
 export default function LabelPreview({
   processPackingData,
@@ -51,7 +50,7 @@ export default function LabelPreview({
   const {userPrivilege} = useContext(GlobalContext);
 
   const privilegePacking = userPrivilege?.menus.find(
-    menu => menu.menu_name === 'PACKING',
+    menu => menu.menu_name === 'Packing',
   );
 
   // console.log('privilegePacking', privilegePacking.allow_download);

@@ -62,50 +62,6 @@ export default function PackingList({navigation}) {
     });
   };
 
-  // const getDataPackingList = async () => {
-  //   setLoading(true);
-  //   try {
-  //     const response = await APIURL.post(
-  //       'packinglistsummary/list',
-  //       {
-  //         CompanyCode: '102041000',
-  //         StartDate: '',
-  //         EndDate: '',
-  //         LastUpdateDate: '2015-01-01',
-  //         PackListDocNo: '',
-  //         PackListSysNo: '',
-  //         SoDocNo: '',
-  //         SoSysNo: '',
-  //         WhsGroup: '',
-  //         WhsCode: '',
-  //         ProfitCenter: '',
-  //         Status: '',
-  //         DealerRepCode: '01030',
-  //         ExternalApp: 'Mobile-Pack',
-  //         UserInfo: [APIUserInfo],
-  //       },
-  //       {
-  //         headers: APIHeaders.APIHeaders.packingSummary,
-  //       },
-  //     );
-  //     const fetchedData = response.data.GetPackingListSummaryRegisterResult;
-  // setDataPackingList(
-  //   sortDataPackingList(fetchedData, 'PackListDate', 'A-Z'),
-  // );
-  // setFilteredData(sortDataPackingList(fetchedData, 'PackListDocNo', 'A-Z'));
-  // setPackingListSummary(
-  //   sortDataPackingList(fetchedData, 'PackListDate', 'A-Z'),
-  // );
-  //     setLoading(false);
-  //   } catch (error) {
-  //     setLoading(false);
-
-  //   if (isAxiosError(error)) {
-  //     console.log('error axios', error);
-  //   } else console.log('error syntax', error);
-  // }
-  // };
-
   const getDataPackingList = async () => {
     setLoading(true);
     try {
@@ -155,6 +111,9 @@ export default function PackingList({navigation}) {
       getDataPackingList();
       handleRefresh();
       handleRefreshModal();
+      setFilterField('PackListDate');
+      setFilterOption('A-Z');
+      setSearchQuery('');
     }, []),
   );
 
@@ -214,7 +173,7 @@ export default function PackingList({navigation}) {
   const {userPrivilege} = useContext(GlobalContext);
 
   const privilegePacking = userPrivilege?.menus.find(
-    menu => menu.menu_name === 'PACKING',
+    menu => menu.menu_name === 'Packing',
   );
 
   // console.log(JSON.stringify(privilegePacking, null, 2));
@@ -273,8 +232,8 @@ export default function PackingList({navigation}) {
             getDataPackingList();
             handleRefresh();
             handleRefreshModal();
-            setFilterField(null);
-            setFilterOption(null);
+            setFilterField('PackListDate');
+            setFilterOption('A-Z');
             setSearchQuery('');
           }}
           data={filteredData}

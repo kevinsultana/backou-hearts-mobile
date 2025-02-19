@@ -25,7 +25,7 @@ export default function PackingListItem({
   const {userPrivilege} = useContext(GlobalContext);
 
   const privilegePacking = userPrivilege?.menus.find(
-    menu => menu.menu_name === 'PACKING',
+    menu => menu.menu_name === 'Packing',
   );
 
   const renderItem = ({item}) => {

@@ -1,5 +1,13 @@
-import {SafeAreaView, StyleSheet, Text, View} from 'react-native';
-import React, {useContext, useState} from 'react';
+import {
+  BackHandler,
+  Modal,
+  SafeAreaView,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
+import React, {useCallback, useContext, useState} from 'react';
 import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
@@ -13,6 +21,7 @@ import ModalKonfirmasiSukses from '../../components/ModalKonfirmasiSukses/ModalK
 import RNFS from 'react-native-fs';
 import {BluetoothTscPrinter} from 'react-native-bluetooth-escpos-printer';
 import {GlobalContext} from '../../context/GlobalContext';
+import {useFocusEffect} from '@react-navigation/native';
 
 export default function PrintPackagingLabel({navigation, route}) {
   const {
@@ -35,6 +44,21 @@ export default function PrintPackagingLabel({navigation, route}) {
 
   const [labelPrint, setLabelPrint] = useState('');
   // console.log('labelPrint', labelPrint);
+  const [exitModalVisible, setExitModalVisible] = useState(false);
+
+  useFocusEffect(
+    useCallback(() => {
+      const onBackPress = () => {
+        // Jika ada data yang telah diproses, tampilkan modal konfirmasi
+        setExitModalVisible(true);
+        return true; // Mencegah back secara default
+      };
+
+      BackHandler.addEventListener('hardwareBackPress', onBackPress);
+      return () =>
+        BackHandler.removeEventListener('hardwareBackPress', onBackPress);
+    }, []),
+  );
 
   const handleDataImagePrint = data => {
     setLabelPrint(data); // Simpan data dari child
@@ -87,19 +111,19 @@ export default function PrintPackagingLabel({navigation, route}) {
   // console.log('packingSummaryData', packingSummaryData);
   const responApiInsert = useContext(GlobalContext);
 
-  const newPackListDocNo = responApiInsert.responApiInsert.Data.map(item => {
+  const newPackListDocNo = responApiInsert.responApiInsert.Data?.map(item => {
     return item.PackingListDocNo;
   });
 
   const {userPrivilege} = useContext(GlobalContext);
 
   const privilegePacking = userPrivilege?.menus.find(
-    menu => menu.menu_name === 'PACKING',
+    menu => menu.menu_name === 'Packing',
   );
 
   return (
     <SafeAreaView style={{flex: 1, backgroundColor: Globalstyle.whiteColor}}>
-      <HeaderBar />
+      <HeaderBar onPress={() => setExitModalVisible(true)} />
       <View style={{marginTop: wp(5), marginHorizontal: wp(4), flex: 1}}>
         <LabelPreview
           dataImagePrint={handleDataImagePrint}
@@ -116,7 +140,7 @@ export default function PrintPackagingLabel({navigation, route}) {
           disabled={!privilegePacking.allow_print}
           backBtn={true}
           textAction={'Pilih Printer'}
-          onPressBackBtn={() => navigation.popTo('PackingList')}
+          onPressBackBtn={() => setExitModalVisible(true)}
           onPress={() => {
             setModalPrinterSelect(true);
           }}
@@ -151,8 +175,78 @@ export default function PrintPackagingLabel({navigation, route}) {
           }
         />
       </View>
+      <Modal visible={exitModalVisible} transparent={true} animationType="fade">
+        <View style={styles.modalContainer}>
+          <View style={styles.modalContent}>
+            <Text style={styles.modalText}>
+              Apakah Anda yakin ingin meninggalkan halaman ini?
+            </Text>
+            <View style={styles.modalButtons}>
+              <TouchableOpacity
+                style={styles.cancelButton}
+                onPress={() => setExitModalVisible(false)}>
+                <Text style={styles.buttonText}>Batal</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={styles.confirmButton}
+                onPress={() => {
+                  setExitModalVisible(false);
+                  navigation.popTo('PackingList');
+                }}>
+                <Text style={styles.buttonText}>Keluar</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </Modal>
     </SafeAreaView>
   );
 }
 
-const styles = StyleSheet.create({});
+const styles = StyleSheet.create({
+  modalContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: 'rgba(0, 0, 0, 0.5)',
+  },
+  modalContent: {
+    width: wp(80),
+    padding: wp(6),
+    backgroundColor: 'white',
+    borderRadius: wp(2.5),
+    alignItems: 'center',
+  },
+  modalText: {
+    fontSize: wp(4),
+    marginBottom: wp(5),
+    textAlign: 'center',
+    color: Globalstyle.blackColor,
+  },
+  modalButtons: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    width: '100%',
+  },
+  cancelButton: {
+    flex: 1,
+    padding: wp(2.5),
+    alignItems: 'center',
+    backgroundColor: 'gray',
+    borderRadius: wp(1.5),
+    marginRight: wp(1.5),
+  },
+  confirmButton: {
+    flex: 1,
+    padding: wp(2.5),
+    alignItems: 'center',
+    backgroundColor: 'red',
+    borderRadius: wp(1.5),
+    marginLeft: wp(1.5),
+  },
+  buttonText: {
+    color: 'white',
+    fontWeight: 'bold',
+    fontSize: wp(3),
+  },
+});

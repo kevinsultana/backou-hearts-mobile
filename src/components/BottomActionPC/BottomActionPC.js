@@ -1,6 +1,5 @@
 import {StyleSheet, Text, TouchableOpacity, View} from 'react-native';
 import React, {useState} from 'react';
-import {Checkbox} from 'react-native-paper';
 import Globalstyle from '../../style/globalstyle';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import {
@@ -13,8 +12,6 @@ export default function BottomActionPC({
   checkBox,
   textTotal,
   totalChecked,
-  // selectAll,
-  // onSelectAll,
   backBtn,
   backBtnTitle,
   onPressBackBtn,
@@ -22,17 +19,11 @@ export default function BottomActionPC({
   Arrow,
   disabled,
 }) {
-  const [checked, setChecked] = useState(false);
   return (
     <View>
       <View style={styles.container}>
         {checkBox && (
           <View style={styles.checkBoxContainer}>
-            {/* <Checkbox
-              color={Globalstyle.redColor}
-              status={selectAll ? 'checked' : 'unchecked'}
-              onPress={onSelectAll}
-            /> */}
             <Text
               style={{
                 fontSize: wp(3),
@@ -60,7 +51,6 @@ export default function BottomActionPC({
                   borderWidth: 1,
                   borderRadius: wp(3),
                   borderColor: Globalstyle.redColor,
-                  // alignContent: 'center',
                 }}>
                 <Text
                   style={{

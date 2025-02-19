@@ -167,7 +167,7 @@ export default function UbahDokumentPacking({navigation, route}) {
   };
 
   const formattedDateTime = formatTanggal(data.PackListDate);
-  // console.log('formattedDateTime', JSON.stringify(combinedResult, null, 2));
+  // console.log('formattedDateTime', JSON.stringify(data, null, 2));
   const historyCreateDate = formatTanggal(data.CreationDatetime);
   const changeDate = formatTanggal(data.ChangeDatetime);
 
@@ -229,7 +229,11 @@ export default function UbahDokumentPacking({navigation, route}) {
           </View>
           {/* nama kontak dan nomor kontak */}
           <View style={{flexDirection: 'row', marginTop: wp(4)}}>
-            <ViewData title="Nama Kontak" value={data.DlvrCp} flex={2} />
+            <ViewData
+              title="Nama Kontak"
+              value={`${data.DlvrCp} - ${data.CustomerName}`}
+              flex={2}
+            />
             <ViewData title="Nomor Kontak" value={data.DlvrPhoneNo} />
           </View>
           {/* tanggal pengiriman */}
@@ -241,7 +245,7 @@ export default function UbahDokumentPacking({navigation, route}) {
             <ViewData
               title="Alamat Pengiriman"
               value={data.DlvrAddr}
-              flex={0.7}
+              flex={1}
             />
           </View>
 
@@ -249,7 +253,7 @@ export default function UbahDokumentPacking({navigation, route}) {
             <ViewData
               title="Alamat Pengirim"
               value={data.DeliverySenderAddress}
-              flex={0.7}
+              flex={1}
             />
           </View>
 

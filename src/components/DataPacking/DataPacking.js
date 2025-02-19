@@ -1,5 +1,4 @@
 import {
-  Alert,
   FlatList,
   Pressable,
   StyleSheet,
@@ -7,7 +6,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import React, {useContext, useEffect, useState} from 'react';
+import React, {useContext, useEffect, useState, useRef} from 'react';
 import FormInputPacking from '../FormInputPacking/FormInputPacking';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import Globalstyle from '../../style/globalstyle';
@@ -29,33 +28,15 @@ export default function DataPacking({
   onDataUpdate,
   pickingSummaryData,
 }) {
-  // console.log('datapacking.js', JSON.stringify(dataPackingItem, null, 2));
-  // console.log(
-  //   'pickingSummaryData childkomponen',
-  //   JSON.stringify(pickingSummaryData, null, 2),
-  // );
-
   const {userProfile} = useContext(GlobalContext);
 
-  // const [collapseStates, setCollapseStates] = useState({});
   const [collapseStates, setCollapseStates] = useState({0: true});
-
   const [dataInputs, setDataInputs] = useState(
     dataPackingItem.reduce((acc, item, index) => {
       acc = {...acc, [index]: {item}};
       return acc;
     }, {}),
   );
-  // console.log('dataInputs', JSON.stringify(dataInputs, null, 2));
-
-  // const completedData = dataPackingItem.map(item => ({
-  //   ...item,
-  //   ...dataInput,
-  // }));
-
-  // console.log('dataINPUT.js', JSON.stringify(dataPackingItem, null, 2));
-
-  // console.log(collapseStates);
 
   const toggleCollapse = index => {
     setCollapseStates(prevState => ({
@@ -70,34 +51,95 @@ export default function DataPacking({
         ...(prevState[index] || {}),
         [field]: value,
         ...(field === 'MetodePengiriman' && value === 'Self Pick Up'
-          ? {Expedisi: '', ETA: '', ExpedisiCode: ''} // Tambahkan properti Expedisi dan ETA kosong jika Self Pick Up
+          ? {Expedisi: '', ETA: '', ExpedisiCode: ''}
           : {}),
       };
       const updatedState = {
         ...prevState,
         [index]: updatedItem,
       };
-      onDataUpdate(updatedState); // Kirim data ke parent
+      onDataUpdate(updatedState);
       return updatedState;
     });
   };
 
   useEffect(() => {
-    onDataUpdate(dataInputs); // Memanggil callback setelah state selesai diubah
-  }, [dataInputs]); // Update hanya saat `dataInputs` berubah
+    onDataUpdate(dataInputs);
+  }, [dataInputs]);
 
-  const handleDateChange = (event, selectedDate, index) => {
-    if (event.type === 'set' && selectedDate) {
-      const formattedDate = selectedDate.toISOString().split('T')[0];
-      handleInputChange(index, 'TanggalPengiriman', formattedDate);
-    }
-    setDatePickerState({show: false, activeIndex: null});
+  // Tambahkan flag untuk menghindari pemrosesan ganda pada DateTimePicker
+  const datePickerHandled = useRef(false);
+
+  const [datePickerState, setDatePickerState] = useState({
+    show: false,
+    selectedDate: new Date(),
+    activeIndex: null,
+  });
+
+  // const showDatePicker = index => {
+  //   setDatePickerState({
+  //     show: true,
+  //     activeIndex: index,
+  //   });
+  // };
+  const showDatePicker = index => {
+    setDatePickerState(prev => ({
+      ...prev,
+      show: true,
+      activeIndex: index,
+    }));
   };
 
-  // console.log(dataInput);
+  // const handleDateChange = (event, selectedDate, index) => {
+  //   if (event.type === 'set' && selectedDate) {
+  //     if (!datePickerHandled.current) {
+  //       datePickerHandled.current = true;
+  //       const formattedDate = selectedDate.toISOString().split('T')[0];
+  //       handleInputChange(index, 'TanggalPengiriman', formattedDate);
+  //     }
+  //   }
+  //   setDatePickerState({show: false, activeIndex: null});
+  //   // Reset flag setelah 500ms agar siap untuk pemilihan berikutnya
+  //   setTimeout(() => {
+  //     datePickerHandled.current = false;
+  //   }, 500);
+  // };
+  const handleDateChange = (event, selectedDate) => {
+    if (event.type === 'set' && selectedDate) {
+      if (!datePickerHandled.current) {
+        datePickerHandled.current = true;
+
+        const formattedDate = selectedDate.toISOString().split('T')[0];
+
+        setDataInputs(prevState => {
+          const updatedState = {
+            ...prevState,
+            [datePickerState.activeIndex]: {
+              ...prevState[datePickerState.activeIndex],
+              TanggalPengiriman: formattedDate,
+            },
+          };
+          onDataUpdate(updatedState);
+          return updatedState;
+        });
+
+        setTimeout(() => {
+          datePickerHandled.current = false;
+        }, 300);
+      }
+    }
+
+    // Menutup DateTimePicker dengan delay agar animasi tidak glitch
+    setTimeout(() => {
+      setDatePickerState(prev => ({
+        ...prev,
+        show: false,
+        activeIndex: null,
+      }));
+    }, 200);
+  };
 
   const metodePengiriman = [
-    // {label: 'Pilih Pengiriman', value: ''},
     {label: 'Delivery', value: 'Delivery'},
     {label: 'Self Pick Up', value: 'Self Pick Up'},
   ];
@@ -121,7 +163,6 @@ export default function DataPacking({
         },
       );
       const fetchedData = response.data.GetExpeditionMasterResult;
-      // console.log(JSON.stringify(fetchedData, null, 2));
       setExpedisi(fetchedData);
     } catch (error) {
       if (isAxiosError(error)) {
@@ -135,20 +176,6 @@ export default function DataPacking({
   }, []);
 
   const [expedisi, setExpedisi] = useState([]);
-
-  // console.log(JSON.stringify(expedisi, null, 2));
-
-  const [datePickerState, setDatePickerState] = useState({
-    show: false,
-    selectedDate: new Date(),
-    activeIndex: null,
-  });
-  const showDatePicker = index => {
-    setDatePickerState({
-      show: true,
-      activeIndex: index,
-    });
-  };
 
   useEffect(() => {
     const initialDataInputs = dataPackingItem.reduce((acc, item, index) => {
@@ -165,26 +192,15 @@ export default function DataPacking({
   }, []);
 
   const handleBeratChange = (value, index) => {
-    // Hanya izinkan angka dan titik
     let sanitizedValue = value.replace(/[^0-9.]/g, '');
-
-    // Jika ada lebih dari satu titik, hanya izinkan titik pertama
     const parts = sanitizedValue.split('.');
     if (parts.length > 2) {
       sanitizedValue = parts[0] + '.' + parts[1];
     }
-
-    // Batasi dua angka di belakang koma jika ada titik
     if (sanitizedValue.indexOf('.') !== -1) {
       const [integerPart, decimalPart] = sanitizedValue.split('.');
       sanitizedValue = integerPart + '.' + decimalPart.slice(0, 2);
     }
-
-    // // Jika input kosong, kamu bisa mengatur ulang ke "0.00"
-    // if (sanitizedValue === '') {
-    //   sanitizedValue = '0.00';
-    // }
-
     handleInputChange(index, 'Berat', sanitizedValue);
   };
 
@@ -196,11 +212,10 @@ export default function DataPacking({
           ...prevState,
           [index]: {
             ...sourceData,
-            // Pastikan field khusus packing item yang berbeda tidak ikut disalin
             ItemPacked: dataPackingItem[index].ItemPacked,
           },
         };
-        onDataUpdate(updatedState); // Kirim data ke parent
+        onDataUpdate(updatedState);
         return updatedState;
       });
     }
@@ -212,14 +227,24 @@ export default function DataPacking({
     const date = new Date();
     const options = {year: 'numeric', month: 'long', day: 'numeric'};
     const formattedDate = date.toLocaleDateString('id-ID', options);
-
     const isCollapsed = collapseStates[index];
-
     const totalPacked = item.reduce((total, item) => total + item.Qty, 0);
-
     const inputData = dataInputs[index] || {};
-
     const {TransactionName, CustomerName} = pickingSummaryData[0] || {};
+
+    const maxPacking = index + 1 === dataPackingItem.length;
+
+    const groupedItems = item.reduce((acc, curr) => {
+      const key = `${curr.ItemCode}-${curr.ItemName}`;
+      if (!acc[key]) {
+        acc[key] = {...curr};
+      } else {
+        acc[key].Qty += curr.Qty;
+      }
+      return acc;
+    }, {});
+
+    const totalItems = Object.values(groupedItems);
 
     return (
       <View
@@ -250,7 +275,8 @@ export default function DataPacking({
               </TouchableOpacity>
             </View>
             <Text style={[styles.textItemForm, {marginTop: hp(1.3)}]}>
-              {TransactionName} - {CustomerName} - {totalPacked} pcs
+              {TransactionName} - {CustomerName} - {totalItems.length} item -{' '}
+              {totalPacked} pcs
             </Text>
           </View>
           {isCollapsed && (
@@ -263,7 +289,6 @@ export default function DataPacking({
           )}
         </Pressable>
 
-        {/* isi */}
         {isCollapsed && (
           <View style={{marginHorizontal: wp(3), marginTop: wp(4)}}>
             {index > 0 && (
@@ -293,11 +318,9 @@ export default function DataPacking({
                 </Text>
               </TouchableOpacity>
             )}
-            {/* dibuat oleh tanggal */}
             <View
               style={{
                 flexDirection: 'row',
-                // justifyContent: 'space-between',
                 marginBottom: wp(4),
               }}>
               <View style={{flex: 2}}>
@@ -321,8 +344,6 @@ export default function DataPacking({
                 </Text>
               </View>
             </View>
-
-            {/* metode pengiriman */}
             <View
               style={{
                 marginBottom: wp(4),
@@ -376,7 +397,6 @@ export default function DataPacking({
                       paddingVertical: wp(2.5),
                       paddingHorizontal: wp(2),
                       borderRadius: wp(2),
-                      // width: 131,
                     }}
                     itemTextStyle={{
                       color: 'black',
@@ -391,7 +411,7 @@ export default function DataPacking({
                       fontFamily: 'Roboto',
                     }}
                     placeholder={
-                      expedisi.length === 0 ? 'Loading...' : 'Pilih Expedisi'
+                      expedisi.length === 0 ? 'Loading...' : 'Pilih Ekspedisi'
                     }
                     placeholderStyle={{
                       color: 'black',
@@ -404,7 +424,7 @@ export default function DataPacking({
                       value: item.ExpeditionCode,
                     }))}
                     search
-                    searchPlaceholder="Cari Expedisi"
+                    searchPlaceholder="Cari Ekspedisi"
                     searchPlaceholderTextColor={
                       Globalstyle.placeholderTextColor
                     }
@@ -426,23 +446,20 @@ export default function DataPacking({
                 </View>
               )}
             </View>
-
-            {/* input */}
             <View style={{marginBottom: 16}}>
               <FormInputPacking
                 title={'Nama Kontak'}
                 autoCapitalize="words"
                 value={inputData.NamaKontak}
                 onChangeText={value => {
-                  const onlyLetters = value.replace(/[^a-zA-Z\s]/g, ''); // Hanya huruf dan spasi
-
+                  const onlyLetters = value.replace(/[^a-zA-Z\s]/g, '');
                   if (onlyLetters.length > 30) {
                     Toast.show({
                       type: 'error',
                       text1: 'Nama Kontak tidak boleh lebih dari 30 karakter',
                     });
                   }
-                  const limitedValue = onlyLetters.slice(0, 30); // Batasi maksimal 30 karakter
+                  const limitedValue = onlyLetters.slice(0, 30);
                   handleInputChange(index, 'NamaKontak', limitedValue);
                 }}
               />
@@ -453,9 +470,7 @@ export default function DataPacking({
                 value={inputData.NomorKontak}
                 keyboardType="phone-pad"
                 onChangeText={value => {
-                  const onlyNumbers = value.replace(/[^0-9]/g, ''); // Hanya angka
-
-                  // Jika user mulai mengetik, validasi angka pertama dan kedua
+                  const onlyNumbers = value.replace(/[^0-9]/g, '');
                   if (onlyNumbers.length >= 2 && !/^08/.test(onlyNumbers)) {
                     Toast.show({
                       type: 'error',
@@ -463,24 +478,19 @@ export default function DataPacking({
                     });
                     return;
                   }
-
-                  // Validasi panjang nomor hanya jika pengguna telah mengetik lebih banyak
                   if (onlyNumbers.length > 13) {
                     Toast.show({
                       type: 'error',
                       text1: 'Nomor Kontak tidak boleh lebih dari 13 karakter',
                     });
                   }
-
-                  const limitedValue = onlyNumbers.slice(0, 13); // Batasi maksimal 13 karakter
-
-                  // Update state jika valid
+                  const limitedValue = onlyNumbers.slice(0, 13);
                   handleInputChange(index, 'NomorKontak', limitedValue);
                 }}
-                style={
-                  inputData.NomorKontak && inputData.NomorKontak.length < 10
-                    ? {borderBottomColor: 'red'}
-                    : {borderBottomColor: Globalstyle.lightGreyColor}
+                borderColor={
+                  inputData.NomorKontak?.length < 10
+                    ? Globalstyle.redColor
+                    : Globalstyle.lightGreyColor
                 }
               />
             </View>
@@ -561,9 +571,7 @@ export default function DataPacking({
             </View>
           </View>
         )}
-
-        {/* action Btn */}
-        {isCollapsed && isVisibleSave && (
+        {isCollapsed && isVisibleSave && !maxPacking && (
           <View style={{marginVertical: wp(5)}}>
             <TouchableOpacity
               onPress={() => {
@@ -585,6 +593,7 @@ export default function DataPacking({
       </View>
     );
   };
+
   return (
     <View>
       <FlatList
@@ -595,19 +604,10 @@ export default function DataPacking({
       />
       {datePickerState.show && (
         <DateTimePicker
-          testID="dateTimePicker"
-          value={
-            dataInputs[datePickerState.activeIndex].TanggalPengiriman
-              ? new Date(
-                  dataInputs[datePickerState.activeIndex].TanggalPengiriman,
-                )
-              : new Date()
-          }
-          mode={'date'}
+          value={datePickerState.selectedDate}
+          mode="date"
           display="default"
-          onChange={(event, date) =>
-            handleDateChange(event, date, datePickerState.activeIndex)
-          }
+          onChange={(event, date) => handleDateChange(event, date)}
         />
       )}
     </View>

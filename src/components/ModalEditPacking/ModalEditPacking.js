@@ -24,13 +24,20 @@ export default function ModalEditPacking({
 }) {
   // "group" adalah array data packing yang akan diedit
   const [editedData, setEditedData] = useState([]);
+  const [isSaveDisabled, setIsSaveDisabled] = useState(true);
   const debounceTimers = useRef({});
 
+  // console.log('mainData', JSON.stringify(mainData, null, 2));
+  // console.log('group', JSON.stringify(group, null, 2));
+  // console.log('editedData', JSON.stringify(editedData, null, 2));
+
   useEffect(() => {
-    if (!group || group.length === 0) return;
-    // Agregasi data grup berdasarkan ItemCode dan ItemName,
-    // sehingga didapatkan currentGroupQty per item.
+    if (!mainData || mainData.length === 0) return;
+
+    // Gabungkan data dari group berdasarkan ItemCode dan ItemName
     const aggregated = {};
+
+    // Agregasi data grup berdasarkan ItemCode dan ItemName
     group.forEach(item => {
       const key = `${item.ItemCode}-${item.ItemName}`;
       if (!aggregated[key]) {
@@ -43,37 +50,61 @@ export default function ModalEditPacking({
         aggregated[key].currentGroupQty += Number(item.Qty);
       }
     });
-    // Untuk setiap item, hitung totalMaxQty & totalPackedQty dari mainData.
-    // Karena data grup sudah masuk ke mainData, kita tambahkan kembali currentGroupQty
-    // agar perhitungan availableQty sesuai.
-    const aggregatedData = Object.values(aggregated).map(aggItem => {
-      const {ItemCode, ItemName, currentGroupQty} = aggItem;
-      const filteredMain = mainData.filter(
-        m => m.ItemCode === ItemCode && m.ItemName === ItemName,
-      );
-      const totalMaxQty = filteredMain.reduce(
-        (sum, m) => sum + Number(m.ConfirmItemQty),
-        0,
-      );
-      const totalPackedQty = filteredMain.reduce(
-        (sum, m) => sum + Number(m.PackedQty),
-        0,
-      );
-      // availableQty = totalMaxQty - (totalPackedQty - currentGroupQty)
-      const availableQty = totalMaxQty - (totalPackedQty - currentGroupQty);
+
+    // Untuk setiap item di mainData, pastikan kita menghitung totalMaxQty dan totalPackedQty
+    const aggregatedData = mainData.map(m => {
+      const key = `${m.ItemCode}-${m.ItemName}`;
+      const groupItem = aggregated[key] || {currentGroupQty: 0};
+
+      // Hitung totalMaxQty dan totalPackedQty
+      const totalMaxQty = Number(m.ConfirmItemQty);
+      const totalPackedQty = Number(m.PackedQty);
+
+      // Menghitung availableQty berdasarkan totalMaxQty dan totalPackedQty
+      const availableQty =
+        totalMaxQty - (totalPackedQty - groupItem.currentGroupQty);
+
       return {
-        ItemCode,
-        ItemName,
+        ItemCode: m.ItemCode,
+        ItemName: m.ItemName,
         totalMaxQty,
         totalPackedQty,
-        currentGroupQty,
-        inputPackedQty: currentGroupQty.toFixed(2),
+        currentGroupQty: groupItem.currentGroupQty,
+        inputPackedQty: groupItem.currentGroupQty.toFixed(2),
         availableQty,
       };
     });
-    setEditedData(aggregatedData);
+
+    // Sekarang, gabungkan item yang sama (berdasarkan ItemCode dan ItemName)
+    const combinedData = [];
+    aggregatedData.forEach(item => {
+      const existingItemIndex = combinedData.findIndex(
+        i => i.ItemCode === item.ItemCode && i.ItemName === item.ItemName,
+      );
+
+      if (existingItemIndex !== -1) {
+        // Gabungkan data yang sudah ada
+        combinedData[existingItemIndex].currentGroupQty += item.currentGroupQty;
+        combinedData[existingItemIndex].totalMaxQty += item.totalMaxQty;
+        combinedData[existingItemIndex].totalPackedQty += item.totalPackedQty;
+        combinedData[existingItemIndex].availableQty = item.availableQty;
+      } else {
+        // Jika belum ada, tambahkan item baru
+        combinedData.push(item);
+      }
+    });
+
+    setEditedData(combinedData);
     debounceTimers.current = {};
   }, [group, mainData]);
+
+  // Cek apakah seluruh qty bernilai 0, jika ya disable tombol Simpan
+  useEffect(() => {
+    const disableSave = editedData.every(
+      item => Number(item.inputPackedQty) === 0,
+    );
+    setIsSaveDisabled(disableSave);
+  }, [editedData]);
 
   // Fungsi untuk menangani perubahan input (dengan debounce)
   const handleQtyChange = (text, item, index) => {
@@ -178,8 +209,20 @@ export default function ModalEditPacking({
               `${item.ItemCode}-${item.ItemName}-${index}`
             }
           />
-          <TouchableOpacity onPress={handleSave} style={styles.btnSave}>
-            <Text style={styles.textSave}>Simpan</Text>
+          <TouchableOpacity
+            onPress={handleSave}
+            style={[
+              styles.btnSave,
+              isSaveDisabled && {backgroundColor: Globalstyle.lightGreyColor},
+            ]}
+            disabled={isSaveDisabled}>
+            <Text
+              style={[
+                styles.textSave,
+                isSaveDisabled && {color: Globalstyle.placeholderTextColor},
+              ]}>
+              Simpan
+            </Text>
           </TouchableOpacity>
         </View>
       </View>

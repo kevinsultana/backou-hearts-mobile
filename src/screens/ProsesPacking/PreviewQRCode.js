@@ -24,76 +24,11 @@ export default function PreviewQRCode({navigation, route}) {
     dataPacking,
     completedData,
   } = route.params || {};
-  // console.log('dataItems', JSON.stringify(dataItems, null, 2));
-  //
-  // console.log(
-  //   'processPackingData',
-  //   JSON.stringify(processPackingData, null, 2),
-  // );
-  // console.log(
-  //   'pickingSummaryData',
-  //   JSON.stringify(pickingSummaryData, null, 2),
-  // );
-  // console.log('dataPacking', JSON.stringify(dataPacking, null, 2));
-  const date = new Date();
-  const todaysDate = date.toISOString().split('T')[0];
-  // console.log('date', date);
 
-  // const [packingSummaryData, setPackingSummaryData] = useState([]);
+  const date = new Date();
+
   const [loading, setLoading] = useState(true);
   setTimeout(() => setLoading(false), 2000);
-
-  // console.log(
-  //   'packingSummaryData',
-  //   JSON.stringify(packingSummaryData, null, 2),
-  // );
-
-  // const getPackingSummaryData = async () => {
-  //   const SoDocNo = pickingSummaryData[0].SoDocNo;
-  //   // console.log('PackingListDocNo', PackingListDocNo);
-  //   try {
-  //     const response = await APIURL.post(
-  //       '/packinglistsummary/list',
-  //       {
-  //         CompanyCode: '102041000',
-  //         StartDate: '2024-12-01',
-  //         EndDate: todaysDate,
-  //         LastUpdateDate: '',
-  //         PackListDocNo: '',
-  //         PackListSysNo: '',
-  //         SoDocNo: SoDocNo,
-  //         SoSysNo: '',
-  //         WhsGroup: '',
-  //         WhsCode: '',
-  //         ProfitCenter: '',
-  //         Status: '',
-  //         DealerRepCode: '',
-  //         DeliveryStatus: '',
-  //         ExternalApp: 'Mobile-Pack',
-  //         UserInfo: [APIUserInfo],
-  //       },
-  //       {
-  //         headers: {
-  //           id: 'hmsi',
-  //           Pwd: 'hmsi:hmsipassword123',
-  //           ProcFlag: 'GetPackingListSummaryRegister',
-  //         },
-  //       },
-  //     );
-  //     setPackingSummaryData(response.data.GetPackingListSummaryRegisterResult);
-  //   } catch (error) {
-  //     if (isAxiosError(error)) {
-  //       console.log('error axios', error.response.data);
-  //     }
-  //     console.log(error);
-  //   } finally {
-  //     setLoading(false);
-  //   }
-  // };
-
-  // useEffect(() => {
-  //   getPackingSummaryData();
-  // }, []);
 
   const [modalSubmit, setModalSubmit] = useState(null);
   const [modalSukses, setModalSukses] = useState(false);
@@ -132,6 +67,31 @@ export default function PreviewQRCode({navigation, route}) {
       SalesOrderNo: pickingSummaryData[0].SoDocNo,
       SenderAddress: item.AlamatPengirim,
       Sequence: `${num + index}`,
+      Weight: item.Berat,
+      ExternalApp: 'Mobile-Pack',
+    };
+  });
+
+  const paramApiUnotek = completedData.map((item, index) => {
+    return {
+      ContactName: item.NamaKontak,
+      ContactPhone: item.NomorKontak,
+      DeliveryAddress: item.AlamatPengiriman,
+      DeliveryDate: item.TanggalPengiriman,
+      DeliveryMethod: item.MetodePengiriman,
+      Eta: item.ETA,
+      ExpeditionCode: item.ExpedisiCode,
+      ExpeditionName: item.Expedisi,
+      ItemPacking: item.ItemPacked.map(packing => ({
+        ItemCode: packing.ItemCode,
+        ItemName: packing.ItemName,
+        PickingListNo: packing.PickingListNo,
+        Qty: packing.Qty.toString(), // Mengubah Qty menjadi string
+      })),
+      PackingListDate: date,
+      Remark: item.Keterangan,
+      SalesOrderNo: pickingSummaryData[0].SoDocNo,
+      SenderAddress: item.AlamatPengirim,
       Weight: item.Berat,
       ExternalApp: 'Mobile-Pack',
     };
@@ -183,7 +143,11 @@ export default function PreviewQRCode({navigation, route}) {
           },
         },
       );
-      console.log('response', response.data.InsertPackingListResult);
+      console.log('response Api Insert', response.data.InsertPackingListResult);
+      const responApiInsert = response.data.InsertPackingListResult;
+      if (responApiInsert.Status !== '200') {
+        throw new Error(responApiInsert.Message);
+      }
       setResponApiInsert(response.data.InsertPackingListResult);
       setModalSubmit(false);
       setModalSukses(true);
@@ -210,9 +174,8 @@ export default function PreviewQRCode({navigation, route}) {
         <PackingStats currentStep={5} />
       </View>
 
+      {/* <PrintLabelItem /> */}
       <View style={{flex: 1, marginHorizontal: wp(4)}}>
-        {/* <PrintLabelItem /> */}
-
         {loading ? (
           <SkeletonLoaderLabelPacking />
         ) : (

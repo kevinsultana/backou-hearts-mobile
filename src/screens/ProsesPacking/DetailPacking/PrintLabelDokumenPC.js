@@ -73,7 +73,7 @@ export default function PrintLabelDokumenPC({navigation, route}) {
   const {userPrivilege} = useContext(GlobalContext);
 
   const privilegePacking = userPrivilege?.menus.find(
-    menu => menu.menu_name === 'PACKING',
+    menu => menu.menu_name === 'Packing',
   );
 
   return (

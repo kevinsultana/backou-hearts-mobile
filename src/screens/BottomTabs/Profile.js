@@ -134,8 +134,6 @@ export default function Profile({navigation}) {
             title2={'ID No.'}
             desc2={userProfile[0]?.IdNo}
           />
-          <Gap height={wp(5)} />
-          <Text style={styles.text12700}>Marital Status</Text>
           <ProfileInfo
             title1={'Marital Status'}
             desc1={

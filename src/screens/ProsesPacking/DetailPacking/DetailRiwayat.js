@@ -13,7 +13,6 @@ import HeaderBar from '../../../components/HeaderBar/HeaderBar';
 import {widthPercentageToDP as wp} from 'react-native-responsive-screen';
 import Gap from '../../../components/Gap';
 import BottomActionPC from '../../../components/BottomActionPC/BottomActionPC';
-import {parseString} from 'react-native-xml2js';
 
 export default function DetailRiwayat({navigation, route}) {
   const {data, dataItems} = route.params;

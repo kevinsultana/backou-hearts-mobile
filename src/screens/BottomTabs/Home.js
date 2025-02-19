@@ -71,7 +71,7 @@ export default function Home({navigation}) {
   }, []);
 
   const privilegePacking = (userPrivilege?.menus || []).find(
-    menu => menu.menu_name === 'PACKING',
+    menu => menu.menu_name === 'Packing',
   );
   // console.log(JSON.stringify(privilegePacking, null, 2));
 

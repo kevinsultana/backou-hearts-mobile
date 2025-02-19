@@ -39,6 +39,8 @@ export default function PreviewPacking({navigation, route}) {
   //   console.log('handle edit', JSON.stringify(data, null, 2));
   // };
 
+  const [editedCompletedData, setEditedCompletedData] = useState(completedData);
+
   return (
     <SafeAreaView style={{flex: 1, backgroundColor: Globalstyle.whiteColor}}>
       <HeaderBar
@@ -80,7 +82,7 @@ export default function PreviewPacking({navigation, route}) {
           processPackingData={completedData}
           pickingSummaryData={pickingSummaryData}
           dataPacking={dataPacking}
-          // handleDataEdit={data => setEditCompletedData(data)}
+          handleDataEdit={updatedData => setEditedCompletedData(updatedData)}
         />
       </View>
 
@@ -95,7 +97,7 @@ export default function PreviewPacking({navigation, route}) {
               dataItems: dataItems,
               pickingSummaryData: pickingSummaryData,
               dataPacking: dataPacking,
-              completedData: completedData,
+              completedData: editedCompletedData,
             });
           }}
         />

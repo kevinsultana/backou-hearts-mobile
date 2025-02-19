@@ -23,7 +23,6 @@ import ViewShot from 'react-native-view-shot';
 import RNFS from 'react-native-fs';
 import {CameraRoll} from '@react-native-camera-roll/camera-roll';
 import ImageResizer from 'react-native-image-resizer';
-import SHA256 from 'crypto-js/sha256';
 
 export default function LabelPreviewPC({
   data,

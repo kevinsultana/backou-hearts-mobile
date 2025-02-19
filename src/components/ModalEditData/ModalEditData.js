@@ -265,6 +265,11 @@ export default function ModalEditData({visible, onRequestClose, data, onSave}) {
                   handleInputChange('NomorKontak', limitedValue);
                 }}
                 required={true}
+                borderColor={
+                  localData.NomorKontak.length < 10
+                    ? Globalstyle.redColor
+                    : Globalstyle.placeholderTextColor
+                }
               />
               <Gap height={wp(2)} />
 

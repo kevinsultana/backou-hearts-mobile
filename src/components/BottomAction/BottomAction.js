@@ -1,20 +1,14 @@
 import {StyleSheet, Text, TouchableOpacity, View} from 'react-native';
 import React, {useState} from 'react';
-import {Checkbox} from 'react-native-paper';
 import Globalstyle from '../../style/globalstyle';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
-import {
-  widthPercentageToDP as wp,
-  heightPercentageToDP as hp,
-} from 'react-native-responsive-screen';
+import {widthPercentageToDP as wp} from 'react-native-responsive-screen';
 
 export default function BottomAction({
   onPress,
   checkBox,
   textTotal,
   totalChecked,
-  // selectAll,
-  // onSelectAll,
   backBtn,
   backBtnTitle = 'Back',
   onPressBackBtn,
@@ -22,17 +16,11 @@ export default function BottomAction({
   Arrow,
   disabled,
 }) {
-  const [checked, setChecked] = useState(false);
   return (
     <View>
       <View style={styles.container}>
         {checkBox && (
           <View style={styles.checkBoxContainer}>
-            {/* <Checkbox
-              color={Globalstyle.redColor}
-              status={selectAll ? 'checked' : 'unchecked'}
-              onPress={onSelectAll}
-            /> */}
             <Text
               style={{
                 fontSize: wp(3),
@@ -60,7 +48,6 @@ export default function BottomAction({
                   borderWidth: 1,
                   borderRadius: wp(3),
                   borderColor: Globalstyle.redColor,
-                  // alignContent: 'center',
                 }}>
                 <Text
                   style={{

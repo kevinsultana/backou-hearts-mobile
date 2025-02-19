@@ -27,6 +27,7 @@ import ModalKonfirmasiPengiriman from '../../../components/ModalKonfirmasiPengir
 import SkeletonLoaderItemPacking from '../../../components/SkeletonLoader/SkeletonLoaderItemPacking';
 import EncryptedStorage from 'react-native-encrypted-storage';
 import BaseApi from '../../../API/BaseApi';
+import Toast from 'react-native-toast-message';
 
 export default function LihatDokumenPacking({navigation, route}) {
   const {data} = route.params || [];
@@ -147,8 +148,12 @@ export default function LihatDokumenPacking({navigation, route}) {
 
   // console.log(JSON.stringify(data, null, 2));
 
-  const copyToClipboard = text => {
+  const copyToClipboard = (text, title) => {
     Clipboard.setString(text);
+    Toast.show({
+      type: 'success',
+      text1: `${title} berhasil disalin`,
+    });
   };
   return (
     <SafeAreaView style={{backgroundColor: 'white', flex: 1}}>
@@ -175,7 +180,10 @@ export default function LihatDokumenPacking({navigation, route}) {
             }}>
             No. {data.PackListDocNo}
           </Text>
-          <TouchableOpacity onPress={() => copyToClipboard(data.PackListDocNo)}>
+          <TouchableOpacity
+            onPress={() =>
+              copyToClipboard(data.PackListDocNo, 'Nomor Packing')
+            }>
             <Icon name={'content-copy'} size={wp(5)} color={'black'} />
           </TouchableOpacity>
         </View>
@@ -211,20 +219,41 @@ export default function LihatDokumenPacking({navigation, route}) {
             )}
           </View>
           {/* nomer resi */}
-          {data.ResiNo === '0' ? null : (
-            <View style={{marginTop: wp(4)}}>
-              <TouchableOpacity
-                style={{flexDirection: 'row'}}
-                onPress={() => copyToClipboard(data.ResiNo)}>
-                <ViewData title="No. Resi" value={data.ResiNo} flex={0.25} />
-                <Icon name={'content-copy'} size={wp(5)} color={'black'} />
-              </TouchableOpacity>
-            </View>
-          )}
+          {
+            data.DeliverystatusDesc === 'Delivered' ? (
+              <View style={{marginTop: wp(4)}}>
+                <TouchableOpacity
+                  style={{flexDirection: 'row'}}
+                  onPress={() => copyToClipboard(data.ResiNo, 'Nomer Resi')}>
+                  <ViewData
+                    title="No. Resi"
+                    value={data.ResiNo === '0' ? '-' : data.ResiNo}
+                    flex={0.25}
+                  />
+                  {data.ResiNo === '0' ? null : (
+                    <Icon name={'content-copy'} size={wp(5)} color={'black'} />
+                  )}
+                </TouchableOpacity>
+              </View>
+            ) : null
+            // <View style={{marginTop: wp(4)}}>
+            //   <TouchableOpacity
+            //     style={{flexDirection: 'row'}}
+            //     onPress={() => copyToClipboard(data.ResiNo)}>
+            //     <ViewData title="No. Resi" value={data.ResiNo} flex={0.25} />
+            //     <Icon name={'content-copy'} size={wp(5)} color={'black'} />
+            //   </TouchableOpacity>
+            // </View>
+          }
           {/* nama kontak dan nomor kontak */}
           <View style={{flexDirection: 'row', marginTop: wp(4)}}>
-            <ViewData title="Nama Kontak" value={data.DlvrCp} flex={2} />
-            <TouchableOpacity onPress={() => copyToClipboard(data.DlvrPhoneNo)}>
+            <ViewData
+              title="Nama Kontak"
+              value={`${data.DlvrCp} - ${data.CustomerName}`}
+              flex={2}
+            />
+            <TouchableOpacity
+              onPress={() => copyToClipboard(data.DlvrPhoneNo, 'Nomor Kontak')}>
               <View style={{flexDirection: 'row', width: wp(29)}}>
                 <ViewData title="Nomor Kontak" value={data.DlvrPhoneNo} />
                 <Icon name={'content-copy'} size={wp(5)} color={'black'} />
@@ -240,7 +269,7 @@ export default function LihatDokumenPacking({navigation, route}) {
             <ViewData
               title="Alamat Pengiriman"
               value={data.DlvrAddr}
-              flex={0.7}
+              flex={1}
             />
           </View>
 
@@ -248,7 +277,7 @@ export default function LihatDokumenPacking({navigation, route}) {
             <ViewData
               title="Alamat Pengirim"
               value={data.DeliverySenderAddress}
-              flex={0.7}
+              flex={1}
             />
           </View>
 

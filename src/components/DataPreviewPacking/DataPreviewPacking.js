@@ -189,7 +189,7 @@ export default function DataPreviewPacking({
                 </View>
                 {item.MetodePengiriman === 'Delivery' && (
                   <View style={{flex: 1.2}}>
-                    <Text style={styles.textItemForm}>Expedisi</Text>
+                    <Text style={styles.textItemForm}>Ekspedisi</Text>
                     <View style={{marginTop: wp(2)}} />
                     <Text style={styles.textListItems}>{item.Expedisi}</Text>
                   </View>
@@ -285,6 +285,11 @@ export default function DataPreviewPacking({
             const updatedDataList = [...data];
             updatedDataList[editingIndex] = updatedData;
             setData(updatedDataList);
+            // Panggil callback dari parent untuk mengirim data yang telah diubah
+            if (handleDataEdit) {
+              handleDataEdit(updatedDataList);
+            }
+            setEditingIndex(null);
           }}
         />
       )}

@@ -30,7 +30,7 @@ export default function DataKonfirmasiItem({data, onUpdateQuantity}) {
       // Gunakan nilai ConfirmItemQty sebagai nilai awal (dikonversi ke string)
       acc[key] =
         item.ConfirmItemQty !== undefined
-          ? item.ConfirmItemQty.toString()
+          ? item.ConfirmItemQty.toFixed(2)
           : '0';
       return acc;
     }, {});
@@ -105,19 +105,26 @@ export default function DataKonfirmasiItem({data, onUpdateQuantity}) {
     const timeout = setTimeout(() => {
       let value = parseFloat(text);
       const totalQty = Math.floor(item.SupplyQty) - Math.floor(item.PackingQty);
+
       // Jika input kosong atau bukan angka, anggap nilainya 0
       if (text === '' || isNaN(value)) {
         value = 0;
       }
+
       // Validasi: jika value < 0, set ke 0; jika value > totalQty, set ke totalQty.
       if (value < 0) {
         value = 0;
       } else if (value > totalQty) {
         value = totalQty;
       }
+
+      // Format value menjadi 2 angka desimal
+      value = parseFloat(value.toFixed(2));
+
+      // Update inputValues dan panggil onUpdateQuantity
       setInputValues(prev => ({
         ...prev,
-        [key]: value.toString(),
+        [key]: value.toFixed(2),
       }));
       onUpdateQuantity(item.ItemCode, item.PickingListDocNo, value);
     }, 1000);
@@ -193,11 +200,11 @@ export default function DataKonfirmasiItem({data, onUpdateQuantity}) {
                       value={
                         inputValues[key] !== undefined
                           ? inputValues[key]
-                          : item.ConfirmItemQty.toString()
+                          : item.ConfirmItemQty.toFixed(2)
                       }
                       onChangeText={text => handleInputChange(text, item)}
                       editable={item.SetOrder !== 'True'}
-                      placeholder="0"
+                      placeholder="0.00"
                     />
                   </TouchableOpacity>
                   <TouchableOpacity onPress={() => incrementQuantity(item)}>

@@ -1,4 +1,5 @@
 import {
+  Button,
   Image,
   Modal,
   PermissionsAndroid,
@@ -135,7 +136,10 @@ export default function ModalKonfirmasiPengiriman({
 
   // console.log('data', JSON.stringify(data, null, 2));
 
-  const isSubmitDisabled = !base64Photo || (!pickupName && !airwayBillNo);
+  const isSubmitDisabled =
+    data.DeliveryMethod === 'SPU'
+      ? !base64Photo || !pickupName // SPU: Foto dan pickupName wajib ada
+      : !base64Photo; // DLV: Hanya foto yang wajib ada
   const [expeditionCode, setExpeditionCode] = useState(data.DeliveryExpedition);
   const [expeditionName, setExpeditionName] = useState(
     data.DeliveryExpeditionName,
@@ -179,8 +183,11 @@ export default function ModalKonfirmasiPengiriman({
       // console.log(JSON.stringify(response.data, null, 2));
       Toast.show({
         type: 'success',
-        text1: 'Sukses',
-        text2: 'Konfirmasi Pengambilan barang berhasil',
+        text1: `Sukses Konfirmasi ${
+          data.DeliveryMethod === 'DLV' ? 'Pengiriman' : 'Pengambilan'
+        } barang `,
+        text2: `Nomor Packing ${data.PackListDocNo}`,
+        visibilityTime: 4000,
       });
       onRequestClose();
       navigatePackScreen();
@@ -249,12 +256,19 @@ export default function ModalKonfirmasiPengiriman({
               marginHorizontal: wp(4),
               marginBottom: wp(6),
               //   backgroundColor: 'red',
+              borderBottomWidth: wp(0.25),
+              borderColor: Globalstyle.lightGreyColor,
             }}>
             <Text style={styles.textTitle}>
               {data.DeliveryMethod === 'DLV'
                 ? 'Konfirmasi Pengiriman Barang'
                 : 'Konfirmasi Pengambilan Barang'}
             </Text>
+            <Gap height={wp(1)} />
+            <Text style={[styles.textDesc, {fontSize: wp(2.5)}]}>
+              {data.PackListDocNo} - {data.CustomerName}
+            </Text>
+            <Gap height={wp(1.5)} />
           </View>
 
           {/* Tanggal Kirim */}
@@ -374,7 +388,7 @@ export default function ModalKonfirmasiPengiriman({
                   fontWeight: '400',
                   fontFamily: 'Roboto',
                 }}
-                searchPlaceholder="Cari Expedisi"
+                searchPlaceholder="Pilih Expedisi"
                 search
               />
             </View>
@@ -417,7 +431,14 @@ export default function ModalKonfirmasiPengiriman({
                 borderBottomWidth: wp(0.25),
                 borderBottomColor: Globalstyle.placeholderTextColor,
               }}>
-              <Text style={styles.textDesc}>Diambil Oleh</Text>
+              <View style={{flexDirection: 'row', alignItems: 'flex-start'}}>
+                <Text style={styles.textDesc}>Diambil Oleh</Text>
+                <Text
+                  style={{color: 'red', fontSize: wp(3), fontWeight: '400'}}>
+                  {' '}
+                  *
+                </Text>
+              </View>
               <Gap height={wp(2)} />
               <TextInput
                 placeholder="Diambil oleh"

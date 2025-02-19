@@ -29,7 +29,6 @@ export default function Login({navigation}) {
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
 
-  // API DARI JEKI UNOTEK
   const login = async () => {
     if (userName === '' || password === '') {
       Toast.show({type: 'error', text1: 'Please enter Username and Password'});
@@ -88,107 +87,6 @@ export default function Login({navigation}) {
   useEffect(() => {
     getToken();
   }, []);
-
-  // const login = async () => {
-  //   if (userName === '' || password === '') {
-  //     Toast.show({type: 'error', text1: 'Please enter Username and Password'});
-  //     return;
-  //   }
-
-  //   setLoading(true);
-  //   try {
-  //     const response = await axios.post(
-  //       'http://apitest.hinodms.co.id/Request.ashx',
-  //       {
-  //         EmployeeNo: userName,
-  //         Password: password,
-  //       },
-  //       {
-  //         headers: {
-  //           'Content-Type': 'application/json',
-  //           Id: 'unotek',
-  //           Pwd: 'unotek:unotekpassword123',
-  //           ProcFlag: 'GetValidUserDataForApps',
-  //         },
-  //       },
-  //     );
-  //     if (
-  //       response.data.GetValidUserDataForAppsResult[0].ResultStatus[0]
-  //         .Message === 'Cannot Login'
-  //     ) {
-  //       throw new Error(
-  //         response.data.GetValidUserDataForAppsResult[0].ResultStatus[0].ResponseDesc,
-  //       );
-  //     }
-
-  //     await EncryptedStorage.setItem(
-  //       'userAuth',
-  //       JSON.stringify({EmployeeNo: userName, Password: password}),
-  //     );
-
-  // Toast.show({
-  //   type: 'success',
-  //   text1: 'Login Success',
-  // });
-
-  //     navigation.replace('BottomTabNavigator');
-  //     setLoading(false);
-  //   } catch (error) {
-  //     setLoading(false);
-  //     // console.log('internet error', error);
-  //     // Alert.alert('Cannot Login', 'Check Employee No, Password, and Internet');
-  //     Toast.show({
-  //       type: 'error',
-  //       text1: 'Cannot Login,',
-  //       text2: 'Check User Name, Password, and Internet',
-  //       text2Style: {color: 'black', fontWeight: 'bold'},
-  //     });
-  //     if (isAxiosError(error)) {
-  //       console.log(error.response.data);
-  //     }
-  //   }
-  // };
-
-  // const rememberMe = async () => {
-  //   try {
-  //     const userAuth = await EncryptedStorage.getItem('userAuth');
-  //     if (!userAuth) {
-  //       throw new Error('No user data found. Please login again.');
-  //     }
-  //     const userData = JSON.parse(userAuth);
-
-  //     const response = await axios.post(
-  //       'http://apitest.hinodms.co.id/Request.ashx',
-  //       {
-  //         EmployeeNo: userData.EmployeeNo,
-  //         Password: userData.Password,
-  //       },
-  //       {
-  //         headers: {
-  //           'Content-Type': 'application/json',
-  //           Id: 'unotek',
-  //           Pwd: 'unotek:unotekpassword123',
-  //           ProcFlag: 'GetValidUserDataForApps',
-  //         },
-  //       },
-  //     );
-  //     if (
-  //       response.data.GetValidUserDataForAppsResult[0].ResultStatus[0]
-  //         .Message === 'Cannot Login'
-  //     ) {
-  //       throw new Error(
-  //         response.data.GetValidUserDataForAppsResult[0].ResultStatus[0].ResponseDesc,
-  //       );
-  //     }
-  //     navigation.replace('BottomTabNavigator');
-  //   } catch (error) {
-  //     console.log(error);
-  //   }
-  // };
-
-  // useEffect(() => {
-  //   rememberMe();
-  // }, []);
 
   return (
     <SafeAreaView style={{flex: 1, backgroundColor: 'white'}}>

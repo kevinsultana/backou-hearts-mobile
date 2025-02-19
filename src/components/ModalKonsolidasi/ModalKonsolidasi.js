@@ -22,7 +22,10 @@ export default function ModalKonsolidasi({
   packingIndex,
 }) {
   const [modifiedData, setModifiedData] = useState([]);
+  // Untuk tombol "Simpan"
   const [isSaveDisabled, setIsSaveDisabled] = useState(true);
+  // Untuk tombol "Simpan dan Lanjutkan"
+  const [continueDisabled, setContinueDisabled] = useState(true);
   // Untuk debounce tiap input
   const debounceTimers = useRef({});
 
@@ -36,23 +39,36 @@ export default function ModalKonsolidasi({
     debounceTimers.current = {}; // reset timer
   }, [data]);
 
-  // Validasi tombol: aktif jika ada setidaknya satu input > 0 dan tidak melebihi availableQty
+  // Validasi tombol:
+  // - Tombol Simpan aktif jika ada minimal 1 item dengan input > 0 dan tidak melebihi availableQty.
+  // - Tombol Simpan dan Lanjutkan aktif jika ada minimal 1 item valid dan belum semua mencapai availableQty.
   useEffect(() => {
-    const valid = modifiedData.some(item => {
+    // Tombol Simpan aktif jika ada minimal satu item dengan input valid (input > 0 dan <= availableQty)
+    const isSaveEnabled = modifiedData.some(item => {
       const inputQty = Number(item.inputPackedQty);
       const totalMaxQty = Number(item.totalMaxQty) || 0;
       const totalPackedQty = Number(item.totalPackedQty) || 0;
       const availableQty = totalMaxQty - totalPackedQty;
       return inputQty > 0 && inputQty <= availableQty;
     });
-    setIsSaveDisabled(!valid);
+
+    // Tombol "Simpan dan Lanjutkan" aktif jika ada minimal satu item yang inputnya > 0 tetapi belum penuh
+    const partiallyPackedExists = modifiedData.some(item => {
+      const inputQty = Number(item.inputPackedQty);
+      const totalMaxQty = Number(item.totalMaxQty) || 0;
+      const totalPackedQty = Number(item.totalPackedQty) || 0;
+      const availableQty = totalMaxQty - totalPackedQty;
+      return inputQty > 0 && inputQty < availableQty;
+    });
+
+    setIsSaveDisabled(!isSaveEnabled);
+    setContinueDisabled(!partiallyPackedExists);
   }, [modifiedData]);
 
   // Fungsi onChangeText dengan debounce 1 detik
   const handleQtyChange = (text, group, index) => {
     let newText = text.replace(/,/g, '.');
     // Update state langsung agar input terasa responsif
-    const key = `${group.ItemCode}-${group.ItemName}`;
     setModifiedData(prev =>
       prev.map((g, i) => (i === index ? {...g, inputPackedQty: newText} : g)),
     );
@@ -157,12 +173,8 @@ export default function ModalKonsolidasi({
   };
 
   return (
-    <Modal
-      visible={visible}
-      onRequestClose={onPressVisible}
-      animationType="fade"
-      transparent={true}>
-      <Pressable style={styles.modalBackdrop} onPress={onPressVisible} />
+    <Modal visible={visible} animationType="fade" transparent={true}>
+      <Pressable style={styles.modalBackdrop} />
       <View style={styles.modalContainer}>
         <View style={styles.modalContent}>
           <View style={styles.modalHeader}>
@@ -188,15 +200,19 @@ export default function ModalKonsolidasi({
             />
           </View>
           <View style={styles.modalButtonContainer}>
+            {/* Tombol Simpan dan Lanjutkan: disabled jika tidak ada input valid atau semua input sudah mencapai availableQty */}
             <TouchableOpacity
               onPress={handleSaveAndContinue}
               style={[
                 styles.btnContinue,
-                isSaveDisabled && {backgroundColor: Globalstyle.lightGreyColor},
+                continueDisabled && {
+                  backgroundColor: Globalstyle.lightGreyColor,
+                },
               ]}
-              disabled={isSaveDisabled}>
+              disabled={continueDisabled}>
               <Text style={styles.textContinue}>Simpan dan Lanjutkan</Text>
             </TouchableOpacity>
+            {/* Tombol Simpan: hanya disabled jika tidak ada input valid */}
             <TouchableOpacity
               onPress={handleSave}
               style={[styles.btnContinue, {backgroundColor: 'white'}]}

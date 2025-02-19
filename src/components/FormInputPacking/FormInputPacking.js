@@ -23,6 +23,7 @@ export default function FormInputPacking({
   style,
   placeholder,
   placeholderTextColor,
+  borderColor = Globalstyle.lightGreyColor,
 }) {
   return (
     <View>
@@ -47,7 +48,10 @@ export default function FormInputPacking({
           multiline={multiLine}
           numberOfLines={numberOfLines}
           textAlignVertical={textAlignVertical}
-          style={[styles.input, {width: width, style}]}
+          style={[
+            styles.input,
+            {width: width, style, borderColor: borderColor},
+          ]}
           keyboardType={keyboardType}
           placeholder={placeholder}
           placeholderTextColor={placeholderTextColor}

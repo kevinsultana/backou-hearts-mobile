@@ -2,8 +2,12 @@ import React, {useContext, useEffect, useState} from 'react';
 import {
   ActivityIndicator,
   Alert,
+  BackHandler,
+  Modal,
   SafeAreaView,
   StyleSheet,
+  Text,
+  TouchableOpacity,
   View,
 } from 'react-native';
 import {
@@ -30,6 +34,7 @@ import Toast from 'react-native-toast-message';
 import EncryptedStorage from 'react-native-encrypted-storage';
 import BaseApi from '../../API/BaseApi';
 import {GlobalContext} from '../../context/GlobalContext';
+import {useFocusEffect} from '@react-navigation/native';
 
 export default function PickingList({navigation, route}) {
   const data = route.params?.qrCode;
@@ -38,7 +43,7 @@ export default function PickingList({navigation, route}) {
   const [pickingData, setPickingData] = useState([]);
   const [originalData, setOriginalData] = useState([]);
   const [checkedItems, setCheckedItems] = useState([]);
-  const [selectAll, setSelectAll] = useState(false);
+  const [exitModalVisible, setExitModalVisible] = useState(false);
   const [loadingData, setLoadingData] = useState(false);
   const [sortOption, setSortOption] = useState('A-Z');
   const [sortField, setSortField] = useState('PickingListDocNo');
@@ -148,6 +153,25 @@ export default function PickingList({navigation, route}) {
   useEffect(() => {
     getPickingListData();
   }, []);
+
+  useFocusEffect(
+    React.useCallback(() => {
+      const backAction = () => {
+        if (checkedItems.length > 0) {
+          setExitModalVisible(true);
+          return true; // Mencegah keluar langsung
+        }
+        return false; // Jika tidak ada item yang diceklis, lanjutkan keluar
+      };
+
+      const backHandler = BackHandler.addEventListener(
+        'hardwareBackPress',
+        backAction,
+      );
+
+      return () => backHandler.remove(); // Cleanup saat unmount
+    }, [checkedItems]),
+  );
 
   useEffect(() => {
     if (sortField && sortOption) {
@@ -281,7 +305,15 @@ export default function PickingList({navigation, route}) {
 
   return (
     <SafeAreaView style={{backgroundColor: 'white', flex: 1}}>
-      <HeaderBar onPress={() => navigation.goBack()} />
+      <HeaderBar
+        onPress={() => {
+          if (checkedItems.length > 0) {
+            setExitModalVisible(true);
+          } else {
+            navigation.goBack();
+          }
+        }}
+      />
 
       <View style={styles.statsContainer}>
         <PackingStats currentStep={1} />
@@ -398,8 +430,11 @@ export default function PickingList({navigation, route}) {
             checkedItems={checkedItems}
             data={pickingData}
             onRefresh={() => {
-              getPickingListData(), setSearchQuery('');
+              getPickingListData();
+              setSearchQuery('');
               handleRefresh();
+              setSortField('PickingListDate');
+              setSortOption('A-Z');
             }}
           />
         )}
@@ -416,24 +451,89 @@ export default function PickingList({navigation, route}) {
             );
             navigation.navigate('KonfirmasiItem', {checkedItemsData});
           }}
-          // selectAll={selectAll}
-          // onSelectAll={() => {
-          //   if (selectAll) {
-          //     setCheckedItems([]);
-          //   } else {
-          //     setCheckedItems(pickingData.map(item => item.PickingListDocNo));
-          //   }
-          //   setSelectAll(!selectAll);
-          // }}
           textAction="Next"
           Arrow={true}
         />
       </View>
+      <Modal
+        visible={exitModalVisible}
+        transparent={true}
+        animationType="fade"
+        onRequestClose={() => setExitModalVisible(false)}>
+        <View style={styles.modalContainer}>
+          <View style={styles.modalContent}>
+            <Text style={styles.modalText}>
+              Apakah Anda yakin ingin keluar? Data yang telah diceklis akan
+              hilang.
+            </Text>
+            <View style={styles.modalButtons}>
+              <TouchableOpacity
+                style={styles.cancelButton}
+                onPress={() => setExitModalVisible(false)}>
+                <Text style={styles.buttonText}>Batal</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={styles.confirmButton}
+                onPress={() => {
+                  setExitModalVisible(false);
+                  navigation.goBack();
+                }}>
+                <Text style={styles.buttonText}>Keluar</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </Modal>
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
+  modalContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: 'rgba(0, 0, 0, 0.5)',
+  },
+  modalContent: {
+    width: wp(80),
+    padding: wp(5),
+    backgroundColor: 'white',
+    borderRadius: wp(2.5),
+    alignItems: 'center',
+  },
+  modalText: {
+    fontSize: wp(4),
+    marginBottom: wp(5),
+    textAlign: 'center',
+    color: Globalstyle.blackColor,
+  },
+  modalButtons: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    width: '100%',
+  },
+  cancelButton: {
+    flex: 1,
+    padding: wp(2.5),
+    alignItems: 'center',
+    backgroundColor: 'gray',
+    borderRadius: wp(1.5),
+    marginRight: wp(1.5),
+  },
+  confirmButton: {
+    flex: 1,
+    padding: wp(2.5),
+    alignItems: 'center',
+    backgroundColor: 'red',
+    borderRadius: wp(1.5),
+    marginLeft: wp(1.5),
+  },
+  buttonText: {
+    color: 'white',
+    fontWeight: 'bold',
+    fontSize: wp(3),
+  },
   statsContainer: {
     marginTop: hp(2.5),
     marginBottom: hp(1.5),

@@ -75,7 +75,9 @@ export default function DataKonsolidasiItem({
         <View style={styles.groupHeader}>
           <View>
             <Text style={styles.groupTitle}>Packing {index + 1}</Text>
-            <Text style={styles.groupDesc}>Total {totalQty} Item</Text>
+            <Text style={styles.groupDesc}>
+              Total {aggregatedItems.length} Item {totalQty} Qty
+            </Text>
           </View>
           {!isLocked && (
             <TouchableOpacity onPress={() => handleShowMenu(index)}>
