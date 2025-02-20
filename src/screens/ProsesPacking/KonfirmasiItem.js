@@ -106,6 +106,7 @@ export default function KonfirmasiItem({navigation, route}) {
         : item,
     );
     setPickingData(updatedPickingData);
+    setOriginalData(updatedPickingData);
   };
 
   const [modalFilter, setModalFilter] = useState(false);
@@ -204,8 +205,8 @@ export default function KonfirmasiItem({navigation, route}) {
               backBtn={true}
               onPressBackBtn={() => navigation.goBack()}
               onPress={() => {
-                setModalKonfirmasi(true);
                 filterDataBySearch('');
+                setModalKonfirmasi(true);
               }}
               textAction={'Next'}
               Arrow={true}
