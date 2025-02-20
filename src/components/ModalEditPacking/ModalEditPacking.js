@@ -93,8 +93,9 @@ export default function ModalEditPacking({
         combinedData.push(item);
       }
     });
+    const availableQtyZero = combinedData.filter(item => item.availableQty > 0);
 
-    setEditedData(combinedData);
+    setEditedData(availableQtyZero);
     debounceTimers.current = {};
   }, [group, mainData]);
 
@@ -186,12 +187,8 @@ export default function ModalEditPacking({
   };
 
   return (
-    <Modal
-      visible={visible}
-      animationType="fade"
-      transparent={true}
-      onRequestClose={onClose}>
-      <Pressable style={styles.modalBackdrop} onPress={onClose} />
+    <Modal visible={visible} animationType="fade" transparent={true}>
+      <Pressable style={styles.modalBackdrop} />
       <View style={styles.modalContainer}>
         <View style={styles.modalContent}>
           <View style={styles.modalHeader}>

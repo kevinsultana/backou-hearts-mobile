@@ -223,10 +223,7 @@ export default function PackingList({navigation}) {
 
       {/* packing list */}
       <View style={styles.viewPackingList}>
-        {loading && (
-          <SkeletonLoaderPacking />
-          // <ActivityIndicator size={'large'} color={Globalstyle.redColor} />
-        )}
+        {loading && <SkeletonLoaderPacking />}
         <PackingListItem
           onRefresh={() => {
             getDataPackingList();

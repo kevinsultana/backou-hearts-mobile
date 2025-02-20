@@ -171,29 +171,38 @@ export default function PrintPackagingLabel({navigation, route}) {
             'Proses Print QR Code Sedang Berjalan Harap Menunggu Sampai Selesai...'
           }
           message2={
-            'Jika Proses Print Tidak Berjalan Maka Harap Print Satu Per Satu'
+            'Jika Proses Print Tidak Berjalan Maka Harap klik kembali... cek koneksi printer dan coba print ulang'
           }
         />
       </View>
       <Modal visible={exitModalVisible} transparent={true} animationType="fade">
         <View style={styles.modalContainer}>
           <View style={styles.modalContent}>
+            <View
+              style={{
+                borderBottomWidth: wp(0.5),
+                borderColor: Globalstyle.placeholderTextColor,
+                marginBottom: wp(3),
+              }}>
+              <Text style={styles.modalTextHeader}>Konfirmasi</Text>
+            </View>
             <Text style={styles.modalText}>
-              Apakah Anda yakin ingin meninggalkan halaman ini?
+              Apakah anda yakin ingin kembali? Perubahan yang sudah dilakukan
+              tidak akan disimpan
             </Text>
             <View style={styles.modalButtons}>
               <TouchableOpacity
                 style={styles.cancelButton}
-                onPress={() => setExitModalVisible(false)}>
-                <Text style={styles.buttonText}>Batal</Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                style={styles.confirmButton}
                 onPress={() => {
                   setExitModalVisible(false);
                   navigation.popTo('PackingList');
                 }}>
-                <Text style={styles.buttonText}>Keluar</Text>
+                <Text style={styles.buttonText}>Kembali</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={styles.confirmButton}
+                onPress={() => setExitModalVisible(false)}>
+                <Text style={styles.buttonText}>Tetap Di halaman</Text>
               </TouchableOpacity>
             </View>
           </View>
@@ -212,14 +221,20 @@ const styles = StyleSheet.create({
   },
   modalContent: {
     width: wp(80),
-    padding: wp(6),
+    padding: wp(5),
     backgroundColor: 'white',
     borderRadius: wp(2.5),
-    alignItems: 'center',
+  },
+  modalTextHeader: {
+    fontSize: wp(4),
+    marginBottom: wp(3),
+    textAlign: 'center',
+    fontWeight: 'bold',
+    color: Globalstyle.blackColor,
   },
   modalText: {
     fontSize: wp(4),
-    marginBottom: wp(5),
+    marginBottom: wp(8),
     textAlign: 'center',
     color: Globalstyle.blackColor,
   },

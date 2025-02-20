@@ -35,6 +35,7 @@ export default function KonfirmasiItem({navigation, route}) {
   const [loadingData, setLoadingData] = useState(false);
   const [pickingData, setPickingData] = useState([]);
   const [originalData, setOriginalData] = useState([]);
+  // console.log(JSON.stringify(pickingData, null, 2));
 
   const date = new Date();
   const todaysDate = date.toISOString().split('T')[0];
@@ -59,12 +60,18 @@ export default function KonfirmasiItem({navigation, route}) {
 
       const combinedResults = responses.flat().map(item => ({
         ...item,
-        ConfirmItemQty:
-          Math.floor(item.SupplyQty) - Math.floor(item.PackingQty),
+        ConfirmItemQty: Number(item.SupplyQty) - Number(item.PackingQty),
       }));
       const filterPRData = combinedResults.filter(item => item.PR !== 'True');
-      setPickingData(filterPRData);
-      setOriginalData(filterPRData);
+      const filterSupplyZero = filterPRData.filter(
+        item => Number(item.SupplyQty) !== 0,
+      );
+      const filterConfirmQty = filterSupplyZero.filter(
+        item => item.ConfirmItemQty !== 0,
+      );
+
+      setPickingData(filterConfirmQty);
+      setOriginalData(filterConfirmQty);
       setLoadingData(false);
     } catch (error) {
       setLoadingData(false);

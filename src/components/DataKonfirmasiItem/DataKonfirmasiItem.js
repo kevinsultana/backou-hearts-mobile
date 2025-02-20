@@ -18,6 +18,7 @@ export default function DataKonfirmasiItem({data, onUpdateQuantity}) {
   const [expandedItems, setExpandedItems] = useState([]);
   const [inputValues, setInputValues] = useState({});
   const [validationTimeouts, setValidationTimeouts] = useState({});
+  // console.log(JSON.stringify(data, null, 2));
 
   // Saat data berubah, inisialisasi expandedItems dan inputValues
   // Nilai awal TextInput di-set berdasarkan ConfirmItemQty (dikonversi ke string)
@@ -48,7 +49,7 @@ export default function DataKonfirmasiItem({data, onUpdateQuantity}) {
       Alert.alert('Warning', 'Qty item tidak bisa diubah');
       return;
     }
-    const maxQty = Math.floor(item.SupplyQty) - Math.floor(item.PackingQty);
+    const maxQty = Number(item.SupplyQty) - Number(item.PackingQty);
     const newQuantity = item.ConfirmItemQty + 1;
     const key = `${item.ItemCode}-${item.PickingListDocNo}`;
     if (newQuantity > maxQty) {
@@ -104,7 +105,7 @@ export default function DataKonfirmasiItem({data, onUpdateQuantity}) {
     // Set timeout validasi selama 1 detik
     const timeout = setTimeout(() => {
       let value = parseFloat(text);
-      const totalQty = Math.floor(item.SupplyQty) - Math.floor(item.PackingQty);
+      const totalQty = Number(item.SupplyQty) - Number(item.PackingQty);
 
       // Jika input kosong atau bukan angka, anggap nilainya 0
       if (text === '' || isNaN(value)) {
@@ -137,7 +138,7 @@ export default function DataKonfirmasiItem({data, onUpdateQuantity}) {
 
   const renderItem = ({item}) => {
     const isExpanded = expandedItems.includes(item.ItemCode);
-    const totalQty = Math.floor(item.SupplyQty) - Math.floor(item.PackingQty);
+    const totalQty = Number(item.SupplyQty) - Number(item.PackingQty);
     const key = `${item.ItemCode}-${item.PickingListDocNo}`;
     return (
       <View style={styles.card}>

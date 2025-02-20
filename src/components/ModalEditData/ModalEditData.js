@@ -121,14 +121,23 @@ export default function ModalEditData({visible, onRequestClose, data, onSave}) {
   const handleBeratChange = value => {
     let sanitizedValue = value.replace(/[^0-9.]/g, '');
 
-    // Jika ada lebih dari satu titik, hanya izinkan titik pertama
-    const parts = sanitizedValue.split('.');
-    if (parts.length > 2) {
-      sanitizedValue = parts[0] + '.' + parts[1];
+    if (sanitizedValue === '.') {
+      sanitizedValue = '0.';
     }
 
-    // Batasi dua angka di belakang koma jika ada titik
-    if (sanitizedValue.indexOf('.') !== -1) {
+    // Jika user hanya memasukkan ".5", ubah menjadi "0.5"
+    if (sanitizedValue.startsWith('.') && sanitizedValue.length > 1) {
+      sanitizedValue = '0' + sanitizedValue;
+    }
+
+    // Pastikan hanya ada satu titik desimal
+    const parts = sanitizedValue.split('.');
+    if (parts.length > 2) {
+      sanitizedValue = parts[0] + '.' + parts[1]; // Buang titik tambahan
+    }
+
+    // Batasi maksimal 2 angka di belakang koma
+    if (sanitizedValue.includes('.')) {
       const [integerPart, decimalPart] = sanitizedValue.split('.');
       sanitizedValue = integerPart + '.' + decimalPart.slice(0, 2);
     }
@@ -183,7 +192,7 @@ export default function ModalEditData({visible, onRequestClose, data, onSave}) {
                     itemTextStyle={styles.text12400}
                     selectedTextStyle={styles.text12400}
                     search
-                    searchPlaceholder="Cari Expedisi"
+                    searchPlaceholder="Pilih Ekspedisi"
                     searchPlaceholderTextColor={
                       Globalstyle.placeholderTextColor
                     }
@@ -245,10 +254,7 @@ export default function ModalEditData({visible, onRequestClose, data, onSave}) {
                       'Error',
                       'Nomor Kontak harus dimulai dengan 08',
                     );
-                    // Toast.show({
-                    //   type: 'error',
-                    //   text1: 'Nomor Kontak harus dimulai dengan 08',
-                    // });
+
                     return;
                   }
                   if (onlyNumbers.length > 13) {
@@ -256,10 +262,6 @@ export default function ModalEditData({visible, onRequestClose, data, onSave}) {
                       'Error',
                       'Nomor Kontak tidak boleh lebih dari 13 karakter',
                     );
-                    // Toast.show({
-                    //   type: 'error',
-                    //   text1: 'Nomor Kontak tidak boleh lebih dari 13 karakter',
-                    // });
                   }
                   const limitedValue = onlyNumbers.slice(0, 13);
                   handleInputChange('NomorKontak', limitedValue);
@@ -300,7 +302,10 @@ export default function ModalEditData({visible, onRequestClose, data, onSave}) {
                     title="Estimasi Tiba (Hari)"
                     keyboardType="numeric"
                     value={localData.ETA}
-                    onChangeText={value => handleInputChange('ETA', value)}
+                    onChangeText={value => {
+                      const numericValue = value.replace(/[^0-9]/g, '');
+                      handleInputChange('ETA', numericValue);
+                    }}
                     required={true}
                   />
                 </>

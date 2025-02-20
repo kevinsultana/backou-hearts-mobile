@@ -53,6 +53,7 @@ export default function FormInputPacking({
             {width: width, style, borderColor: borderColor},
           ]}
           keyboardType={keyboardType}
+          // keyboardType='number-pad'
           placeholder={placeholder}
           placeholderTextColor={placeholderTextColor}
         />

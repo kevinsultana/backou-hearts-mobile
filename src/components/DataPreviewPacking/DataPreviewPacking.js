@@ -241,7 +241,12 @@ export default function DataPreviewPacking({
                   <Text style={styles.textItemForm}>Berat</Text>
                   <View style={{marginTop: wp(2)}} />
                   <Text style={[styles.textListItems, {width: wp(80)}]}>
-                    {!item.Berat ? '-' : item.Berat} kg
+                    {!item.Berat ||
+                    item.Berat === '0.00' ||
+                    item.Berat === '0' ||
+                    item.Berat === '0.0'
+                      ? '-'
+                      : item.Berat + '  kg'}
                   </Text>
                 </View>
                 {item.MetodePengiriman === 'Delivery' && (

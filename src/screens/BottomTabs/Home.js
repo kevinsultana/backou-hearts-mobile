@@ -25,6 +25,7 @@ import axios, {isAxiosError} from 'axios';
 import {GlobalContext} from '../../context/GlobalContext';
 import BaseApi from '../../API/BaseApi';
 import SkeletonLoaderMenuHome from '../../components/SkeletonLoader/SkeletonLoaderMenuHome';
+import {useFocusEffect} from '@react-navigation/native';
 
 export default function Home({navigation}) {
   const [isLoading, setIsLoading] = useState(false);
@@ -66,9 +67,11 @@ export default function Home({navigation}) {
     }
   };
 
-  useEffect(() => {
-    getProfile();
-  }, []);
+  useFocusEffect(
+    useCallback(() => {
+      getProfile();
+    }, []),
+  );
 
   const privilegePacking = (userPrivilege?.menus || []).find(
     menu => menu.menu_name === 'Packing',

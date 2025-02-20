@@ -8,7 +8,6 @@ import {
 } from 'react-native';
 import React, {useContext, useEffect, useState, useRef} from 'react';
 import FormInputPacking from '../FormInputPacking/FormInputPacking';
-import DateTimePicker from '@react-native-community/datetimepicker';
 import Globalstyle from '../../style/globalstyle';
 import Icon from 'react-native-vector-icons/Ionicons';
 import FontistoIcon from 'react-native-vector-icons/Fontisto';
@@ -22,6 +21,7 @@ import APIHeaders from '../../API/APIHeaders';
 import {isAxiosError} from 'axios';
 import {GlobalContext} from '../../context/GlobalContext';
 import Toast from 'react-native-toast-message';
+import DateTimePickerModal from 'react-native-modal-datetime-picker';
 
 export default function DataPacking({
   dataPackingItem,
@@ -67,21 +67,14 @@ export default function DataPacking({
     onDataUpdate(dataInputs);
   }, [dataInputs]);
 
-  // Tambahkan flag untuk menghindari pemrosesan ganda pada DateTimePicker
+  // State dan fungsi untuk modal DateTimePicker
   const datePickerHandled = useRef(false);
-
   const [datePickerState, setDatePickerState] = useState({
     show: false,
     selectedDate: new Date(),
     activeIndex: null,
   });
 
-  // const showDatePicker = index => {
-  //   setDatePickerState({
-  //     show: true,
-  //     activeIndex: index,
-  //   });
-  // };
   const showDatePicker = index => {
     setDatePickerState(prev => ({
       ...prev,
@@ -90,53 +83,40 @@ export default function DataPacking({
     }));
   };
 
-  // const handleDateChange = (event, selectedDate, index) => {
-  //   if (event.type === 'set' && selectedDate) {
-  //     if (!datePickerHandled.current) {
-  //       datePickerHandled.current = true;
-  //       const formattedDate = selectedDate.toISOString().split('T')[0];
-  //       handleInputChange(index, 'TanggalPengiriman', formattedDate);
-  //     }
-  //   }
-  //   setDatePickerState({show: false, activeIndex: null});
-  //   // Reset flag setelah 500ms agar siap untuk pemilihan berikutnya
-  //   setTimeout(() => {
-  //     datePickerHandled.current = false;
-  //   }, 500);
-  // };
-  const handleDateChange = (event, selectedDate) => {
-    if (event.type === 'set' && selectedDate) {
-      if (!datePickerHandled.current) {
-        datePickerHandled.current = true;
+  const handleDateConfirm = selectedDate => {
+    if (!datePickerHandled.current) {
+      datePickerHandled.current = true;
+      const formattedDate = selectedDate.toISOString().split('T')[0];
 
-        const formattedDate = selectedDate.toISOString().split('T')[0];
+      setDataInputs(prevState => {
+        const updatedState = {
+          ...prevState,
+          [datePickerState.activeIndex]: {
+            ...prevState[datePickerState.activeIndex],
+            TanggalPengiriman: formattedDate,
+          },
+        };
+        onDataUpdate(updatedState);
+        return updatedState;
+      });
 
-        setDataInputs(prevState => {
-          const updatedState = {
-            ...prevState,
-            [datePickerState.activeIndex]: {
-              ...prevState[datePickerState.activeIndex],
-              TanggalPengiriman: formattedDate,
-            },
-          };
-          onDataUpdate(updatedState);
-          return updatedState;
-        });
-
-        setTimeout(() => {
-          datePickerHandled.current = false;
-        }, 300);
-      }
+      setTimeout(() => {
+        datePickerHandled.current = false;
+      }, 300);
     }
+    setDatePickerState(prev => ({
+      ...prev,
+      show: false,
+      activeIndex: null,
+    }));
+  };
 
-    // Menutup DateTimePicker dengan delay agar animasi tidak glitch
-    setTimeout(() => {
-      setDatePickerState(prev => ({
-        ...prev,
-        show: false,
-        activeIndex: null,
-      }));
-    }, 200);
+  const handleCancel = () => {
+    setDatePickerState(prev => ({
+      ...prev,
+      show: false,
+      activeIndex: null,
+    }));
   };
 
   const metodePengiriman = [
@@ -184,7 +164,7 @@ export default function DataPacking({
         NomorKontak: pickingSummaryData?.[0]?.DeliveryContactNo || '',
         AlamatPengiriman: pickingSummaryData?.[0]?.DeliveryAddress || '',
         AlamatPengirim: pickingSummaryData?.[0]?.WhAddress || '',
-        Berat: '0.00',
+        Berat: '',
       };
       return acc;
     }, {});
@@ -192,15 +172,30 @@ export default function DataPacking({
   }, []);
 
   const handleBeratChange = (value, index) => {
-    let sanitizedValue = value.replace(/[^0-9.]/g, '');
+    let sanitizedValue = value.replace(/[^0-9.]/g, ''); // Hanya angka dan titik
+
+    // Jika user hanya memasukkan "." maka ubah jadi "0."
+    if (sanitizedValue === '.') {
+      sanitizedValue = '0.';
+    }
+
+    // Jika user hanya memasukkan ".5", ubah menjadi "0.5"
+    if (sanitizedValue.startsWith('.') && sanitizedValue.length > 1) {
+      sanitizedValue = '0' + sanitizedValue;
+    }
+
+    // Pastikan hanya ada satu titik desimal
     const parts = sanitizedValue.split('.');
     if (parts.length > 2) {
       sanitizedValue = parts[0] + '.' + parts[1];
     }
-    if (sanitizedValue.indexOf('.') !== -1) {
+
+    // Batasi maksimal 2 angka di belakang koma
+    if (sanitizedValue.includes('.')) {
       const [integerPart, decimalPart] = sanitizedValue.split('.');
       sanitizedValue = integerPart + '.' + decimalPart.slice(0, 2);
     }
+
     handleInputChange(index, 'Berat', sanitizedValue);
   };
 
@@ -228,7 +223,7 @@ export default function DataPacking({
     const options = {year: 'numeric', month: 'long', day: 'numeric'};
     const formattedDate = date.toLocaleDateString('id-ID', options);
     const isCollapsed = collapseStates[index];
-    const totalPacked = item.reduce((total, item) => total + item.Qty, 0);
+    const totalPacked = item.reduce((total, curr) => total + curr.Qty, 0);
     const inputData = dataInputs[index] || {};
     const {TransactionName, CustomerName} = pickingSummaryData[0] || {};
 
@@ -351,7 +346,17 @@ export default function DataPacking({
                 justifyContent: 'space-between',
               }}>
               <View style={{flex: 2}}>
-                <Text style={styles.textItemForm}>Metode Pengiriman</Text>
+                <View style={{flexDirection: 'row'}}>
+                  <Text style={styles.textItemForm}>Metode Pengiriman</Text>
+                  <Text
+                    style={[
+                      styles.textItemForm,
+                      {color: Globalstyle.redColor},
+                    ]}>
+                    {' '}
+                    *
+                  </Text>
+                </View>
                 <Dropdown
                   style={{
                     backgroundColor: Globalstyle.lightWhiteColor,
@@ -380,8 +385,8 @@ export default function DataPacking({
                     fontFamily: 'Roboto',
                   }}
                   data={metodePengiriman}
-                  labelField={'label'}
-                  valueField={'value'}
+                  labelField="label"
+                  valueField="value"
                   value={inputData.MetodePengiriman}
                   onChange={item => {
                     handleInputChange(index, 'MetodePengiriman', item.value);
@@ -390,7 +395,17 @@ export default function DataPacking({
               </View>
               {inputData.MetodePengiriman === 'Delivery' && (
                 <View style={{flex: 1.3}}>
-                  <Text style={styles.textItemForm}>Ekspedisi</Text>
+                  <View style={{flexDirection: 'row'}}>
+                    <Text style={styles.textItemForm}>Ekspedisi</Text>
+                    <Text
+                      style={[
+                        styles.textItemForm,
+                        {color: Globalstyle.redColor},
+                      ]}>
+                      {' '}
+                      *
+                    </Text>
+                  </View>
                   <Dropdown
                     style={{
                       backgroundColor: Globalstyle.lightWhiteColor,
@@ -424,7 +439,7 @@ export default function DataPacking({
                       value: item.ExpeditionCode,
                     }))}
                     search
-                    searchPlaceholder="Cari Ekspedisi"
+                    searchPlaceholder="Pilih Ekspedisi"
                     searchPlaceholderTextColor={
                       Globalstyle.placeholderTextColor
                     }
@@ -448,7 +463,7 @@ export default function DataPacking({
             </View>
             <View style={{marginBottom: 16}}>
               <FormInputPacking
-                title={'Nama Kontak'}
+                title="Nama Kontak"
                 autoCapitalize="words"
                 value={inputData.NamaKontak}
                 onChangeText={value => {
@@ -466,7 +481,7 @@ export default function DataPacking({
             </View>
             <View style={{marginBottom: wp(4)}}>
               <FormInputPacking
-                title={'Nomor Kontak'}
+                title="Nomor Kontak"
                 value={inputData.NomorKontak}
                 keyboardType="phone-pad"
                 onChangeText={value => {
@@ -494,15 +509,12 @@ export default function DataPacking({
                 }
               />
             </View>
-            <View
-              style={{
-                marginBottom: wp(4),
-              }}>
+            <View style={{marginBottom: wp(4)}}>
               <Pressable
                 onPress={() => showDatePicker(index)}
                 style={{flexDirection: 'row', alignItems: 'flex-end'}}>
                 <FormInputPacking
-                  title={'Tanggal Pengiriman'}
+                  title="Tanggal Pengiriman"
                   width="90%"
                   datePicker={true}
                   value={inputData.TanggalPengiriman}
@@ -518,12 +530,20 @@ export default function DataPacking({
                   />
                 </TouchableOpacity>
               </Pressable>
+              {/* Modal Date Picker */}
+              <DateTimePickerModal
+                isVisible={datePickerState.show}
+                mode="date"
+                date={datePickerState.selectedDate}
+                onConfirm={handleDateConfirm}
+                onCancel={handleCancel}
+              />
             </View>
             <View style={{marginBottom: wp(4)}}>
               <FormInputPacking
-                title={'Alamat Pengiriman'}
+                title="Alamat Pengiriman"
                 multiline={true}
-                textAlignVertical={'top'}
+                textAlignVertical="top"
                 value={inputData.AlamatPengiriman}
                 onChangeText={value =>
                   handleInputChange(index, 'AlamatPengiriman', value)
@@ -533,7 +553,9 @@ export default function DataPacking({
             <View style={{marginBottom: wp(4), flexDirection: 'row'}}>
               <FormInputPacking
                 keyboardType="numeric"
-                title={'Berat'}
+                title="Berat"
+                placeholder={'0.00'}
+                placeholderTextColor={Globalstyle.blackColor}
                 required={false}
                 width="50%"
                 value={inputData.Berat}
@@ -541,18 +563,21 @@ export default function DataPacking({
               />
               {inputData.MetodePengiriman === 'Delivery' && (
                 <FormInputPacking
-                  keyboardType="numeric"
+                  keyboardType="number-pad"
                   desc="Hari"
-                  title={'Estimasi Tiba'}
+                  title="Estimasi Tiba"
                   width="50%"
                   value={inputData.ETA}
-                  onChangeText={value => handleInputChange(index, 'ETA', value)}
+                  onChangeText={value => {
+                    const numericValue = value.replace(/[^0-9]/g, '');
+                    handleInputChange(index, 'ETA', numericValue);
+                  }}
                 />
               )}
             </View>
             <View style={{marginBottom: wp(4)}}>
               <FormInputPacking
-                title={'Alamat Pengirim'}
+                title="Alamat Pengirim"
                 value={inputData.AlamatPengirim}
                 onChangeText={value =>
                   handleInputChange(index, 'AlamatPengirim', value)
@@ -561,7 +586,7 @@ export default function DataPacking({
             </View>
             <View>
               <FormInputPacking
-                title={'Keterangan'}
+                title="Keterangan"
                 required={false}
                 value={inputData.Keterangan}
                 onChangeText={value =>
@@ -602,14 +627,6 @@ export default function DataPacking({
         data={dataPackingItem}
         renderItem={renderItem}
       />
-      {datePickerState.show && (
-        <DateTimePicker
-          value={datePickerState.selectedDate}
-          mode="date"
-          display="default"
-          onChange={(event, date) => handleDateChange(event, date)}
-        />
-      )}
     </View>
   );
 }

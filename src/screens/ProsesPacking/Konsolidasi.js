@@ -59,8 +59,14 @@ export default function Konsolidasi({navigation, route}) {
         };
       } else {
         acc[key].items.push(item);
-        acc[key].totalMaxQty += Number(item.ConfirmItemQty) || 0;
-        acc[key].totalPackedQty += Number(item.PackedQty) || 0;
+        acc[key].totalMaxQty = Number(
+          (acc[key].totalMaxQty + (Number(item.ConfirmItemQty) || 0)).toFixed(
+            2,
+          ),
+        );
+        acc[key].totalPackedQty = Number(
+          (acc[key].totalPackedQty + (Number(item.PackedQty) || 0)).toFixed(2),
+        );
       }
       return acc;
     }, {}),
@@ -78,6 +84,7 @@ export default function Konsolidasi({navigation, route}) {
 
     nonZeroUpdates.forEach(group => {
       let remaining = Number(group.inputPackedQty);
+      remaining = Number(remaining.toFixed(2));
       for (let i = 0; i < newMainData.length && remaining > 0; i++) {
         if (
           newMainData[i].ItemCode === group.ItemCode &&
@@ -89,19 +96,19 @@ export default function Konsolidasi({navigation, route}) {
             (Number(newMainData[i].ConfirmItemQty) || 0) -
             (Number(newMainData[i].PackedQty) || 0);
           const addQty = Math.min(available, remaining);
-          newMainData[i].PackedQty =
-            (Number(newMainData[i].PackedQty) || 0) + addQty;
+          const newPackedQty = (Number(newMainData[i].PackedQty) || 0) + addQty;
+          newMainData[i].PackedQty = Number(newPackedQty.toFixed(2));
           if (addQty > 0) {
             groupForThisPacking.push({
               PickingListNo: newMainData[i].PickingListDocNo,
               ItemName: group.ItemName,
               ItemCode: group.ItemCode,
-              Qty: addQty,
+              Qty: Number(addQty.toFixed(2)),
               SetOrder: 'False',
               locked: false,
             });
           }
-          remaining -= addQty;
+          remaining = Number((remaining - addQty).toFixed(2));
         }
       }
     });
@@ -124,8 +131,11 @@ export default function Konsolidasi({navigation, route}) {
           mi.ItemCode === groupItem.ItemCode,
       );
       if (index !== -1) {
-        newMainData[index].PackedQty =
-          Number(newMainData[index].PackedQty) - Number(groupItem.Qty);
+        newMainData[index].PackedQty = Number(
+          (
+            Number(newMainData[index].PackedQty) - Number(groupItem.Qty)
+          ).toFixed(2),
+        );
       }
     });
     setMainData(newMainData);
@@ -142,7 +152,6 @@ export default function Konsolidasi({navigation, route}) {
 
   // Fungsi untuk menyimpan hasil edit
   const handleSaveEditPacking = editedAggregatedData => {
-    // 1. Rollback nilai lama dari grup yang akan diedit
     const oldGroup = groupData[editingGroupIndex];
     let newMainData = mainData.map(item => ({...item}));
     oldGroup.forEach(groupItem => {
@@ -152,14 +161,17 @@ export default function Konsolidasi({navigation, route}) {
           mi.ItemCode === groupItem.ItemCode,
       );
       if (index !== -1) {
-        newMainData[index].PackedQty =
-          Number(newMainData[index].PackedQty) - Number(groupItem.Qty);
+        newMainData[index].PackedQty = Number(
+          (
+            Number(newMainData[index].PackedQty) - Number(groupItem.Qty)
+          ).toFixed(2),
+        );
       }
     });
-    // 2. Distribusikan ulang qty berdasarkan data edit baru
     let newGroupForThisPacking = [];
     editedAggregatedData.forEach(aggItem => {
       let remaining = Number(aggItem.inputPackedQty);
+      remaining = Number(remaining.toFixed(2));
       for (let i = 0; i < newMainData.length && remaining > 0; i++) {
         if (
           newMainData[i].ItemCode === aggItem.ItemCode &&
@@ -171,19 +183,19 @@ export default function Konsolidasi({navigation, route}) {
             (Number(newMainData[i].ConfirmItemQty) || 0) -
             (Number(newMainData[i].PackedQty) || 0);
           const addQty = Math.min(available, remaining);
-          newMainData[i].PackedQty =
-            (Number(newMainData[i].PackedQty) || 0) + addQty;
+          const newPackedQty = (Number(newMainData[i].PackedQty) || 0) + addQty;
+          newMainData[i].PackedQty = Number(newPackedQty.toFixed(2));
           if (addQty > 0) {
             newGroupForThisPacking.push({
               PickingListNo: newMainData[i].PickingListDocNo,
               ItemName: aggItem.ItemName,
               ItemCode: aggItem.ItemCode,
-              Qty: addQty,
+              Qty: Number(addQty.toFixed(2)),
               SetOrder: 'False',
               locked: false,
             });
           }
-          remaining -= addQty;
+          remaining = Number((remaining - addQty).toFixed(2));
         }
       }
     });
@@ -196,8 +208,6 @@ export default function Konsolidasi({navigation, route}) {
     setEditModalVisible(false);
     setEditingGroupIndex(null);
   };
-
-  // console.log(JSON.stringify(groupData, null, 2));
 
   return (
     <SafeAreaView style={{backgroundColor: Globalstyle.whiteColor, flex: 1}}>

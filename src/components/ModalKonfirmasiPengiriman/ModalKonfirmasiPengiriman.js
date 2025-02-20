@@ -351,7 +351,7 @@ export default function ModalKonfirmasiPengiriman({
           {data.DeliveryMethod === 'DLV' && (
             <View style={{marginHorizontal: wp(4), marginBottom: wp(4)}}>
               <View style={{flexDirection: 'row'}}>
-                <Text style={styles.textDesc}>Expedisi </Text>
+                <Text style={styles.textDesc}>Ekspedisi </Text>
                 <Text
                   style={{color: 'red', fontSize: wp(3), fontWeight: '400'}}>
                   *
@@ -388,7 +388,7 @@ export default function ModalKonfirmasiPengiriman({
                   fontWeight: '400',
                   fontFamily: 'Roboto',
                 }}
-                searchPlaceholder="Pilih Expedisi"
+                searchPlaceholder="Pilih Ekspedisi"
                 search
               />
             </View>

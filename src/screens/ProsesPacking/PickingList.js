@@ -36,9 +36,7 @@ import BaseApi from '../../API/BaseApi';
 import {GlobalContext} from '../../context/GlobalContext';
 import {useFocusEffect} from '@react-navigation/native';
 
-export default function PickingList({navigation, route}) {
-  const data = route.params?.qrCode;
-
+export default function PickingList({navigation}) {
   const [modalFilter, setModalFilter] = useState(false);
   const [pickingData, setPickingData] = useState([]);
   const [originalData, setOriginalData] = useState([]);
@@ -50,6 +48,8 @@ export default function PickingList({navigation, route}) {
   const [searchQuery, setSearchQuery] = useState('');
 
   const todaysDate = new Date().toISOString().split('T')[0];
+
+  // console.log(JSON.stringify(pickingData, null, 2));
 
   const reorderData = (data, checkedItems) => {
     const checked = data.filter(item =>
@@ -121,14 +121,15 @@ export default function PickingList({navigation, route}) {
       });
 
       const fetchedData =
-        response.data.picking_list.GetPickingListSummaryRegisterResult;
+        response.data.picking_list
+          .GetOustandingPickingListSummaryRegisterResult;
 
       // Filter berdasarkan userWhGroup dan userWhCode
-      const filterWhGroupCode = fetchedData.filter(
+      const filterWhGroupCode = fetchedData?.filter(
         item => userWhGroup.includes(item.WhGroupCode), // Cek apakah WhGroupCode ada dalam userWhGroup
       );
 
-      const filterWhCode = filterWhGroupCode.filter(
+      const filterWhCode = filterWhGroupCode?.filter(
         item => userWhCode.includes(item.WhCode), // Cek apakah WhCode ada dalam userWhCode
       );
 
@@ -462,23 +463,31 @@ export default function PickingList({navigation, route}) {
         onRequestClose={() => setExitModalVisible(false)}>
         <View style={styles.modalContainer}>
           <View style={styles.modalContent}>
+            <View
+              style={{
+                borderBottomWidth: wp(0.5),
+                borderColor: Globalstyle.placeholderTextColor,
+                marginBottom: wp(3),
+              }}>
+              <Text style={styles.modalTextHeader}>Konfirmasi</Text>
+            </View>
             <Text style={styles.modalText}>
-              Apakah Anda yakin ingin keluar? Data yang telah diceklis akan
-              hilang.
+              Apakah anda yakin ingin kembali? Perubahan yang sudah dilakukan
+              tidak akan disimpan
             </Text>
             <View style={styles.modalButtons}>
               <TouchableOpacity
                 style={styles.cancelButton}
-                onPress={() => setExitModalVisible(false)}>
-                <Text style={styles.buttonText}>Batal</Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                style={styles.confirmButton}
                 onPress={() => {
                   setExitModalVisible(false);
                   navigation.goBack();
                 }}>
-                <Text style={styles.buttonText}>Keluar</Text>
+                <Text style={styles.buttonText}>Kembali</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={styles.confirmButton}
+                onPress={() => setExitModalVisible(false)}>
+                <Text style={styles.buttonText}>Tetap Di halaman</Text>
               </TouchableOpacity>
             </View>
           </View>
@@ -500,11 +509,17 @@ const styles = StyleSheet.create({
     padding: wp(5),
     backgroundColor: 'white',
     borderRadius: wp(2.5),
-    alignItems: 'center',
+  },
+  modalTextHeader: {
+    fontSize: wp(4),
+    marginBottom: wp(3),
+    textAlign: 'center',
+    fontWeight: 'bold',
+    color: Globalstyle.blackColor,
   },
   modalText: {
     fontSize: wp(4),
-    marginBottom: wp(5),
+    marginBottom: wp(8),
     textAlign: 'center',
     color: Globalstyle.blackColor,
   },

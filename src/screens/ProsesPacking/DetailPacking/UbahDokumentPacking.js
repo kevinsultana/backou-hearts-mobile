@@ -224,7 +224,7 @@ export default function UbahDokumentPacking({navigation, route}) {
               flex={2}
             />
             {data.DeliveryMethod === 'DLV' && (
-              <ViewData title="Expedisi" value={data.DeliveryExpedition} />
+              <ViewData title="Ekspedisi" value={data.DeliveryExpeditionName} />
             )}
           </View>
           {/* nama kontak dan nomor kontak */}

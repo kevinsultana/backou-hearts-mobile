@@ -22,14 +22,11 @@ export default function ModalKonsolidasi({
   packingIndex,
 }) {
   const [modifiedData, setModifiedData] = useState([]);
-  // Untuk tombol "Simpan"
   const [isSaveDisabled, setIsSaveDisabled] = useState(true);
-  // Untuk tombol "Simpan dan Lanjutkan"
-  const [continueDisabled, setContinueDisabled] = useState(true);
-  // Untuk debounce tiap input
+  const [continueDisabled, setContinueDisabled] = useState(false);
   const debounceTimers = useRef({});
 
-  // Inisialisasi modifiedData dari data (yang sudah dikelompokkan), set inputPackedQty ke "0"
+  // Inisialisasi modifiedData dari data, set inputPackedQty ke "0"
   useEffect(() => {
     const initData = data.map(item => ({
       ...item,
@@ -39,54 +36,45 @@ export default function ModalKonsolidasi({
     debounceTimers.current = {}; // reset timer
   }, [data]);
 
-  // Validasi tombol:
-  // - Tombol Simpan aktif jika ada minimal 1 item dengan input > 0 dan tidak melebihi availableQty.
-  // - Tombol Simpan dan Lanjutkan aktif jika ada minimal 1 item valid dan belum semua mencapai availableQty.
+  // Validasi tombol berdasarkan input
   useEffect(() => {
-    // Tombol Simpan aktif jika ada minimal satu item dengan input valid (input > 0 dan <= availableQty)
     const isSaveEnabled = modifiedData.some(item => {
       const inputQty = Number(item.inputPackedQty);
       const totalMaxQty = Number(item.totalMaxQty) || 0;
       const totalPackedQty = Number(item.totalPackedQty) || 0;
-      const availableQty = totalMaxQty - totalPackedQty;
+      const availableQty = Number((totalMaxQty - totalPackedQty).toFixed(2));
       return inputQty > 0 && inputQty <= availableQty;
     });
-
-    // Tombol "Simpan dan Lanjutkan" aktif jika ada minimal satu item yang inputnya > 0 tetapi belum penuh
-    const partiallyPackedExists = modifiedData.some(item => {
+    const allItemsFull = modifiedData.every(item => {
       const inputQty = Number(item.inputPackedQty);
       const totalMaxQty = Number(item.totalMaxQty) || 0;
       const totalPackedQty = Number(item.totalPackedQty) || 0;
-      const availableQty = totalMaxQty - totalPackedQty;
-      return inputQty > 0 && inputQty < availableQty;
+      const availableQty = Number((totalMaxQty - totalPackedQty).toFixed(2));
+      return inputQty === availableQty;
     });
-
     setIsSaveDisabled(!isSaveEnabled);
-    setContinueDisabled(!partiallyPackedExists);
+    setContinueDisabled(!isSaveEnabled || allItemsFull);
   }, [modifiedData]);
 
   // Fungsi onChangeText dengan debounce 1 detik
   const handleQtyChange = (text, group, index) => {
     let newText = text.replace(/,/g, '.');
-    // Update state langsung agar input terasa responsif
     setModifiedData(prev =>
       prev.map((g, i) => (i === index ? {...g, inputPackedQty: newText} : g)),
     );
 
-    // Clear timer sebelumnya jika ada
     if (debounceTimers.current[index]) {
       clearTimeout(debounceTimers.current[index]);
     }
-    // Set timer baru
     debounceTimers.current[index] = setTimeout(() => {
       let value = parseFloat(newText);
       if (isNaN(value)) value = 0;
       if (value < 0) value = 0;
       const totalMaxQty = Number(group.totalMaxQty) || 0;
       const totalPackedQty = Number(group.totalPackedQty) || 0;
-      const availableQty = totalMaxQty - totalPackedQty;
+      const availableQty = Number((totalMaxQty - totalPackedQty).toFixed(2));
       if (value > availableQty) value = availableQty;
-      const formatted = value.toFixed(2);
+      const formatted = Number(value.toFixed(2)).toString();
       setModifiedData(prev =>
         prev.map((g, i) =>
           i === index ? {...g, inputPackedQty: formatted} : g,
@@ -105,9 +93,14 @@ export default function ModalKonsolidasi({
           if (newVal < 0) newVal = 0;
           const totalMaxQty = Number(group.totalMaxQty) || 0;
           const totalPackedQty = Number(group.totalPackedQty) || 0;
-          const availableQty = totalMaxQty - totalPackedQty;
+          const availableQty = Number(
+            (totalMaxQty - totalPackedQty).toFixed(2),
+          );
           if (newVal > availableQty) newVal = availableQty;
-          return {...group, inputPackedQty: newVal.toFixed(2)};
+          return {
+            ...group,
+            inputPackedQty: Number(newVal.toFixed(2)).toString(),
+          };
         }
         return group;
       }),
@@ -117,7 +110,7 @@ export default function ModalKonsolidasi({
   const renderItem = ({item, index}) => {
     const totalMaxQty = Number(item.totalMaxQty) || 0;
     const totalPackedQty = Number(item.totalPackedQty) || 0;
-    const availableQty = totalMaxQty - totalPackedQty;
+    const availableQty = Number((totalMaxQty - totalPackedQty).toFixed(2));
     return (
       <View style={styles.card}>
         <View style={styles.content}>
@@ -174,7 +167,7 @@ export default function ModalKonsolidasi({
 
   return (
     <Modal visible={visible} animationType="fade" transparent={true}>
-      <Pressable style={styles.modalBackdrop} />
+      <Pressable style={styles.modalBackdrop} onPress={onPressVisible} />
       <View style={styles.modalContainer}>
         <View style={styles.modalContent}>
           <View style={styles.modalHeader}>
@@ -200,7 +193,6 @@ export default function ModalKonsolidasi({
             />
           </View>
           <View style={styles.modalButtonContainer}>
-            {/* Tombol Simpan dan Lanjutkan: disabled jika tidak ada input valid atau semua input sudah mencapai availableQty */}
             <TouchableOpacity
               onPress={handleSaveAndContinue}
               style={[
@@ -212,7 +204,6 @@ export default function ModalKonsolidasi({
               disabled={continueDisabled}>
               <Text style={styles.textContinue}>Simpan dan Lanjutkan</Text>
             </TouchableOpacity>
-            {/* Tombol Simpan: hanya disabled jika tidak ada input valid */}
             <TouchableOpacity
               onPress={handleSave}
               style={[styles.btnContinue, {backgroundColor: 'white'}]}
@@ -343,11 +334,5 @@ const styles = StyleSheet.create({
     fontWeight: '400',
     color: 'black',
     marginBottom: wp(2),
-  },
-  textSubDesc: {
-    fontSize: wp(3),
-    fontWeight: '400',
-    color: 'gray',
-    marginTop: wp(1),
   },
 });

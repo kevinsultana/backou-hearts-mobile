@@ -107,9 +107,11 @@ export default function LabelPreview({
     }
   };
 
+  const [imagecache, setimagecache] = useState(0);
+
   useEffect(() => {
     captureAllViews();
-  }, []);
+  }, [imagecache]);
 
   const saveImageAsJPG = async (base64, index, item) => {
     try {
@@ -155,7 +157,6 @@ export default function LabelPreview({
     );
     return granted === PermissionsAndroid.RESULTS.GRANTED;
   };
-  const [imagecache, setimagecache] = useState(null);
 
   // const responApiInsert = useContext(GlobalContext);
   // console.log(responApiInsert.packingListSummary[0].PackListDocNo);
@@ -212,6 +213,7 @@ export default function LabelPreview({
               {saveImage && (
                 <TouchableOpacity
                   onPress={async () => {
+                    setimagecache(imagecache + 1);
                     try {
                       const ref = viewRef.current[index];
                       if (ref) {
@@ -484,6 +486,8 @@ export default function LabelPreview({
       showsVerticalScrollIndicator={false}
       data={dataFlatlist}
       renderItem={renderItem}
+      // refreshing={false}
+      // onRefresh={() => captureAllViews()}
     />
   );
 }

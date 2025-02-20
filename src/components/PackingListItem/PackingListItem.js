@@ -37,7 +37,7 @@ export default function PackingListItem({
     const formattedDate = `${day} ${month} ${year}`;
 
     const quantity = item.TotalQtyPack;
-    const formattedQuantity = parseFloat(quantity);
+    const formattedQuantity = Number(quantity);
 
     return (
       <View

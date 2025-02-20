@@ -125,9 +125,7 @@ export default function PickingListItem({
                 <Text style={styles.textCustomer}>
                   {item.TransactionName} - {item.CustomerName}
                 </Text>
-                <Text style={styles.textDate}>
-                  {item.TotalPickingLine} Item
-                </Text>
+                <Text style={styles.textDate}>{item.OutstandingItem} Item</Text>
               </View>
               <View
                 style={{
@@ -138,7 +136,9 @@ export default function PickingListItem({
                 <Text style={styles.textDate}>
                   {item.WhCode} - {item.SoDocNo}
                 </Text>
-                <Text style={styles.textDate}>{formattedQuantity} Qty</Text>
+                <Text style={styles.textDate}>
+                  {Number(item.OutstandingQty)} Qty
+                </Text>
               </View>
             </View>
           </View>

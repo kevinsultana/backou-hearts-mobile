@@ -215,36 +215,27 @@ export default function LihatDokumenPacking({navigation, route}) {
               flex={2}
             />
             {data.DeliveryMethod === 'DLV' && (
-              <ViewData title="Ekspedisi" value={data.DeliveryExpedition} />
+              <ViewData title="Ekspedisi" value={data.DeliveryExpeditionName} />
             )}
           </View>
           {/* nomer resi */}
-          {
-            data.DeliverystatusDesc === 'Delivered' ? (
-              <View style={{marginTop: wp(4)}}>
-                <TouchableOpacity
-                  style={{flexDirection: 'row'}}
-                  onPress={() => copyToClipboard(data.ResiNo, 'Nomer Resi')}>
-                  <ViewData
-                    title="No. Resi"
-                    value={data.ResiNo === '0' ? '-' : data.ResiNo}
-                    flex={0.25}
-                  />
-                  {data.ResiNo === '0' ? null : (
-                    <Icon name={'content-copy'} size={wp(5)} color={'black'} />
-                  )}
-                </TouchableOpacity>
-              </View>
-            ) : null
-            // <View style={{marginTop: wp(4)}}>
-            //   <TouchableOpacity
-            //     style={{flexDirection: 'row'}}
-            //     onPress={() => copyToClipboard(data.ResiNo)}>
-            //     <ViewData title="No. Resi" value={data.ResiNo} flex={0.25} />
-            //     <Icon name={'content-copy'} size={wp(5)} color={'black'} />
-            //   </TouchableOpacity>
-            // </View>
-          }
+          {data.DeliverystatusDesc === 'Delivered' &&
+          data.DeliveryMethod === 'DLV' ? (
+            <View style={{marginTop: wp(4)}}>
+              <TouchableOpacity
+                style={{flexDirection: 'row'}}
+                onPress={() => copyToClipboard(data.ResiNo, 'Nomer Resi')}>
+                <ViewData
+                  title="No. Resi"
+                  value={data.ResiNo === '0' ? '-' : data.ResiNo}
+                  flex={0.25}
+                />
+                {data.ResiNo === '0' ? null : (
+                  <Icon name={'content-copy'} size={wp(5)} color={'black'} />
+                )}
+              </TouchableOpacity>
+            </View>
+          ) : null}
           {/* nama kontak dan nomor kontak */}
           <View style={{flexDirection: 'row', marginTop: wp(4)}}>
             <ViewData
@@ -285,9 +276,9 @@ export default function LihatDokumenPacking({navigation, route}) {
             <ViewData
               title={'Berat'}
               value={`${
-                data.DeliveryWeight === '0.00'
+                data.DeliveryWeight === '0.00' || data.DeliveryWeight === '0'
                   ? '-'
-                  : data.DeliveryWeight + 'Kg'
+                  : data.DeliveryWeight + ' Kg'
               }`}
               flex={2}
             />

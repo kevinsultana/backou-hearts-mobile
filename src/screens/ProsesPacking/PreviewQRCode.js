@@ -224,6 +224,7 @@ export default function PreviewQRCode({navigation, route}) {
           }
           actionBtnTitle={'Preview QR Code'}
           onPressConfirm={() => {
+            setModalSukses(false);
             navigation.navigate('PrintPackagingLabel', {
               processPackingData: processPackingData,
               dataItems: dataItems,
