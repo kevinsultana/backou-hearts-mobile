@@ -20,18 +20,25 @@ export default function Konsolidasi({navigation, route}) {
     PackedQty: item.SetOrder === 'True' ? Number(item.ConfirmItemQty) : 0,
   }));
 
-  const initialLockedGroups = pickingListRegister
-    .filter(item => item.SetOrder === 'True')
-    .map(item => [
-      {
-        PickingListNo: item.PickingListDocNo,
-        ItemName: item.ItemName,
-        ItemCode: item.ItemCode,
-        Qty: Number(item.ConfirmItemQty),
-        SetOrder: item.SetOrder,
-        locked: true,
-      },
-    ]);
+  const initialLockedGroups = Object.values(
+    pickingListRegister
+      .filter(item => item.SetOrder === 'True')
+      .reduce((acc, item) => {
+        const key = item.PickingListDocNo; // Group berdasarkan PickingListDocNo
+        if (!acc[key]) {
+          acc[key] = [];
+        }
+        acc[key].push({
+          PickingListNo: item.PickingListDocNo,
+          ItemName: item.ItemName,
+          ItemCode: item.ItemCode,
+          Qty: Number(item.ConfirmItemQty),
+          SetOrder: item.SetOrder,
+          locked: true,
+        });
+        return acc;
+      }, {}),
+  );
 
   const [mainData, setMainData] = useState(initialMainData);
   const [groupData, setGroupData] = useState(initialLockedGroups);

@@ -205,7 +205,7 @@ export default function KonfirmasiItem({navigation, route}) {
               onPressBackBtn={() => navigation.goBack()}
               onPress={() => {
                 setModalKonfirmasi(true);
-                // filterDataBySearch('');
+                filterDataBySearch('');
               }}
               textAction={'Next'}
               Arrow={true}

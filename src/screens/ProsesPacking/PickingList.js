@@ -456,17 +456,11 @@ export default function PickingList({navigation}) {
           Arrow={true}
         />
       </View>
-      <Modal
-        visible={exitModalVisible}
-        transparent={true}
-        animationType="fade"
-        onRequestClose={() => setExitModalVisible(false)}>
+      <Modal animationType="fade" transparent={true} visible={exitModalVisible}>
         <View style={styles.modalContainer}>
           <View style={styles.modalContent}>
             <View
               style={{
-                borderBottomWidth: wp(0.5),
-                borderColor: Globalstyle.placeholderTextColor,
                 marginBottom: wp(3),
               }}>
               <Text style={styles.modalTextHeader}>Konfirmasi</Text>
@@ -482,7 +476,13 @@ export default function PickingList({navigation}) {
                   setExitModalVisible(false);
                   navigation.goBack();
                 }}>
-                <Text style={styles.buttonText}>Kembali</Text>
+                <Text
+                  style={[
+                    styles.buttonText,
+                    {color: Globalstyle.blackColor, fontWeight: '400'},
+                  ]}>
+                  Kembali
+                </Text>
               </TouchableOpacity>
               <TouchableOpacity
                 style={styles.confirmButton}
@@ -530,24 +530,26 @@ const styles = StyleSheet.create({
   },
   cancelButton: {
     flex: 1,
-    padding: wp(2.5),
+    padding: wp(3),
     alignItems: 'center',
-    backgroundColor: 'gray',
-    borderRadius: wp(1.5),
+    borderColor: Globalstyle.lightGreyColor,
+    borderWidth: wp(0.25),
+    borderRadius: wp(3),
     marginRight: wp(1.5),
   },
   confirmButton: {
     flex: 1,
-    padding: wp(2.5),
+    padding: wp(3),
     alignItems: 'center',
-    backgroundColor: 'red',
-    borderRadius: wp(1.5),
+    backgroundColor: Globalstyle.redColor,
+    borderRadius: wp(3),
     marginLeft: wp(1.5),
   },
   buttonText: {
     color: 'white',
     fontWeight: 'bold',
     fontSize: wp(3),
+    fontWeight: '600',
   },
   statsContainer: {
     marginTop: hp(2.5),

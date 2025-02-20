@@ -13,6 +13,7 @@ import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import Gap from '../Gap';
 import {widthPercentageToDP as wp} from 'react-native-responsive-screen';
 import Globalstyle from '../../style/globalstyle';
+import Toast from 'react-native-toast-message';
 
 export default function DataKonfirmasiItem({data, onUpdateQuantity}) {
   const [expandedItems, setExpandedItems] = useState([]);
@@ -46,7 +47,8 @@ export default function DataKonfirmasiItem({data, onUpdateQuantity}) {
 
   const incrementQuantity = item => {
     if (item.SetOrder === 'True') {
-      Alert.alert('Warning', 'Qty item tidak bisa diubah');
+      Toast.show({type: 'error', text1: 'Qty item tidak bisa diubah'});
+      // Alert.alert('Warning', 'Qty item tidak bisa diubah');
       return;
     }
     const maxQty = Number(item.SupplyQty) - Number(item.PackingQty);
@@ -69,7 +71,7 @@ export default function DataKonfirmasiItem({data, onUpdateQuantity}) {
 
   const decrementQuantity = item => {
     if (item.SetOrder === 'True') {
-      Alert.alert('Warning', 'Qty item tidak bisa diubah');
+      Toast.show({type: 'error', text1: 'Qty item tidak bisa diubah'});
       return;
     }
     const newQuantity = item.ConfirmItemQty - 1;
@@ -192,7 +194,10 @@ export default function DataKonfirmasiItem({data, onUpdateQuantity}) {
                   <TouchableOpacity
                     onPress={() => {
                       if (item.SetOrder === 'True') {
-                        Alert.alert('Warning', 'Qty item tidak bisa diubah');
+                        Toast.show({
+                          type: 'error',
+                          text1: 'Qty item tidak bisa diubah',
+                        });
                       }
                     }}>
                     <TextInput
