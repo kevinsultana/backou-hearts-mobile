@@ -33,7 +33,7 @@ local.properties
 .cxx/
 *.keystore
 !debug.keystore
-API
+# API
 APIURL.js
 APIHeaders.js
 APIUserInfo.js
