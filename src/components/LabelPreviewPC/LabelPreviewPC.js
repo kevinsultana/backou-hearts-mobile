@@ -23,16 +23,18 @@ import ViewShot from 'react-native-view-shot';
 import RNFS from 'react-native-fs';
 import {CameraRoll} from '@react-native-camera-roll/camera-roll';
 import ImageResizer from 'react-native-image-resizer';
+import SkeletonLoaderTransactionName from '../SkeletonLoader/SkeletonLoaderTransactionName';
 
 export default function LabelPreviewPC({
   data,
   saveImage = false,
   dataItems,
   dataImagePrint,
+  dataTransaction,
+  loading,
 }) {
-  //   console.log(data);
   const flatlistData = [data];
-  // console.log(JSON.stringify(flatlistData, null, 2));
+  // console.log(JSON.stringify(dataTransaction, null, 2));
   const itemCount = dataItems.length;
   const totalQty = dataItems.reduce(
     (total, item) => total + parseFloat(item.QtyPack),
@@ -108,9 +110,14 @@ export default function LabelPreviewPC({
           <View>
             <Text style={styles.textPacking}>Packing {index + 1}</Text>
             <View style={{marginTop: wp(3)}} />
-            <Text style={styles.textDetails}>
-              {/* {TransactionName} - {CustomerName} */}
-            </Text>
+            {loading ? (
+              <SkeletonLoaderTransactionName />
+            ) : (
+              <Text style={styles.textDetails}>
+                {dataTransaction[0].TransactionName} -{' '}
+                {dataTransaction[0].CustomerName}
+              </Text>
+            )}
           </View>
           {saveImage && (
             <TouchableOpacity

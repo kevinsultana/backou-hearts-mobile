@@ -261,7 +261,7 @@ export default function UbahDokumentPacking({navigation, route}) {
             <ViewData
               title={'Berat'}
               value={`${
-                data.DeliveryWeight === '0.00'
+                data.DeliveryWeight === '0.00' || data.DeliveryWeight === '0'
                   ? '-'
                   : data.DeliveryWeight + 'Kg'
               }`}

@@ -1,4 +1,5 @@
 import {
+  ActivityIndicator,
   Modal,
   Pressable,
   StyleSheet,
@@ -19,6 +20,7 @@ export default function ModalKonfirmasi({
   onPressConfirm,
   message,
   actionBtnTitle,
+  loadingAPI,
 }) {
   return (
     <Modal
@@ -83,15 +85,23 @@ export default function ModalKonfirmasi({
               </Text>
             </TouchableOpacity>
             <TouchableOpacity onPress={onPressConfirm} style={styles.btnYes}>
-              <Text
-                style={{
-                  fontSize: wp(3),
-                  fontWeight: '400',
-                  color: 'white',
-                  fontFamily: 'Roboto',
-                }}>
-                {actionBtnTitle}
-              </Text>
+              {loadingAPI ? (
+                <ActivityIndicator
+                  size="small"
+                  color="white"
+                  style={{paddingHorizontal: wp(4)}}
+                />
+              ) : (
+                <Text
+                  style={{
+                    fontSize: wp(3),
+                    fontWeight: '400',
+                    color: 'white',
+                    fontFamily: 'Roboto',
+                  }}>
+                  {actionBtnTitle}
+                </Text>
+              )}
             </TouchableOpacity>
           </View>
         </View>

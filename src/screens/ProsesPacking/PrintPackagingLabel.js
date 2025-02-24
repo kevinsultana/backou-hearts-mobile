@@ -185,8 +185,10 @@ export default function PrintPackagingLabel({navigation, route}) {
               <Text style={styles.modalTextHeader}>Konfirmasi</Text>
             </View>
             <Text style={styles.modalText}>
-              Apakah anda yakin ingin kembali? Perubahan yang sudah dilakukan
-              tidak akan disimpan
+              Apakah Anda yakin kembali ke halaman utama tanpa mencetak label?
+              Anda masih bisa mencetak label dengan klik{' '}
+              <Text style={{fontWeight: 'bold'}}>"Lihat"</Text> lalu{' '}
+              <Text style={{fontWeight: 'bold'}}>"QR Code"</Text>
             </Text>
             <View style={styles.modalButtons}>
               <TouchableOpacity

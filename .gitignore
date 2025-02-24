@@ -34,9 +34,7 @@ local.properties
 *.keystore
 !debug.keystore
 # API
-APIURL.js
-APIHeaders.js
-APIUserInfo.js
+
 
 # node.js
 #

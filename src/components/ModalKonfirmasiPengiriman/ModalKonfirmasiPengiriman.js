@@ -1,5 +1,4 @@
 import {
-  Button,
   Image,
   Modal,
   PermissionsAndroid,
@@ -19,7 +18,7 @@ import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import {Camera, useCameraDevice} from 'react-native-vision-camera';
 import {check, PERMISSIONS, request, RESULTS} from 'react-native-permissions';
 import Icons from 'react-native-vector-icons/MaterialIcons';
-import axios, {isAxiosError} from 'axios';
+import {isAxiosError} from 'axios';
 import ImageResizer from 'react-native-image-resizer';
 import RNFS from 'react-native-fs';
 import {GlobalContext} from '../../context/GlobalContext';
@@ -27,6 +26,7 @@ import {launchImageLibrary} from 'react-native-image-picker';
 import Toast from 'react-native-toast-message';
 import EncryptedStorage from 'react-native-encrypted-storage';
 import {Dropdown} from 'react-native-element-dropdown';
+import BaseApi from '../../API/BaseApi';
 
 export default function ModalKonfirmasiPengiriman({
   visible,
@@ -145,42 +145,25 @@ export default function ModalKonfirmasiPengiriman({
     data.DeliveryExpeditionName,
   );
 
-  const submitUpdate = async () => {
+  const submit = async () => {
     try {
-      const userInfo = await EncryptedStorage.getItem('userLoginInfo');
-      const userLogin = JSON.parse(userInfo);
-      const response = await axios.post(
-        'http://apitest.hinodms.co.id/Request.ashx',
+      const token = await EncryptedStorage.getItem('token');
+      const userToken = JSON.parse(token);
+      const response = await BaseApi.post(
+        '/update-packing-list',
         {
-          AirwaybillNo: airwayBillNo,
-          CompanyCode: data.CompanyCode,
-          DeliveryDate: formattedDate,
-          DeliveryImage: `data:image/jpeg;base64,${base64Photo}`,
-          DeliveryStatus: 'Delivered',
-          ExpeditionCode: expeditionCode,
-          ExpeditionName: expeditionName,
-          PackingListNo: data.PackListDocNo,
-          ModifiedUserId: userProfile[0]?.EmployeeNo,
-          ModifiedUserName: userProfile[0]?.EmployeeName,
-          PickupName: pickupName,
-          ExternalApp: 'Mobile-Pack',
-          UserInfo: [
-            {
-              LoginID: userLogin.employeeNo,
-              Password: userLogin.password,
-            },
-          ],
+          airwaybill_no: airwayBillNo,
+          delivery_date: formattedDate,
+          delivery_image: `data:image/jpeg;base64,${base64Photo}`,
+          expedition_code: expeditionCode,
+          expedition_name: expeditionName,
+          packing_list_no: data.PackListDocNo,
+          pickup_name: pickupName,
         },
         {
-          headers: {
-            Id: 'hmsi',
-            Pwd: 'hmsi:hmsipassword123',
-            ProcFlag: 'UpdatePackingList',
-            'Content-Type': 'application/json',
-          },
+          headers: {Authorization: `bearer ${userToken.accessToken}`},
         },
       );
-      // console.log(JSON.stringify(response.data, null, 2));
       Toast.show({
         type: 'success',
         text1: `Sukses Konfirmasi ${
@@ -189,6 +172,7 @@ export default function ModalKonfirmasiPengiriman({
         text2: `Nomor Packing ${data.PackListDocNo}`,
         visibilityTime: 4000,
       });
+      // console.log(response.data);
       onRequestClose();
       navigatePackScreen();
     } catch (error) {
@@ -204,8 +188,6 @@ export default function ModalKonfirmasiPengiriman({
       }
     }
   };
-
-  // console.log('base64Photo', base64Photo);
 
   const [modalOption, setModalOption] = useState(false);
 
@@ -470,7 +452,8 @@ export default function ModalKonfirmasiPengiriman({
             <TouchableOpacity
               disabled={isSubmitDisabled}
               onPress={() => {
-                submitUpdate();
+                // submitUpdate();
+                submit();
               }}
               style={isSubmitDisabled ? styles.btnYesDisabled : styles.btnYes}>
               <Text

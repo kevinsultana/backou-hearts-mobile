@@ -216,6 +216,44 @@ export default function Konsolidasi({navigation, route}) {
     setEditingGroupIndex(null);
   };
 
+  const handleDeleteItem = (groupIndex, itemIndex) => {
+    let newMainData = mainData.map(item => ({...item}));
+    let newGroupData = groupData.map(group => [...group]);
+
+    const itemToDelete = newGroupData[groupIndex][itemIndex];
+
+    if (!itemToDelete || itemToDelete.locked) return;
+
+    // Update mainData dengan mengurangi Qty item yang dihapus
+    const mainItemIndex = newMainData.findIndex(
+      mi =>
+        mi.PickingListDocNo === itemToDelete.PickingListNo &&
+        mi.ItemCode === itemToDelete.ItemCode,
+    );
+
+    if (mainItemIndex !== -1) {
+      newMainData[mainItemIndex].PackedQty = Number(
+        (
+          Number(newMainData[mainItemIndex].PackedQty) -
+          Number(itemToDelete.Qty)
+        ).toFixed(2),
+      );
+    }
+
+    // Hapus item dari groupData
+    newGroupData[groupIndex] = newGroupData[groupIndex].filter(
+      (_, idx) => idx !== itemIndex,
+    );
+
+    // Jika grup kosong setelah item dihapus, hapus grup tersebut
+    if (newGroupData[groupIndex].length === 0) {
+      newGroupData.splice(groupIndex, 1);
+    }
+
+    setMainData(newMainData);
+    setGroupData(newGroupData);
+  };
+
   return (
     <SafeAreaView style={{backgroundColor: Globalstyle.whiteColor, flex: 1}}>
       <HeaderBar onPress={() => navigation.goBack()} />
@@ -243,6 +281,7 @@ export default function Konsolidasi({navigation, route}) {
           data={groupData}
           onEditGroup={handleEditGroup}
           onDeleteGroup={handleDeleteGroup}
+          onDeleteItem={handleDeleteItem}
         />
       </View>
       {/* Modal edit packing */}

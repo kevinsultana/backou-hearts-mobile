@@ -26,51 +26,21 @@ export default function PreviewQRCode({navigation, route}) {
   } = route.params || {};
 
   const date = new Date();
+  const formatDate = date.toISOString().split('T')[0];
 
   const [loading, setLoading] = useState(true);
+  const [loadingAPI, setLoadingAPI] = useState(false);
   setTimeout(() => setLoading(false), 2000);
 
   const [modalSubmit, setModalSubmit] = useState(null);
   const [modalSukses, setModalSukses] = useState(false);
 
-  const {userProfile, userLogin, setResponApiInsert} =
-    useContext(GlobalContext);
+  const {setResponApiInsert} = useContext(GlobalContext);
   // console.log(todaysDate);
-  const num = Math.floor(Math.random() * 100) + 1;
+  // const num = Math.floor(Math.random() * 100) + 1;
   // console.log(num);
   // console.log('completedData', JSON.stringify(completedData, null, 2));
   // console.log(JSON.stringify(userProfile, null, 2));
-  const dataApiInsert = completedData.map((item, index) => {
-    return {
-      CompanyCode: userProfile[0].CompanyCode, // token
-      ContactName: item.NamaKontak,
-      ContactPhone: item.NomorKontak,
-      CreationUserId: userProfile[0].EmployeeNo, // token
-      CreationUserName: userProfile[0].EmployeeName, // token
-      DeliveryAddress: item.AlamatPengiriman,
-      DeliveryDate: item.TanggalPengiriman,
-      DeliveryMethod: item.MetodePengiriman,
-      DeliveryStatus: 'On Prepared',
-      Eta: item.ETA,
-      ExpeditionCode: item.ExpedisiCode,
-      ExpeditionName: item.Expedisi,
-      ItemPacking: item.ItemPacked.map(packing => ({
-        PickingListNo: packing.PickingListNo,
-        ItemName: packing.ItemName,
-        ItemCode: packing.ItemCode,
-        Qty: packing.Qty.toString(), // Mengubah Qty menjadi string
-      })),
-      ModifiedUserId: userProfile[0].EmployeeNo, // token
-      ModifiedUserName: userProfile[0].EmployeeName, // token
-      PackingListDate: date,
-      Remark: item.Keterangan,
-      SalesOrderNo: pickingSummaryData[0].SoDocNo,
-      SenderAddress: item.AlamatPengirim,
-      Sequence: `${num + index}`,
-      Weight: item.Berat,
-      ExternalApp: 'Mobile-Pack',
-    };
-  });
 
   const paramApiUnotek = completedData.map((item, index) => {
     return {
@@ -86,77 +56,48 @@ export default function PreviewQRCode({navigation, route}) {
         ItemCode: packing.ItemCode,
         ItemName: packing.ItemName,
         PickingListNo: packing.PickingListNo,
-        Qty: packing.Qty.toString(), // Mengubah Qty menjadi string
+        Qty: packing.Qty.toString(),
       })),
-      PackingListDate: date,
+      PackingListDate: formatDate,
       Remark: item.Keterangan,
       SalesOrderNo: pickingSummaryData[0].SoDocNo,
       SenderAddress: item.AlamatPengirim,
       Weight: item.Berat,
-      ExternalApp: 'Mobile-Pack',
     };
   });
 
-  // console.log('dataApiInsert', JSON.stringify(dataApiInsert, null, 2));
-
-  // console.log('dataApiInsert', JSON.stringify(dataApiInsert, null, 2));
-
-  // const submit = async () => {
-  //   try {
-  //     const token = await EncryptedStorage.getItem('token');
-  //     const userToken = JSON.parse(token);
-  //     // console.log(userToken);
-  //     const response = await BaseApi.post('/insert-packing-list', {
-  //       params: {dataApiInsert},
-  //       headers: {Authorization: `bearer ${userToken.accessToken}`},
-  //     });
-  //     console.log('response', response.data);
-  //   } catch (error) {
-  //     if (isAxiosError(error)) {
-  //       console.log('error axios', JSON.stringify(error.response, null, 2));
-  //     }
-  //   }
-  // };
+  // console.log(JSON.stringify(paramApiUnotek, null, 2));
 
   const submit = async () => {
+    setLoadingAPI(true);
     try {
-      const userInfo = await EncryptedStorage.getItem('userLoginInfo');
-      const userLogin = JSON.parse(userInfo);
-
-      const response = await axios.post(
-        'http://apitest.hinodms.co.id/Request.ashx',
+      const token = await EncryptedStorage.getItem('token');
+      const userToken = JSON.parse(token);
+      // console.log(userToken);
+      const response = await BaseApi.post(
+        '/insert-packing-list',
+        paramApiUnotek,
         {
-          data: dataApiInsert,
-          UserInfo: [
-            {
-              LoginID: userLogin.employeeNo,
-              Password: userLogin.password,
-            },
-          ],
-        },
-        {
-          headers: {
-            Id: 'hmsi',
-            Pwd: 'hmsi:hmsipassword123',
-            ProcFlag: 'InsertPackingList',
-            'Content-Type': 'application/json',
-          },
+          headers: {Authorization: `bearer ${userToken.accessToken}`},
         },
       );
-      console.log('response Api Insert', response.data.InsertPackingListResult);
-      const responApiInsert = response.data.InsertPackingListResult;
-      if (responApiInsert.Status !== '200') {
-        throw new Error(responApiInsert.Message);
+      const fetchedData = response.data.InsertPackingListResult;
+      // console.log('response', JSON.stringify(fetchedData, null, 2));
+      if (fetchedData.Status !== '200') {
+        throw new Error(fetchedData.Message);
       }
-      setResponApiInsert(response.data.InsertPackingListResult);
+      setResponApiInsert(fetchedData);
       setModalSubmit(false);
       setModalSukses(true);
+      setLoadingAPI(false);
     } catch (error) {
-      console.log(error);
+      setLoadingAPI(false);
+      console.error(error);
       if (isAxiosError(error)) {
-        console.error('Axios Error:', error.response?.data || error.message);
-      } else {
-        console.error('Error:', error.message);
+        console.error(
+          'error axios',
+          JSON.stringify(error.response.data, null, 2),
+        );
       }
     }
   };
@@ -203,6 +144,7 @@ export default function PreviewQRCode({navigation, route}) {
       <View>
         <ModalKonfirmasi
           actionBtnTitle={'Ya, Lanjut'}
+          loadingAPI={loadingAPI}
           message={
             'Apakah Anda Yakin Ingin Menyimpan Data Ini? Pastikan semua informasi sudah benar dan sesuai'
           }

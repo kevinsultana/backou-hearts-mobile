@@ -21,6 +21,7 @@ export default function DataKonsolidasiItem({
   data,
   onEditGroup,
   onDeleteGroup,
+  onDeleteItem,
 }) {
   const [showMenu, setShowMenu] = useState(null);
   const [selectedGroupIndex, setSelectedGroupIndex] = useState(null);
@@ -103,8 +104,26 @@ export default function DataKonsolidasiItem({
         <View>
           {aggregatedItems.map((aggItem, aggIndex) => (
             <View key={aggIndex} style={styles.itemContainer}>
-              <View>
-                <Text style={styles.itemCode}>{aggItem.ItemCode}</Text>
+              <View style={{flex: 1}}>
+                <View
+                  style={{
+                    flexDirection: 'row',
+                    justifyContent: 'space-between',
+                  }}>
+                  <Text style={styles.itemCode}>{aggItem.ItemCode}</Text>
+                  {!isLocked && (
+                    <TouchableOpacity
+                      onPress={() => onDeleteItem(index, aggIndex)}>
+                      <Text
+                        style={{
+                          color: Globalstyle.redColor,
+                          fontSize: wp(3.5),
+                        }}>
+                        Delete
+                      </Text>
+                    </TouchableOpacity>
+                  )}
+                </View>
                 <Text style={styles.textDesc}>{aggItem.ItemName}</Text>
                 <Text style={styles.textDesc}>{aggItem.Qty} Qty</Text>
               </View>

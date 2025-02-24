@@ -65,7 +65,7 @@ export default function Profile({navigation}) {
         </View>
 
         <View style={{marginTop: wp(5), marginHorizontal: wp(4)}}>
-          <Text style={styles.text12700}>Employee Information</Text>
+          <Text style={styles.text14700}>Employee Information</Text>
           <ProfileInfo
             title1={'Employee No.'}
             desc1={userProfile[0]?.EmployeeNo}
@@ -89,7 +89,7 @@ export default function Profile({navigation}) {
             }
           />
           <Gap height={wp(5)} />
-          <Text style={styles.text12700}>Personal Information</Text>
+          <Text style={styles.text14700}>Personal Information</Text>
           <ProfileInfo
             title1={'Full Name'}
             desc1={userProfile[0]?.ChangeUserName}

@@ -1,5 +1,5 @@
 import {SafeAreaView, StyleSheet, Text, View} from 'react-native';
-import React, {useContext, useState} from 'react';
+import React, {useContext, useEffect, useState} from 'react';
 import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
@@ -14,16 +14,46 @@ import RNFS from 'react-native-fs';
 import {BluetoothTscPrinter} from 'react-native-bluetooth-escpos-printer';
 import LabelPreviewPC from '../../../components/LabelPreviewPC/LabelPreviewPC';
 import {GlobalContext} from '../../../context/GlobalContext';
+import BaseApi from '../../../API/BaseApi';
+import EncryptedStorage from 'react-native-encrypted-storage';
 
 export default function PrintLabelDokumenPC({navigation, route}) {
   const {data, dataItems} = route.params;
-  //   console.log('data  ', JSON.stringify(data, null, 2));
-  //   console.log('dataItems', JSON.stringify(dataItems, null, 2));
+  // console.log('data  ', JSON.stringify(data, null, 2));
+  // console.log('dataItems', JSON.stringify(dataItems[0], null, 2));
 
   const [modalPrinterSelect, setModalPrinterSelect] = useState(false);
-
   const [labelPrint, setLabelPrint] = useState('');
-  // console.log('labelPrint', labelPrint);
+  const [dataTransaction, setDataTransaction] = useState([{}]);
+  const [loading, setLoading] = useState(false);
+
+  const getTransactionName = async () => {
+    setLoading(true);
+    try {
+      const token = await EncryptedStorage.getItem('token');
+      const userToken = JSON.parse(token);
+      const response = await BaseApi.get('/picking-list-register', {
+        params: {
+          picking_list_doc_no: dataItems[0].PickListDocNo,
+        },
+        headers: {
+          Authorization: `Bearer ${userToken.accessToken}`,
+        },
+      });
+
+      const fetchedData =
+        response.data.picking_list_register.GetPickingListRegisterResult;
+      setDataTransaction(fetchedData);
+      setLoading(false);
+    } catch (error) {
+      setLoading(false);
+      console.log('error', error);
+    }
+  };
+
+  useEffect(() => {
+    getTransactionName();
+  }, []);
 
   const handleDataImagePrint = data => {
     setLabelPrint(data); // Simpan data dari child
@@ -87,6 +117,8 @@ export default function PrintLabelDokumenPC({navigation, route}) {
           dataImagePrint={handleDataImagePrint}
           data={data}
           dataItems={dataItems}
+          dataTransaction={dataTransaction}
+          loading={loading}
         />
       </View>
       {privilegePacking.allow_print === false ? null : (
