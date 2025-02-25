@@ -20,7 +20,7 @@ import EncryptedStorage from 'react-native-encrypted-storage';
 export default function PrintLabelDokumenPC({navigation, route}) {
   const {data, dataItems} = route.params;
   // console.log('data  ', JSON.stringify(data, null, 2));
-  // console.log('dataItems', JSON.stringify(dataItems[0], null, 2));
+  // console.log('dataItems', JSON.stringify(dataItems[0].PickListDocNo, null, 2));
 
   const [modalPrinterSelect, setModalPrinterSelect] = useState(false);
   const [labelPrint, setLabelPrint] = useState('');
@@ -35,6 +35,7 @@ export default function PrintLabelDokumenPC({navigation, route}) {
       const response = await BaseApi.get('/picking-list-register', {
         params: {
           picking_list_doc_no: dataItems[0].PickListDocNo,
+          status: '',
         },
         headers: {
           Authorization: `Bearer ${userToken.accessToken}`,
