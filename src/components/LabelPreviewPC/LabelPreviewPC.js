@@ -302,7 +302,11 @@ export default function LabelPreviewPC({
                 <View
                   style={{
                     flexDirection: 'row',
-                    height: item.DeliveryWeight === '0.00' ? wp(7) : wp(14),
+                    height:
+                      item.DeliveryWeight === '0.00' ||
+                      item.DeliveryWeight === '0'
+                        ? wp(7)
+                        : wp(14),
                     width: wp(35),
                   }}>
                   <View
@@ -311,7 +315,8 @@ export default function LabelPreviewPC({
                       marginLeft: wp(3),
                       justifyContent: 'space-between',
                     }}>
-                    {item.DeliveryWeight !== '0.00' && (
+                    {item.DeliveryWeight === '0.00' ||
+                    item.DeliveryWeight === '0' ? null : (
                       <Text style={styles.textDescHeader}>Berat</Text>
                     )}
                     <Text style={styles.textDescHeader}>Total Item</Text>
@@ -323,7 +328,8 @@ export default function LabelPreviewPC({
                       marginLeft: wp(2),
                       justifyContent: 'space-between',
                     }}>
-                    {item.DeliveryWeight !== '0.00' && (
+                    {item.DeliveryWeight === '0.00' ||
+                    item.DeliveryWeight === '0' ? null : (
                       <Text style={styles.textDescDetail}>:</Text>
                     )}
                     <Text style={styles.textDescDetail}>:</Text>
@@ -335,7 +341,8 @@ export default function LabelPreviewPC({
                       marginLeft: wp(2),
                       justifyContent: 'space-between',
                     }}>
-                    {item.DeliveryWeight !== '0.00' && (
+                    {item.DeliveryWeight === '0.00' ||
+                    item.DeliveryWeight === '0' ? null : (
                       <Text style={styles.textDescDetail}>
                         {item.DeliveryWeight} Kg
                       </Text>
