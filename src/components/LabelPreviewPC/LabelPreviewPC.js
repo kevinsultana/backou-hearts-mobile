@@ -114,8 +114,8 @@ export default function LabelPreviewPC({
               <SkeletonLoaderTransactionName />
             ) : (
               <Text style={styles.textDetails}>
-                {dataTransaction[0].TransactionName} -{' '}
-                {dataTransaction[0].CustomerName}
+                {dataTransaction[0]?.TransactionName} -{' '}
+                {dataTransaction[0]?.CustomerName}
               </Text>
             )}
           </View>
@@ -243,7 +243,6 @@ export default function LabelPreviewPC({
                       fontFamily: 'Roboto',
                     }}>
                     {item.CustomerName}
-                    {/* {CustomerName} */}
                   </Text>
                   <Gap marginTop={wp(2)} />
                   <Text
@@ -254,7 +253,6 @@ export default function LabelPreviewPC({
                       fontFamily: 'Roboto',
                     }}>
                     {item.DeliverySenderAddress}
-                    {/* {DlvrAddr} */}
                   </Text>
                 </View>
                 <View
@@ -276,6 +274,9 @@ export default function LabelPreviewPC({
                       value={`https://grading.unotek.co.id/form-code-document/${encodeURIComponent(
                         item.PackListDocNo,
                       )}/${item.CompanyCode}/${item.DealerRepCode}`}
+                      // value={`https://hearts-packing-fe.unotek.co.id/form-code-document/${encodeURIComponent(
+                      //   item.PackListDocNo,
+                      // )}/${item.CompanyCode}/${item.DealerRepCode}`}
                       size={wp(18)}
                       color="black"
                       backgroundColor="white"

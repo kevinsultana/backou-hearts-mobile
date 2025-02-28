@@ -1,6 +1,4 @@
 import {
-  ActivityIndicator,
-  Alert,
   SafeAreaView,
   ScrollView,
   StyleSheet,
@@ -14,16 +12,12 @@ import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
-import APIHeaders from '../../../API/APIHeaders';
-import APIUserInfo from '../../../API/APIUserInfo';
-import APIURL from '../../../API/APIURL';
 import ViewData from '../../../components/ViewData/ViewData';
 import Globalstyle from '../../../style/globalstyle';
 import BottomActionPC from '../../../components/BottomActionPC/BottomActionPC';
 import Gap from '../../../components/Gap';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import Clipboard from '@react-native-clipboard/clipboard';
-import ModalKonfirmasiPengiriman from '../../../components/ModalKonfirmasiPengiriman/ModalKonfirmasiPengiriman';
 import SkeletonLoaderItemPacking from '../../../components/SkeletonLoader/SkeletonLoaderItemPacking';
 import EncryptedStorage from 'react-native-encrypted-storage';
 import BaseApi from '../../../API/BaseApi';

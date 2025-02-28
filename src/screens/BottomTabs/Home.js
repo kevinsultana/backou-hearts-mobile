@@ -1,16 +1,5 @@
-import {
-  DeviceEventEmitter,
-  Image,
-  NativeEventEmitter,
-  PermissionsAndroid,
-  Platform,
-  SafeAreaView,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
-} from 'react-native';
-import React, {useCallback, useContext, useEffect, useState} from 'react';
+import {SafeAreaView, StyleSheet, TouchableOpacity, View} from 'react-native';
+import React, {useCallback, useContext, useState} from 'react';
 import LogoHeader from '../../components/Home/LogoHeader';
 import HeroImage from '../../components/Home/HeroImage';
 import TextHeader from '../../components/Home/TextHeader';
@@ -21,7 +10,7 @@ import {
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
 import EncryptedStorage from 'react-native-encrypted-storage';
-import axios, {isAxiosError} from 'axios';
+import {isAxiosError} from 'axios';
 import {GlobalContext} from '../../context/GlobalContext';
 import BaseApi from '../../API/BaseApi';
 import SkeletonLoaderMenuHome from '../../components/SkeletonLoader/SkeletonLoaderMenuHome';

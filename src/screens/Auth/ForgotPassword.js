@@ -1,16 +1,8 @@
-import {
-  SafeAreaView,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
-  ScrollView,
-} from 'react-native';
+import {SafeAreaView, StyleSheet, Text, View, ScrollView} from 'react-native';
 import React from 'react';
 import LogoApps from '../../components/LogoApps';
 import FormInput from '../../components/FormInput';
 import LoginBtn from '../../components/LoginBtn/LoginBtn';
-import LogoHino from '../../components/LogoHino';
 import Globalstyle from '../../style/globalstyle';
 import {
   widthPercentageToDP as wp,

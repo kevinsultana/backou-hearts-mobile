@@ -1,20 +1,10 @@
-import {
-  ActivityIndicator,
-  SafeAreaView,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-} from 'react-native';
+import {SafeAreaView, ScrollView, StyleSheet, Text, View} from 'react-native';
 import React, {useEffect, useState} from 'react';
 import HeaderBar from '../../../components/HeaderBar/HeaderBar';
 import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
-import APIHeaders from '../../../API/APIHeaders';
-import APIUserInfo from '../../../API/APIUserInfo';
-import APIURL from '../../../API/APIURL';
 import ViewData from '../../../components/ViewData/ViewData';
 import Globalstyle from '../../../style/globalstyle';
 import BottomActionPC from '../../../components/BottomActionPC/BottomActionPC';
@@ -54,24 +44,14 @@ export default function UbahDokumentPacking({navigation, route}) {
   const [expedisi, setExpedisi] = useState([]);
   const getExpedisi = async () => {
     try {
-      const response = await APIURL.post(
-        '/expeditionmaster/list',
-        {
-          CompanyCode: '102041000',
-          ExpeditionCode: '',
-          UserInfo: [
-            {
-              LoginID: '38834',
-              Password: 'password1',
-            },
-          ],
-        },
-        {
-          headers: APIHeaders.APIHeaders.expeditionMaster,
-        },
+      const userToken = await EncryptedStorage.getItem('token');
+      const token = JSON.parse(userToken);
+      const response = await BaseApi.post(
+        '/expedition-master',
+        {},
+        {headers: {Authorization: `Bearer ${token.accessToken}`}},
       );
       const fetchedData = response.data.GetExpeditionMasterResult;
-      // console.log(JSON.stringify(fetchedData, null, 2));
       setExpedisi(fetchedData);
     } catch (error) {
       if (isAxiosError(error)) {
@@ -79,8 +59,6 @@ export default function UbahDokumentPacking({navigation, route}) {
       }
     }
   };
-
-  // console.log(expedisi);
 
   useEffect(() => {
     getPackingListRegister();
@@ -118,10 +96,6 @@ export default function UbahDokumentPacking({navigation, route}) {
   };
 
   const combinedResult = combineData(dataItems);
-
-  // console.log('combinedResult', JSON.stringify(combinedResult, null, 2));
-
-  // console.log('dataItems', JSON.stringify(dataItems, null, 2));
 
   function formatDate(dateString) {
     const months = [
@@ -167,9 +141,6 @@ export default function UbahDokumentPacking({navigation, route}) {
   };
 
   const formattedDateTime = formatTanggal(data.PackListDate);
-  // console.log('formattedDateTime', JSON.stringify(data, null, 2));
-  const historyCreateDate = formatTanggal(data.CreationDatetime);
-  const changeDate = formatTanggal(data.ChangeDatetime);
 
   const [modal, setModal] = useState(false);
 

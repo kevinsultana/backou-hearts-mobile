@@ -9,7 +9,6 @@ import {
 import React, {useEffect, useState} from 'react';
 import LogoApps from '../../components/LogoApps';
 import LoginBtn from '../../components/LoginBtn/LoginBtn';
-import LogoHino from '../../components/LogoHino';
 import VerificationInput from '../../components/VerificationInput/VerificationInput';
 import Globalstyle from '../../style/globalstyle';
 import {

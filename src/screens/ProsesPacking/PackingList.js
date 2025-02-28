@@ -1,4 +1,4 @@
-import {ActivityIndicator, SafeAreaView, StyleSheet, View} from 'react-native';
+import {SafeAreaView, StyleSheet, View} from 'react-native';
 import React, {useCallback, useContext, useEffect, useState} from 'react';
 import HeaderBar from '../../components/HeaderBar/HeaderBar';
 import SearchBar from '../../components/SearchBar/SearchBar';
@@ -13,9 +13,6 @@ import {
 } from 'react-native-responsive-screen';
 import Globalstyle from '../../style/globalstyle';
 import {isAxiosError} from 'axios';
-import APIURL from '../../API/APIURL';
-import APIUserInfo from '../../API/APIUserInfo';
-import APIHeaders from '../../API/APIHeaders';
 import {GlobalContext} from '../../context/GlobalContext';
 import SkeletonLoaderPacking from '../../components/SkeletonLoader/SkeletonLoaderPacking';
 import BaseApi from '../../API/BaseApi';

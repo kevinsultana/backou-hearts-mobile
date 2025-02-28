@@ -1,7 +1,5 @@
 import React, {useContext, useEffect, useState} from 'react';
 import {
-  ActivityIndicator,
-  Alert,
   BackHandler,
   Modal,
   SafeAreaView,
@@ -24,10 +22,6 @@ import IconFilter from '../../components/IconFilter/IconFilter';
 import IconCamera from '../../components/IconCamera/IconCamera';
 import Gap from '../../components/Gap';
 import Globalstyle from '../../style/globalstyle';
-import APIURL from '../../API/APIURL';
-import APIUserInfo from '../../API/APIUserInfo';
-import APIHeaders from '../../API/APIHeaders';
-import {isAxiosError} from 'axios';
 import ModalCamera from '../../components/ModalCamera/ModalCamera';
 import SkeletonLoaderPicking from '../../components/SkeletonLoader/SkeletonLoaderPicking';
 import Toast from 'react-native-toast-message';

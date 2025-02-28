@@ -375,12 +375,16 @@ export default function LabelPreview({
                   </Text>
                   <View style={{marginVertical: wp(2)}}>
                     <QRCode
-                      // value={newPackListDocNo[index]}
                       value={`https://grading.unotek.co.id/form-code-document/${encodeURIComponent(
                         newPackListDocNo[index],
                       )}/${userProfile[0]?.CompanyCode}/${
                         userProfile[0].CostCenter
                       }`}
+                      // value={`https://hearts-packing-fe.unotek.co.id/form-code-document/${encodeURIComponent(
+                      //   newPackListDocNo[index],
+                      // )}/${userProfile[0]?.CompanyCode}/${
+                      //   userProfile[0].CostCenter
+                      // }`}
                       size={wp(18)}
                       color="black"
                       backgroundColor="white"

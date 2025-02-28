@@ -16,12 +16,12 @@ import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
-import APIURL from '../../API/APIURL';
-import APIHeaders from '../../API/APIHeaders';
-import {isAxiosError} from 'axios';
 import {GlobalContext} from '../../context/GlobalContext';
 import Toast from 'react-native-toast-message';
 import DateTimePickerModal from 'react-native-modal-datetime-picker';
+import BaseApi from '../../API/BaseApi';
+import EncryptedStorage from 'react-native-encrypted-storage';
+import {isAxiosError} from 'axios';
 
 export default function DataPacking({
   dataPackingItem,
@@ -126,21 +126,12 @@ export default function DataPacking({
 
   const getExpedisi = async () => {
     try {
-      const response = await APIURL.post(
-        '/expeditionmaster/list',
-        {
-          CompanyCode: '102041000',
-          ExpeditionCode: '',
-          UserInfo: [
-            {
-              LoginID: '38834',
-              Password: 'password1',
-            },
-          ],
-        },
-        {
-          headers: APIHeaders.APIHeaders.expeditionMaster,
-        },
+      const userToken = await EncryptedStorage.getItem('token');
+      const token = JSON.parse(userToken);
+      const response = await BaseApi.post(
+        '/expedition-master',
+        {},
+        {headers: {Authorization: `Bearer ${token.accessToken}`}},
       );
       const fetchedData = response.data.GetExpeditionMasterResult;
       setExpedisi(fetchedData);

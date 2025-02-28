@@ -1,8 +1,5 @@
 import {createNativeStackNavigator} from '@react-navigation/native-stack';
-import {
-  createBottomTabNavigator,
-  SceneStyleInterpolators,
-} from '@react-navigation/bottom-tabs';
+import {createBottomTabNavigator} from '@react-navigation/bottom-tabs';
 
 import PackingList from '../screens/ProsesPacking/PackingList';
 import PickingList from '../screens/ProsesPacking/PickingList';

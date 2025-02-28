@@ -1,6 +1,5 @@
-import {Button, SafeAreaView, StyleSheet, View} from 'react-native';
+import {SafeAreaView, StyleSheet} from 'react-native';
 import React from 'react';
-import Background from '../../components/Background';
 import SkeletonLoaderSplashScreen from '../../components/SkeletonLoader/SkeletonLoaderSplashScreen';
 
 export default function SplashScreen({navigation}) {

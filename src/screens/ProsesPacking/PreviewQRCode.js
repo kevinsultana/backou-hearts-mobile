@@ -1,5 +1,5 @@
-import {ActivityIndicator, SafeAreaView, StyleSheet, View} from 'react-native';
-import React, {useContext, useEffect, useState} from 'react';
+import {SafeAreaView, StyleSheet, View} from 'react-native';
+import React, {useContext, useState} from 'react';
 import HeaderBar from '../../components/HeaderBar/HeaderBar';
 import PackingStats from '../../components/PackingStats/PackingStats';
 import BottomAction from '../../components/BottomAction/BottomAction';
@@ -8,9 +8,7 @@ import {widthPercentageToDP as wp} from 'react-native-responsive-screen';
 import Globalstyle from '../../style/globalstyle';
 import ModalKonfirmasi from '../../components/ModalKonfirmasi/ModalKonfirmasi';
 import ModalKonfirmasiSukses from '../../components/ModalKonfirmasiSukses/ModalKonfirmasiSukses';
-import APIURL from '../../API/APIURL';
-import APIUserInfo from '../../API/APIUserInfo';
-import axios, {isAxiosError} from 'axios';
+import {isAxiosError} from 'axios';
 import {GlobalContext} from '../../context/GlobalContext';
 import SkeletonLoaderLabelPacking from '../../components/SkeletonLoader/SkeletonLoaderLabelPacking';
 import EncryptedStorage from 'react-native-encrypted-storage';

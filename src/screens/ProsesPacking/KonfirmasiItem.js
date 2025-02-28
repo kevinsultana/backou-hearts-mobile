@@ -1,10 +1,8 @@
 import {
-  ActivityIndicator,
   KeyboardAvoidingView,
   Platform,
   SafeAreaView,
   StyleSheet,
-  Text,
   View,
 } from 'react-native';
 import React, {useEffect, useState} from 'react';
@@ -12,7 +10,6 @@ import HeaderBar from '../../components/HeaderBar/HeaderBar';
 import PackingStats from '../../components/PackingStats/PackingStats';
 import SearchBar from '../../components/SearchBar/SearchBar';
 import ModalFilter from '../../components/ModalFilter/ModalFilter';
-import IconFilter from '../../components/IconFilter/IconFilter';
 import Gap from '../../components/Gap';
 import DataKonfirmasiItem from '../../components/DataKonfirmasiItem/DataKonfirmasiItem';
 import {
@@ -21,9 +18,6 @@ import {
 } from 'react-native-responsive-screen';
 import BottomAction from '../../components/BottomAction/BottomAction';
 import ModalKonfirmasi from '../../components/ModalKonfirmasi/ModalKonfirmasi';
-import APIURL from '../../API/APIURL';
-import APIUserInfo from '../../API/APIUserInfo';
-import Globalstyle from '../../style/globalstyle';
 import {isAxiosError} from 'axios';
 import SkeletonLoaderConfirmItem from '../../components/SkeletonLoader/SkeletonLoaderConfirmItem';
 import BaseApi from '../../API/BaseApi';

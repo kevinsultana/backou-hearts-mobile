@@ -4,7 +4,6 @@ import {
   StyleSheet,
   Text,
   View,
-  Button,
   ScrollView,
   TouchableOpacity,
   Alert,
@@ -15,10 +14,10 @@ import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import FormInputPacking from '../FormInputPacking/FormInputPacking';
 import Globalstyle from '../../style/globalstyle';
 import {Dropdown} from 'react-native-element-dropdown';
-import APIURL from '../../API/APIURL';
-import APIHeaders from '../../API/APIHeaders';
 import Gap from '../Gap';
-import Toast from 'react-native-toast-message';
+import EncryptedStorage from 'react-native-encrypted-storage';
+import {isAxiosError} from 'axios';
+import BaseApi from '../../API/BaseApi';
 
 export default function ModalEditData({visible, onRequestClose, data, onSave}) {
   const [localData, setLocalData] = useState(data); // State untuk menyimpan data sementara
@@ -28,38 +27,59 @@ export default function ModalEditData({visible, onRequestClose, data, onSave}) {
   // console.log(JSON.stringify(localData, null, 2));
 
   useEffect(() => {
-    setLocalData(data); // Reset local data saat data berubah
-    getExpedisi();
-  }, [data]);
-
-  useEffect(() => {
     validateForm(); // Jalankan validasi setiap kali `localData` berubah
   }, [localData]);
 
+  // const getExpedisi = async () => {
+  //   try {
+  //     const response = await APIURL.post(
+  //       '/expeditionmaster/list',
+  //       {
+  //         CompanyCode: '102041000',
+  //         ExpeditionCode: '',
+  //         UserInfo: [
+  //           {
+  //             LoginID: '38834',
+  //             Password: 'password1',
+  //           },
+  //         ],
+  //       },
+  //       {
+  //         headers: APIHeaders.APIHeaders.expeditionMaster,
+  //       },
+  //     );
+  //     const fetchedData = response.data.GetExpeditionMasterResult;
+  //     setExpedisi(fetchedData);
+  //   } catch (error) {
+  //     console.log(error);
+  //   }
+  // };
+
   const getExpedisi = async () => {
     try {
-      const response = await APIURL.post(
-        '/expeditionmaster/list',
-        {
-          CompanyCode: '102041000',
-          ExpeditionCode: '',
-          UserInfo: [
-            {
-              LoginID: '38834',
-              Password: 'password1',
-            },
-          ],
-        },
-        {
-          headers: APIHeaders.APIHeaders.expeditionMaster,
-        },
+      const userToken = await EncryptedStorage.getItem('token');
+      const token = JSON.parse(userToken);
+      const response = await BaseApi.post(
+        '/expedition-master',
+        {},
+        {headers: {Authorization: `Bearer ${token.accessToken}`}},
       );
       const fetchedData = response.data.GetExpeditionMasterResult;
       setExpedisi(fetchedData);
     } catch (error) {
-      console.log(error);
+      if (isAxiosError(error)) {
+        console.log(error.response.data);
+      }
     }
   };
+
+  useEffect(() => {
+    getExpedisi();
+  }, []);
+
+  useEffect(() => {
+    setLocalData(data); // Reset local data saat data berubah
+  }, [data]);
 
   const metodePengiriman = [
     {label: 'Delivery', value: 'Delivery'},
