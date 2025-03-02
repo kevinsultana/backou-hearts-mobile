@@ -1,6 +1,6 @@
 import {SafeAreaView} from 'react-native';
 import React from 'react';
-import SkeletonLoaderSplashScreen from '../../components/SkeletonLoader/SkeletonLoaderSplashScreen';
+import SkeletonLoaderSplashScreen from '../../components/Auth/SkeletonLoaderSplashScreen';
 import Globalstyle from '../../style/globalstyle';
 
 export default function SplashScreen({navigation}) {

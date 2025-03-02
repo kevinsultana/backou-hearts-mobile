@@ -11,7 +11,7 @@ import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
-import Globalstyle from '../style/globalstyle';
+import Globalstyle from '../../style/globalstyle';
 
 export default function FormInput({
   value,

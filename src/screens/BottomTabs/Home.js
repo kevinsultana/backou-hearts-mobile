@@ -6,20 +6,21 @@ import {
   View,
 } from 'react-native';
 import React, {useCallback, useContext, useState} from 'react';
-import LogoHeader from '../../components/Home/LogoHeader';
-import HeroImage from '../../components/Home/HeroImage';
-import MenuNavigation from '../../components/Home/MenuNavigation';
-import Globalstyle from '../../style/globalstyle';
 import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
 import EncryptedStorage from 'react-native-encrypted-storage';
 import {isAxiosError} from 'axios';
-import {GlobalContext} from '../../context/GlobalContext';
-import BaseApi from '../../API/BaseApi';
-import SkeletonLoaderMenuHome from '../../components/SkeletonLoader/SkeletonLoaderMenuHome';
 import {useFocusEffect} from '@react-navigation/native';
+
+import BaseApi from '../../API/BaseApi';
+import LogoHeader from '../../components/BottomTabsNav/Home/LogoHeader';
+import HeroImage from '../../components/BottomTabsNav/Home/HeroImage';
+import MenuNavigation from '../../components/BottomTabsNav/Home/MenuNavigation';
+import SkeletonLoaderMenuHome from '../../components/BottomTabsNav/Home/SkeletonLoaderMenuHome';
+import Globalstyle from '../../style/globalstyle';
+import {GlobalContext} from '../../context/GlobalContext';
 
 export default function Home({navigation}) {
   const [isLoading, setIsLoading] = useState(false);

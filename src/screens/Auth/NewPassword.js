@@ -10,10 +10,10 @@ import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
-import LogoApps from '../../components/LogoApps';
-import FormInput from '../../components/FormInput';
-import LoginBtn from '../../components/LoginBtn/LoginBtn';
-import BottomLogo from '../../components/BottomLogo/BottomLogo';
+import LogoApps from '../../components/Auth/LogoApps';
+import FormInput from '../../components/Auth/FormInput';
+import LoginBtn from '../../components/Auth/LoginBtn';
+import BottomLogo from '../../components/Auth/BottomLogo';
 import Gap from '../../components/Gap';
 import Toast from 'react-native-toast-message';
 

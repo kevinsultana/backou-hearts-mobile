@@ -9,7 +9,7 @@ export default function LogoHino() {
   return (
     <View>
       <Image
-        source={require('../assets/LogoHino.png')}
+        source={require('../../assets/LogoHino.png')}
         style={{
           width: widthPercentageToDP(8),
           height: widthPercentageToDP(8),

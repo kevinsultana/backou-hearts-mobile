@@ -4,14 +4,14 @@ import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
-import SkeletonLoaderName from '../SkeletonLoader/SkeletonLoaderName';
-import Globalstyle from '../../style/globalstyle';
+import SkeletonLoaderName from '../Home/SkeletonLoaderName';
+import Globalstyle from '../../../style/globalstyle';
 
 export default function LogoHeader({userProfile, isLoading}) {
   return (
     <View style={styles.container}>
       <Image
-        source={require('../../assets/LogoHino.png')}
+        source={require('../../../assets/LogoHino.png')}
         style={styles.image}
       />
       <View

@@ -1,6 +1,6 @@
 import {StyleSheet, Text, View} from 'react-native';
 import React from 'react';
-import LogoHino from '../LogoHino';
+import LogoHino from './LogoHino';
 import Globalstyle from '../../style/globalstyle';
 import {
   heightPercentageToDP as hp,

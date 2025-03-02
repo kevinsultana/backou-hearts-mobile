@@ -1,8 +1,8 @@
 import {StyleSheet, Text, View} from 'react-native';
 import React from 'react';
 import {widthPercentageToDP as wp} from 'react-native-responsive-screen';
-import Gap from '../Gap';
-import Globalstyle from '../../style/globalstyle';
+import Gap from '../../Gap';
+import Globalstyle from '../../../style/globalstyle';
 
 export default function ProfileInfo({title1, title2, desc1, desc2}) {
   return (

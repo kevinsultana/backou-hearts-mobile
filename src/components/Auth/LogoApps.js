@@ -9,7 +9,7 @@ export default function LogoApps() {
   return (
     <View>
       <Image
-        source={require('../assets/LogoHearts.png')}
+        source={require('../../assets/LogoHearts.png')}
         style={styles.Image}
       />
     </View>

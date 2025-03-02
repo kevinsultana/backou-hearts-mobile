@@ -10,11 +10,11 @@ import React, {useContext, useState} from 'react';
 import {widthPercentageToDP as wp} from 'react-native-responsive-screen';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import Globalstyle from '../../style/globalstyle';
-import ProfileInfo from '../../components/ProfileInfo/ProfileInfo';
+import ProfileInfo from '../../components/BottomTabsNav/Profile/ProfileInfo';
 import {GlobalContext} from '../../context/GlobalContext';
 import Gap from '../../components/Gap';
-import ModalKonfirmasi from '../../components/ModalKonfirmasi/ModalKonfirmasi';
 import EncryptedStorage from 'react-native-encrypted-storage';
+import ModalKonfirmasi from '../../components/BottomTabsNav/Profile/ModalKonfirmasi';
 
 export default function Profile({navigation}) {
   const {userProfile, setUserProfile} = useContext(GlobalContext);

@@ -7,15 +7,15 @@ import {
   View,
 } from 'react-native';
 import React, {useEffect, useState} from 'react';
-import LogoApps from '../../components/LogoApps';
-import LoginBtn from '../../components/LoginBtn/LoginBtn';
-import VerificationInput from '../../components/VerificationInput/VerificationInput';
+import LogoApps from '../../components/Auth/LogoApps';
+import LoginBtn from '../../components/Auth/LoginBtn';
+import VerificationInput from '../../components/Auth/VerificationInput';
 import Globalstyle from '../../style/globalstyle';
 import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
-import BottomLogo from '../../components/BottomLogo/BottomLogo';
+import BottomLogo from '../../components/Auth/BottomLogo';
 import Gap from '../../components/Gap';
 
 export default function VerificationCode({navigation}) {

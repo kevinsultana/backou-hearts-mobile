@@ -1,14 +1,14 @@
 import {SafeAreaView, StyleSheet, Text, View, ScrollView} from 'react-native';
 import React from 'react';
-import LogoApps from '../../components/LogoApps';
-import FormInput from '../../components/FormInput';
-import LoginBtn from '../../components/LoginBtn/LoginBtn';
+import LogoApps from '../../components/Auth/LogoApps';
+import FormInput from '../../components/Auth/FormInput';
+import LoginBtn from '../../components/Auth/LoginBtn';
 import Globalstyle from '../../style/globalstyle';
 import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
-import BottomLogo from '../../components/BottomLogo/BottomLogo';
+import BottomLogo from '../../components/Auth/BottomLogo';
 
 export default function ForgotPassword({navigation}) {
   return (

@@ -8,12 +8,12 @@ import {
   View,
 } from 'react-native';
 import React, {useEffect, useState} from 'react';
-import LogoApps from '../../components/LogoApps';
-import FormInput from '../../components/FormInput';
+import LogoApps from '../../components/Auth/LogoApps';
+import FormInput from '../../components/Auth/FormInput';
 import Gap from '../../components/Gap';
-import LoginBtn from '../../components/LoginBtn/LoginBtn';
+import LoginBtn from '../../components/Auth/LoginBtn';
 import Globalstyle from '../../style/globalstyle';
-import BottomLogo from '../../components/BottomLogo/BottomLogo';
+import BottomLogo from '../../components/Auth/BottomLogo';
 import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
