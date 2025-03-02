@@ -10,15 +10,16 @@ export default function LogoApps() {
     <View>
       <Image
         source={require('../assets/LogoHearts.png')}
-        style={{
-          width: wp(30),
-          height: hp(15),
-          resizeMode: 'contain',
-          // marginVertical: 30,
-        }}
+        style={styles.Image}
       />
     </View>
   );
 }
 
-const styles = StyleSheet.create({});
+const styles = StyleSheet.create({
+  Image: {
+    width: wp(30),
+    height: hp(15),
+    resizeMode: 'contain',
+  },
+});

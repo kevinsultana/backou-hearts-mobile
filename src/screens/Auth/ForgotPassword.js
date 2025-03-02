@@ -12,33 +12,26 @@ import BottomLogo from '../../components/BottomLogo/BottomLogo';
 
 export default function ForgotPassword({navigation}) {
   return (
-    <SafeAreaView style={{flex: 1, backgroundColor: 'white'}}>
+    <SafeAreaView style={Globalstyle.safeAreaViewBackground}>
       <ScrollView showsVerticalScrollIndicator={false}>
         {/* Logo */}
-        <View
-          style={{
-            paddingBottom: hp(3.5),
-            paddingTop: hp(11),
-            alignItems: 'center',
-          }}>
+        <View style={styles.viewLogo}>
           <LogoApps />
         </View>
 
         {/* text */}
-        <Text
-          style={{
-            fontSize: wp(3),
-            fontWeight: '400',
-            fontFamily: 'Roboto',
-            color: Globalstyle.greyColor,
-            marginHorizontal: wp(6),
-            textAlign: 'center',
-          }}>
-          Masukan Alamat Email Yang Sudah Terdaftar Untuk Mendapatkan Kode OTP
-        </Text>
+        <View style={styles.viewHeaderText}>
+          <Text
+            style={[
+              Globalstyle.text12400,
+              {textAlign: 'center', color: Globalstyle.greyColor},
+            ]}>
+            Masukan Alamat Email Yang Sudah Terdaftar Untuk Mendapatkan Kode OTP
+          </Text>
+        </View>
 
         {/* form Input Email Forgot */}
-        <View style={{marginHorizontal: wp(4), marginTop: hp(3.5)}}>
+        <View style={styles.FormInput}>
           <FormInput
             title={'Email'}
             password={false}
@@ -47,7 +40,7 @@ export default function ForgotPassword({navigation}) {
         </View>
 
         {/* Login Btn */}
-        <View style={{alignItems: 'center', marginTop: hp(17.5)}}>
+        <View style={styles.viewBtn}>
           <LoginBtn
             title={'Kirim'}
             onPress={() => {
@@ -57,7 +50,7 @@ export default function ForgotPassword({navigation}) {
         </View>
 
         {/* logo Bottom */}
-        <View style={{alignItems: 'center', marginTop: hp(19)}}>
+        <View style={styles.viewLogoBottom}>
           <BottomLogo />
         </View>
       </ScrollView>
@@ -65,4 +58,25 @@ export default function ForgotPassword({navigation}) {
   );
 }
 
-const styles = StyleSheet.create({});
+const styles = StyleSheet.create({
+  viewLogoBottom: {
+    alignItems: 'center',
+    marginTop: hp(19),
+  },
+  viewBtn: {
+    alignItems: 'center',
+    marginTop: hp(17.5),
+  },
+  FormInput: {
+    marginHorizontal: wp(4),
+    marginTop: hp(3.5),
+  },
+  viewHeaderText: {
+    marginHorizontal: wp(6),
+  },
+  viewLogo: {
+    paddingBottom: hp(3.5),
+    paddingTop: hp(11),
+    alignItems: 'center',
+  },
+});

@@ -19,12 +19,9 @@ import EncryptedStorage from 'react-native-encrypted-storage';
 export default function Profile({navigation}) {
   const {userProfile, setUserProfile} = useContext(GlobalContext);
 
-  // console.log('userProfile', JSON.stringify(userProfile, null, 2));
-
   const logout = async () => {
     try {
       await EncryptedStorage.removeItem('token');
-      await EncryptedStorage.removeItem('userLoginInfo');
       navigation.reset({
         index: 0,
         routes: [{name: 'Login'}], // Mengatur ulang ke layar Login
@@ -38,34 +35,28 @@ export default function Profile({navigation}) {
   const [modalLogout, setModalLogout] = useState(false);
 
   return (
-    <SafeAreaView style={{flex: 1, backgroundColor: 'white'}}>
-      <ScrollView>
+    <SafeAreaView style={Globalstyle.safeAreaViewBackground}>
+      <ScrollView showsVerticalScrollIndicator={false}>
+        {/* Header & img */}
         <View style={{marginTop: wp(2), marginHorizontal: wp(4)}}>
-          <Text style={styles.text14700}>Account</Text>
+          <Text style={[Globalstyle.text14700, styles.textBlack]}>Account</Text>
           <View style={{marginTop: wp(2)}} />
-          <Text style={styles.text12400}>Personal Information</Text>
+          <Text style={[Globalstyle.text12400, styles.textBlack]}>
+            Personal Information
+          </Text>
         </View>
 
-        <View
-          style={{
-            justifyContent: 'center',
-            alignItems: 'center',
-            marginTop: wp(4),
-          }}>
-          <View
-            style={{
-              justifyContent: 'center',
-              alignItems: 'center',
-              backgroundColor: Globalstyle.lightGreyColor,
-              borderRadius: wp(20),
-              padding: wp(2),
-            }}>
+        <View style={styles.profileContainer}>
+          <View style={styles.profileImg}>
             <Icon name="account" size={wp(20)} />
           </View>
         </View>
 
-        <View style={{marginTop: wp(5), marginHorizontal: wp(4)}}>
-          <Text style={styles.text14700}>Employee Information</Text>
+        {/* Profile Info */}
+        <View style={styles.profileInfo}>
+          <Text style={[Globalstyle.text14700, styles.textBlack]}>
+            Employee Information
+          </Text>
           <ProfileInfo
             title1={'Employee No.'}
             desc1={userProfile[0]?.EmployeeNo}
@@ -89,7 +80,9 @@ export default function Profile({navigation}) {
             }
           />
           <Gap height={wp(5)} />
-          <Text style={styles.text14700}>Personal Information</Text>
+          <Text style={[Globalstyle.text14700, styles.textBlack]}>
+            Personal Information
+          </Text>
           <ProfileInfo
             title1={'Full Name'}
             desc1={userProfile[0]?.ChangeUserName}
@@ -147,23 +140,21 @@ export default function Profile({navigation}) {
             desc2={userProfile[0]?.NoOfChildren}
           />
         </View>
+
         <Gap height={wp(10)} />
+
+        {/* Logout */}
         <TouchableOpacity
           onPress={() => setModalLogout(true)}
-          style={{marginHorizontal: wp(4)}}>
-          <View
-            style={{
-              alignItems: 'center',
-              borderWidth: 1,
-              borderColor: 'red',
-              borderRadius: wp(2),
-              paddingVertical: wp(3),
-            }}>
-            <Text style={styles.text14400}>Logout</Text>
+          style={styles.logoutContainer}>
+          <View style={styles.logoutBtn}>
+            <Text style={[Globalstyle.text14400, styles.textRed]}>Logout</Text>
           </View>
         </TouchableOpacity>
         <Gap height={wp(6)} />
       </ScrollView>
+
+      {/* modal logout */}
       <ModalKonfirmasi
         visible={modalLogout}
         onPressVisible={() => setModalLogout(false)}
@@ -176,28 +167,36 @@ export default function Profile({navigation}) {
 }
 
 const styles = StyleSheet.create({
-  text14400: {
-    ontSize: wp(3),
-    fontWeight: '400',
-    fontFamily: 'Roboto',
-    color: 'red',
+  logoutBtn: {
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: Globalstyle.redColor,
+    borderRadius: wp(2),
+    paddingVertical: wp(3),
   },
-  text12700: {
-    fontSize: wp(3),
-    fontWeight: '700',
-    fontFamily: 'Roboto',
-    color: 'black',
+  logoutContainer: {
+    marginHorizontal: wp(4),
   },
-  text12400: {
-    fontSize: wp(3),
-    fontWeight: '400',
-    fontFamily: 'Roboto',
-    color: 'black',
+  profileInfo: {
+    marginTop: wp(5),
+    marginHorizontal: wp(4),
   },
-  text14700: {
-    fontSize: wp(3.5),
-    fontWeight: '700',
-    fontFamily: 'Roboto',
-    color: 'black',
+  profileImg: {
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: Globalstyle.lightGreyColor,
+    borderRadius: wp(20),
+    padding: wp(2),
+  },
+  profileContainer: {
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginTop: wp(4),
+  },
+  textRed: {
+    color: Globalstyle.redColor,
+  },
+  textBlack: {
+    color: Globalstyle.blackColor,
   },
 });

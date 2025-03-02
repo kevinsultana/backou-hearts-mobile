@@ -5,39 +5,25 @@ import {
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
 import SkeletonLoaderName from '../SkeletonLoader/SkeletonLoaderName';
+import Globalstyle from '../../style/globalstyle';
 
 export default function LogoHeader({userProfile, isLoading}) {
-  // console.log('userProfile', userProfile);
   return (
-    <View style={{flexDirection: 'row'}}>
+    <View style={styles.container}>
       <Image
         source={require('../../assets/LogoHino.png')}
-        style={{width: wp(10), height: hp(5), resizeMode: 'contain'}}
+        style={styles.image}
       />
       <View
         style={{
           marginLeft: wp(3),
           justifyContent: 'center',
         }}>
-        <Text
-          style={{
-            fontSize: hp(1.5),
-            color: 'black',
-            fontFamily: 'Roboto',
-            fontWeight: '400',
-          }}>
-          Welcome,
-        </Text>
+        <Text style={[Globalstyle.text12400, styles.textBlack]}>Welcome,</Text>
         {isLoading ? (
           <SkeletonLoaderName />
         ) : (
-          <Text
-            style={{
-              fontSize: hp(2),
-              color: 'black',
-              fontFamily: 'Roboto',
-              fontWeight: '700',
-            }}>
+          <Text style={[Globalstyle.text16700, styles.textBlack]}>
             {userProfile ? userProfile[0]?.EmployeeName : ''}
           </Text>
         )}
@@ -46,4 +32,16 @@ export default function LogoHeader({userProfile, isLoading}) {
   );
 }
 
-const styles = StyleSheet.create({});
+const styles = StyleSheet.create({
+  textBlack: {
+    color: Globalstyle.blackColor,
+  },
+  image: {
+    width: wp(10),
+    height: hp(5),
+    resizeMode: 'contain',
+  },
+  container: {
+    flexDirection: 'row',
+  },
+});

@@ -9,31 +9,29 @@ import {
 
 export default function HeaderBar({onPress, title}) {
   return (
-    <View
-      style={{
-        height: hp(7),
-        backgroundColor: Globalstyle.redColor,
-        flexDirection: 'row',
-        alignItems: 'center',
-        paddingHorizontal: wp(4),
-      }}>
+    <View style={styles.container}>
       <TouchableOpacity
         onPress={onPress}
         style={{backgroundColor: Globalstyle.redColor}}>
-        <Icon name="arrow-left" size={hp(3)} color="white" />
+        <Icon name="arrow-left" size={hp(3)} color={Globalstyle.whiteColor} />
       </TouchableOpacity>
-      <Text
-        style={{
-          color: 'white',
-          fontSize: hp(2),
-          fontFamily: 'Roboto',
-          fontWeight: '700',
-          marginLeft: wp(3),
-        }}>
+      <Text style={[styles.textTitle, Globalstyle.text16700]}>
         {title ? title : 'Packing Process'}
       </Text>
     </View>
   );
 }
 
-const styles = StyleSheet.create({});
+const styles = StyleSheet.create({
+  textTitle: {
+    color: Globalstyle.whiteColor,
+    marginLeft: wp(3),
+  },
+  container: {
+    height: hp(7),
+    backgroundColor: Globalstyle.redColor,
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: wp(4),
+  },
+});

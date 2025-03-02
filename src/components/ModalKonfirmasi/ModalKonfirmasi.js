@@ -7,12 +7,9 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import React, {useState} from 'react';
+import React from 'react';
 import Globalstyle from '../../style/globalstyle';
-import {
-  widthPercentageToDP as wp,
-  heightPercentageToDP as hp,
-} from 'react-native-responsive-screen';
+import {widthPercentageToDP as wp} from 'react-native-responsive-screen';
 
 export default function ModalKonfirmasi({
   visible,
@@ -30,57 +27,18 @@ export default function ModalKonfirmasi({
       onRequestClose={onPressVisible}>
       <Pressable style={styles.modalBackdrop} />
       <View style={styles.modalContainer}>
-        <View
-          style={{
-            backgroundColor: 'white',
-            marginHorizontal: wp(10),
-            borderRadius: wp(2),
-          }}>
-          <View
-            style={{
-              marginTop: wp(5),
-              marginHorizontal: wp(4),
-              marginBottom: wp(6),
-            }}>
-            <Text
-              style={{
-                marginBottom: wp(6),
-                marginHorizontal: wp(4),
-                textAlign: 'center',
-                fontSize: wp(4),
-                fontWeight: '700',
-                fontFamily: 'Roboto',
-                color: 'black',
-              }}>
+        <View style={styles.modalBackground}>
+          <View style={styles.modalTitle}>
+            <Text style={[Globalstyle.text16700, styles.textTitle]}>
               Konfirmasi
             </Text>
-            <Text
-              style={{
-                marginHorizontal: wp(4),
-                textAlign: 'center',
-                fontSize: wp(3.5),
-                fontWeight: '400',
-                fontFamily: 'Roboto',
-                color: 'black',
-              }}>
+            <Text style={[Globalstyle.text14400, styles.textMessage]}>
               {message}
             </Text>
           </View>
-          <View
-            style={{
-              flexDirection: 'row',
-              justifyContent: 'space-between',
-              marginHorizontal: wp(10),
-              marginBottom: wp(5),
-            }}>
+          <View style={styles.containerActionBtn}>
             <TouchableOpacity onPress={onPressVisible} style={styles.btnNo}>
-              <Text
-                style={{
-                  fontSize: wp(3),
-                  fontWeight: '400',
-                  color: 'black',
-                  fontFamily: 'Roboto',
-                }}>
+              <Text style={[Globalstyle.text12400, styles.textBlack]}>
                 Tidak
               </Text>
             </TouchableOpacity>
@@ -92,13 +50,7 @@ export default function ModalKonfirmasi({
                   style={{paddingHorizontal: wp(4)}}
                 />
               ) : (
-                <Text
-                  style={{
-                    fontSize: wp(3),
-                    fontWeight: '400',
-                    color: 'white',
-                    fontFamily: 'Roboto',
-                  }}>
+                <Text style={[Globalstyle.text12400, styles.textWhite]}>
                   {actionBtnTitle}
                 </Text>
               )}
@@ -111,6 +63,39 @@ export default function ModalKonfirmasi({
 }
 
 const styles = StyleSheet.create({
+  textWhite: {
+    color: Globalstyle.whiteColor,
+  },
+  textBlack: {
+    color: Globalstyle.blackColor,
+  },
+  containerActionBtn: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginHorizontal: wp(10),
+    marginBottom: wp(5),
+  },
+  textMessage: {
+    marginHorizontal: wp(4),
+    textAlign: 'center',
+    color: Globalstyle.blackColor,
+  },
+  textTitle: {
+    marginBottom: wp(6),
+    marginHorizontal: wp(4),
+    textAlign: 'center',
+    color: Globalstyle.blackColor,
+  },
+  modalTitle: {
+    marginTop: wp(5),
+    marginHorizontal: wp(4),
+    marginBottom: wp(6),
+  },
+  modalBackground: {
+    backgroundColor: Globalstyle.whiteColor,
+    marginHorizontal: wp(10),
+    borderRadius: wp(2),
+  },
   btnYes: {
     paddingVertical: wp(3),
     borderRadius: wp(2),
@@ -132,6 +117,6 @@ const styles = StyleSheet.create({
     width: '100%',
     height: '100%',
     position: 'absolute',
-    backgroundColor: '#00000066',
+    backgroundColor: Globalstyle.backdropColor,
   },
 });

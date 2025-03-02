@@ -1,6 +1,7 @@
-import {SafeAreaView, StyleSheet} from 'react-native';
+import {SafeAreaView} from 'react-native';
 import React from 'react';
 import SkeletonLoaderSplashScreen from '../../components/SkeletonLoader/SkeletonLoaderSplashScreen';
+import Globalstyle from '../../style/globalstyle';
 
 export default function SplashScreen({navigation}) {
   setTimeout(() => {
@@ -8,17 +9,8 @@ export default function SplashScreen({navigation}) {
   }, 3000);
 
   return (
-    <SafeAreaView style={{backgroundColor: 'white', flex: 1}}>
-      {/* <Background /> */}
-      {/* <Button
-        title="tes"s
-        onPress={() => {
-          navigation.navigate('Login');
-          }}
-          /> */}
+    <SafeAreaView style={Globalstyle.safeAreaViewBackground}>
       <SkeletonLoaderSplashScreen />
     </SafeAreaView>
   );
 }
-
-const styles = StyleSheet.create({});

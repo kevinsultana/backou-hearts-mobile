@@ -10,7 +10,7 @@ export default function LoginBtn({title, onPress, disabled}) {
   return (
     <TouchableOpacity disabled={disabled} onPress={onPress}>
       <View style={styles.btnLogin}>
-        <Text style={styles.textBtn}>{title}</Text>
+        <Text style={[Globalstyle.text16700, {color: 'white'}]}>{title}</Text>
       </View>
     </TouchableOpacity>
   );
@@ -24,11 +24,5 @@ const styles = StyleSheet.create({
     borderRadius: hp(1.5),
     justifyContent: 'center',
     alignItems: 'center',
-  },
-  textBtn: {
-    color: 'white',
-    fontSize: hp(2),
-    fontWeight: '700',
-    fontFamily: 'Roboto',
   },
 });

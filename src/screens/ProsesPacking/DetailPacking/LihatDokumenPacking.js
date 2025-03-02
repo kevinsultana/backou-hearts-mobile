@@ -22,6 +22,8 @@ import SkeletonLoaderItemPacking from '../../../components/SkeletonLoader/Skelet
 import EncryptedStorage from 'react-native-encrypted-storage';
 import BaseApi from '../../../API/BaseApi';
 import Toast from 'react-native-toast-message';
+import ItemPacking from '../../../components/ItemPacking/ItemPacking';
+import Riwayat from '../../../components/Riwayat/Riwayat';
 
 export default function LihatDokumenPacking({navigation, route}) {
   const {data} = route.params || [];
@@ -88,10 +90,6 @@ export default function LihatDokumenPacking({navigation, route}) {
 
   const combinedResult = combineData(dataItems);
 
-  // console.log('combinedResult', JSON.stringify(combinedResult, null, 2));
-
-  // console.log('data', JSON.stringify(data, null, 2));
-
   function formatDate(dateString) {
     const months = [
       'Januari',
@@ -117,8 +115,6 @@ export default function LihatDokumenPacking({navigation, route}) {
   }
 
   const formattedDate = formatDate(data.PackListDate);
-  const todaysDate = new Date().toISOString().split('T')[0];
-  const formattedTodaysDate = formatDate(todaysDate);
   const formatDateDlvr = formatDate(data.DlvrDate);
 
   const formatTanggal = datetimeStr => {
@@ -136,11 +132,6 @@ export default function LihatDokumenPacking({navigation, route}) {
   };
 
   const formattedDateTime = formatTanggal(data.ChangeDatetime);
-  // console.log('formattedDateTime', JSON.stringify(combinedResult, null, 2));
-  const historyCreateDate = formatTanggal(data.CreationDatetime);
-  const changeDate = formatTanggal(data.ChangeDatetime);
-
-  // console.log(JSON.stringify(data, null, 2));
 
   const copyToClipboard = (text, title) => {
     Clipboard.setString(text);
@@ -149,36 +140,26 @@ export default function LihatDokumenPacking({navigation, route}) {
       text1: `${title} berhasil disalin`,
     });
   };
+
   return (
-    <SafeAreaView style={{backgroundColor: 'white', flex: 1}}>
+    <SafeAreaView style={Globalstyle.safeAreaViewBackground}>
       <HeaderBar onPress={() => navigation.goBack()} />
       <ScrollView showsVerticalScrollIndicator={false}>
         {/* no Packling List */}
-        <View
-          style={{
-            borderWidth: 1,
-            borderColor: '#D9D9D9',
-            borderRadius: 8,
-            marginTop: wp(4),
-            marginHorizontal: wp(4),
-            padding: wp(2),
-            flexDirection: 'row',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-          }}>
+        <View style={styles.noPCBorder}>
           <Text
-            style={{
-              fontSize: wp(3),
-              color: 'black',
-              fontWeight: '400',
-            }}>
+            style={[Globalstyle.text12400, {color: Globalstyle.blackColor}]}>
             No. {data.PackListDocNo}
           </Text>
           <TouchableOpacity
             onPress={() =>
               copyToClipboard(data.PackListDocNo, 'Nomor Packing')
             }>
-            <Icon name={'content-copy'} size={wp(5)} color={'black'} />
+            <Icon
+              name={'content-copy'}
+              size={wp(5)}
+              color={Globalstyle.blackColor}
+            />
           </TouchableOpacity>
         </View>
 
@@ -188,7 +169,7 @@ export default function LihatDokumenPacking({navigation, route}) {
             marginHorizontal: wp(6),
           }}>
           {/* dibuat oleh dan tanggal */}
-          <View style={{flexDirection: 'row', marginTop: wp(4)}}>
+          <View style={styles.infoDetail}>
             <ViewData
               title="Dibuat Oleh"
               value={data.CreationUserName}
@@ -198,11 +179,7 @@ export default function LihatDokumenPacking({navigation, route}) {
           </View>
 
           {/* metode dan expedisi */}
-          <View
-            style={{
-              flexDirection: 'row',
-              marginTop: wp(4),
-            }}>
+          <View style={styles.infoDetail}>
             <ViewData
               title="Metode Pengiriman"
               value={data.DeliveryMethodDesc}
@@ -225,13 +202,17 @@ export default function LihatDokumenPacking({navigation, route}) {
                   flex={0.25}
                 />
                 {data.ResiNo === '0' ? null : (
-                  <Icon name={'content-copy'} size={wp(5)} color={'black'} />
+                  <Icon
+                    name={'content-copy'}
+                    size={wp(5)}
+                    color={Globalstyle.blackColor}
+                  />
                 )}
               </TouchableOpacity>
             </View>
           ) : null}
           {/* nama kontak dan nomor kontak */}
-          <View style={{flexDirection: 'row', marginTop: wp(4)}}>
+          <View style={styles.infoDetail}>
             <ViewData
               title="Nama Kontak"
               value={`${data.DlvrCp} - ${data.CustomerName}`}
@@ -241,16 +222,20 @@ export default function LihatDokumenPacking({navigation, route}) {
               onPress={() => copyToClipboard(data.DlvrPhoneNo, 'Nomor Kontak')}>
               <View style={{flexDirection: 'row', width: wp(29)}}>
                 <ViewData title="Nomor Kontak" value={data.DlvrPhoneNo} />
-                <Icon name={'content-copy'} size={wp(5)} color={'black'} />
+                <Icon
+                  name={'content-copy'}
+                  size={wp(5)}
+                  color={Globalstyle.blackColor}
+                />
               </View>
             </TouchableOpacity>
           </View>
           {/* tanggal pengiriman */}
-          <View style={{flexDirection: 'row', marginTop: wp(4)}}>
+          <View style={styles.infoDetail}>
             <ViewData title="Tanggal Pengiriman" value={formatDateDlvr} />
           </View>
           {/* alamat pengiriman */}
-          <View style={{flexDirection: 'row', marginTop: wp(4)}}>
+          <View style={styles.infoDetail}>
             <ViewData
               title="Alamat Pengiriman"
               value={data.DlvrAddr}
@@ -258,7 +243,7 @@ export default function LihatDokumenPacking({navigation, route}) {
             />
           </View>
 
-          <View style={{flexDirection: 'row', marginTop: wp(4)}}>
+          <View style={styles.infoDetail}>
             <ViewData
               title="Alamat Pengirim"
               value={data.DeliverySenderAddress}
@@ -266,7 +251,7 @@ export default function LihatDokumenPacking({navigation, route}) {
             />
           </View>
 
-          <View style={{flexDirection: 'row', marginTop: wp(4)}}>
+          <View style={styles.infoDetail}>
             <ViewData
               title={'Berat'}
               value={`${
@@ -281,7 +266,7 @@ export default function LihatDokumenPacking({navigation, route}) {
               value={`${data.ChangeUserName}`}
             />
           </View>
-          <View style={{flexDirection: 'row', marginTop: wp(4)}}>
+          <View style={styles.infoDetail}>
             <ViewData
               title={'Keterangan'}
               value={data.Remark ? data.Remark : '-'}
@@ -295,124 +280,19 @@ export default function LihatDokumenPacking({navigation, route}) {
         {loading ? (
           <SkeletonLoaderItemPacking />
         ) : (
-          <View style={{marginHorizontal: wp(6), marginTop: wp(6)}}>
-            <Text style={styles.textTitle}>Item Packing</Text>
-            {combinedResult[0]?.ItemData.map((item, index) => (
-              <View
-                key={index}
-                style={{
-                  paddingVertical: wp(3),
-                  borderBottomWidth: wp(0.25),
-                  borderBottomColor: Globalstyle.lightGreyColor,
-                }}>
-                <Text style={styles.textListItems}>{item.ItemCode}</Text>
-                <View
-                  style={{
-                    flexDirection: 'row',
-                    justifyContent: 'space-between',
-                  }}>
-                  <Text style={styles.textItemForm}>{item.ItemName}</Text>
-                  <Text style={styles.textItemForm}>{item.QtyPack} Qty</Text>
-                </View>
-              </View>
-            ))}
-          </View>
+          <ItemPacking combinedResult={combinedResult} />
         )}
 
         {/* Riwayat */}
-        <View style={{marginHorizontal: wp(6), marginTop: wp(6)}}>
-          <Text style={styles.textDescription}>Riwayat</Text>
-          <View
-            style={{
-              flexDirection: 'row',
-              marginTop: wp(4),
-              // alignItems: 'center',
-            }}>
-            <View>
-              <View
-                style={{
-                  width: wp(4),
-                  height: wp(4),
-                  borderRadius: wp(2),
-                  backgroundColor: '#E8F91D',
-                }}
-              />
-              {data.Deliverystatus === 'DLV' && (
-                <>
-                  <View
-                    style={{
-                      width: wp(0.5),
-                      height: wp(14.2),
-                      marginLeft: wp(1.8),
-                      backgroundColor: '#E8F91D',
-                    }}
-                  />
+        <Riwayat
+          data={data}
+          onPressNavigation={() =>
+            navigation.navigate('DetailRiwayat', {data, dataItems})
+          }
+          loading={loading}
+        />
 
-                  <View
-                    style={{
-                      width: wp(4),
-                      height: wp(4),
-                      borderRadius: wp(2),
-                      backgroundColor: '#E8F91D',
-                    }}
-                  />
-                </>
-              )}
-            </View>
-            <Gap width={wp(3)} />
-            <View>
-              {data.Deliverystatus === 'DLV' && (
-                <>
-                  {data.DeliveryMethod === 'DLV' ? (
-                    <Text style={styles.textItemForm}>
-                      Paket telah di kirim
-                    </Text>
-                  ) : (
-                    <Text style={styles.textItemForm}>
-                      Paket telah di ambil
-                    </Text>
-                  )}
-                  <Gap height={wp(2)} />
-                  {data.DeliveryMethod === 'DLV' ? (
-                    <Text style={styles.textListItems}>
-                      {changeDate}
-                      {'  '}
-                      {data.ChangeUserName}
-                    </Text>
-                  ) : (
-                    <Text style={styles.textListItems}>
-                      {changeDate}
-                      {'  '}
-                      {data.DlvrCp}
-                    </Text>
-                  )}
-                  <Gap height={wp(2)} />
-                  <TouchableOpacity
-                    onPress={() =>
-                      navigation.navigate('DetailRiwayat', {data, dataItems})
-                    }
-                    disabled={loading}>
-                    <Text
-                      style={[
-                        styles.textItemForm,
-                        {textDecorationLine: 'underline'},
-                      ]}>
-                      Lihat Detail
-                    </Text>
-                  </TouchableOpacity>
-                  <Gap height={wp(4)} />
-                </>
-              )}
-              <Text style={styles.textItemForm}>Paket telah di buat</Text>
-              <Gap height={wp(2)} />
-              <Text style={styles.textListItems}>
-                {historyCreateDate} {'  '}
-                {data.CreationUserName}
-              </Text>
-            </View>
-          </View>
-        </View>
-        <Gap height={wp(20)} />
+        <Gap height={wp(25)} />
       </ScrollView>
       <View style={styles.botAction}>
         <BottomActionPC
@@ -431,39 +311,30 @@ export default function LihatDokumenPacking({navigation, route}) {
 }
 
 const styles = StyleSheet.create({
+  noPCBorder: {
+    borderWidth: wp(0.25),
+    borderColor: Globalstyle.lightGreyColor,
+    borderRadius: wp(2),
+    marginTop: wp(4),
+    marginHorizontal: wp(4),
+    padding: wp(2),
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  infoDetail: {
+    flexDirection: 'row',
+    marginTop: wp(4),
+  },
   botAction: {
     position: 'absolute',
     bottom: 0,
     left: 0,
     right: 0,
     height: hp(9),
-    backgroundColor: 'white',
+    backgroundColor: Globalstyle.whiteColor,
     paddingHorizontal: wp(4),
     paddingVertical: hp(1.5),
     elevation: 5,
-  },
-  textListItems: {
-    fontSize: wp(3),
-    fontWeight: '700',
-    fontFamily: 'Roboto',
-    color: 'black',
-  },
-  textItemForm: {
-    fontSize: wp(3),
-    fontWeight: '400',
-    color: 'black',
-    fontFamily: 'Roboto',
-  },
-  textTitle: {
-    fontWeight: '400',
-    fontSize: wp(3),
-    color: 'black',
-    fontFamily: 'Roboto',
-  },
-  textDescription: {
-    fontWeight: '700',
-    fontSize: wp(3),
-    color: 'black',
-    fontFamily: 'Roboto',
   },
 });

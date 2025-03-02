@@ -9,9 +9,9 @@ import {
 
 export default function BottomLogo() {
   return (
-    <View style={{alignItems: 'center'}}>
+    <View style={styles.container}>
       <LogoHino />
-      <Text style={styles.text}>
+      <Text style={[styles.text, Globalstyle.text10400]}>
         Copyright 2020 HINO HEART. All Rights Reserved
       </Text>
     </View>
@@ -19,10 +19,8 @@ export default function BottomLogo() {
 }
 
 const styles = StyleSheet.create({
+  container: {alignItems: 'center'},
   text: {
-    fontSize: wp(2.5),
-    fontWeight: '400',
-    fontFamily: 'Roboto',
     color: Globalstyle.greyColor,
     marginTop: hp(2.5),
   },

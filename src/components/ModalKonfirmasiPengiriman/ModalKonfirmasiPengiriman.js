@@ -37,7 +37,6 @@ export default function ModalKonfirmasiPengiriman({
   expedisi,
 }) {
   const [hasPermission, setHasPermission] = useState(false);
-  // console.log(JSON.stringify(data, null, 2));
 
   async function checkCameraPermission() {
     try {
@@ -79,7 +78,6 @@ export default function ModalKonfirmasiPengiriman({
   const [photo, setPhoto] = useState(null);
   const [showCamera, setShowCamera] = useState(false);
   const [base64Photo, setBase64Photo] = useState(null);
-  // console.log('photo', photo);
 
   const device = useCameraDevice('back');
 
@@ -88,10 +86,9 @@ export default function ModalKonfirmasiPengiriman({
       if (camera.current) {
         const photo = await camera.current.takePhoto();
         const compressedBase64 = await compressPhoto(photo.path);
-        setPhoto(photo.path); // Simpan path gambar
-        // console.log('Compressed Base64:', compressedBase64);
+        setPhoto(photo.path);
         setBase64Photo(compressedBase64);
-        setModalCamera(false); // Tutup modal kamera
+        setModalCamera(false);
         setModalOption(false);
       }
     } catch (error) {
@@ -112,7 +109,6 @@ export default function ModalKonfirmasiPengiriman({
 
       if (stat.size <= 300 * 1024) {
         const base64Image = await RNFS.readFile(resizedImage.uri, 'base64');
-        // console.log('Base64 Image:', base64Image);
         return base64Image;
       } else {
         console.error('Image size is too large.');
@@ -129,12 +125,6 @@ export default function ModalKonfirmasiPengiriman({
 
   const [airwayBillNo, setAirwayBillNo] = useState('');
   const [pickupName, setPickupName] = useState('');
-  // console.log(pickupName);
-
-  const {userProfile, userLogin} = useContext(GlobalContext);
-  // console.log('data', JSON.stringify(userLogin.Password, null, 2));
-
-  // console.log('data', JSON.stringify(data, null, 2));
 
   const isSubmitDisabled =
     data.DeliveryMethod === 'SPU'
@@ -172,7 +162,6 @@ export default function ModalKonfirmasiPengiriman({
         text2: `Nomor Packing ${data.PackListDocNo}`,
         visibilityTime: 4000,
       });
-      // console.log(response.data);
       onRequestClose();
       navigatePackScreen();
     } catch (error) {
@@ -226,58 +215,43 @@ export default function ModalKonfirmasiPengiriman({
       transparent={true}>
       <Pressable style={styles.modalBackdrop} />
       <View style={styles.modalContainer}>
-        <View
-          style={{
-            backgroundColor: 'white',
-            marginHorizontal: wp(10),
-            borderRadius: wp(2),
-          }}>
-          <View
-            style={{
-              marginTop: wp(5),
-              marginHorizontal: wp(4),
-              marginBottom: wp(6),
-              //   backgroundColor: 'red',
-              borderBottomWidth: wp(0.25),
-              borderColor: Globalstyle.lightGreyColor,
-            }}>
-            <Text style={styles.textTitle}>
+        <View style={styles.modalBackground}>
+          <View style={styles.headerTitle}>
+            <Text style={[styles.textBlack, Globalstyle.text16700]}>
               {data.DeliveryMethod === 'DLV'
                 ? 'Konfirmasi Pengiriman Barang'
                 : 'Konfirmasi Pengambilan Barang'}
             </Text>
             <Gap height={wp(1)} />
-            <Text style={[styles.textDesc, {fontSize: wp(2.5)}]}>
+            <Text style={[Globalstyle.text10400, styles.textBlack]}>
               {data.PackListDocNo} - {data.CustomerName}
             </Text>
             <Gap height={wp(1.5)} />
           </View>
 
           {/* Tanggal Kirim */}
-          <View style={{marginHorizontal: wp(4), marginBottom: wp(4)}}>
-            <Text style={styles.textDesc}>Tanggal Kirim</Text>
+          <View style={styles.itemData}>
+            <Text style={[Globalstyle.text12400, styles.textBlack]}>
+              Tanggal Kirim
+            </Text>
             <Gap height={wp(2)} />
-            <Text style={styles.textCaption}>{todaysDate}</Text>
+            <Text style={[Globalstyle.text12700, styles.textBlack]}>
+              {todaysDate}
+            </Text>
           </View>
 
           {/* unggah foto */}
-          <View
-            style={{
-              marginHorizontal: wp(4),
-              marginBottom: wp(4),
-            }}>
+          <View style={styles.itemData}>
             <View style={{flexDirection: 'row'}}>
-              <Text style={styles.textDesc}>Unggah Foto </Text>
-              <Text style={{color: 'red', fontSize: wp(3), fontWeight: '400'}}>
-                *
+              <Text style={[Globalstyle.text12400, styles.textBlack]}>
+                Unggah Foto{' '}
               </Text>
+              <Text style={[styles.textRed, Globalstyle.text12400]}>*</Text>
               <Text
-                style={{
-                  fontSize: wp(2.5),
-                  fontWeight: '400',
-                  color: Globalstyle.placeholderTextColor,
-                  fontFamily: 'Roboto',
-                }}>
+                style={[
+                  Globalstyle.text10400,
+                  {color: Globalstyle.placeholderTextColor},
+                ]}>
                 {' '}
                 Maks 300kb
               </Text>
@@ -323,7 +297,9 @@ export default function ModalKonfirmasiPengiriman({
                   }}>
                   <Icon name="camera" size={wp(5)} color={'#00000080'} />
                   <Gap width={wp(3)} />
-                  <Text style={styles.textDesc}>Ambil Gambar</Text>
+                  <Text style={[Globalstyle.text12400, styles.textBlack]}>
+                    Ambil Gambar
+                  </Text>
                 </View>
               </TouchableOpacity>
             )}
@@ -331,13 +307,12 @@ export default function ModalKonfirmasiPengiriman({
 
           {/* Metode Pengiriman */}
           {data.DeliveryMethod === 'DLV' && (
-            <View style={{marginHorizontal: wp(4), marginBottom: wp(4)}}>
+            <View style={styles.itemData}>
               <View style={{flexDirection: 'row'}}>
-                <Text style={styles.textDesc}>Ekspedisi </Text>
-                <Text
-                  style={{color: 'red', fontSize: wp(3), fontWeight: '400'}}>
-                  *
+                <Text style={[Globalstyle.text12400, styles.textBlack]}>
+                  Ekspedisi{' '}
                 </Text>
+                <Text style={[Globalstyle.text10400, styles.textRed]}>*</Text>
               </View>
               <Gap height={wp(2)} />
               <Dropdown
@@ -346,30 +321,10 @@ export default function ModalKonfirmasiPengiriman({
                 valueField={'ExpeditionCode'}
                 value={data?.DeliveryExpedition}
                 onChange={handleExpeditionChange}
-                style={{
-                  width: wp(50),
-                  backgroundColor: Globalstyle.lightWhiteColor,
-                  paddingHorizontal: wp(2),
-                  paddingVertical: wp(3),
-                }}
-                itemTextStyle={{
-                  color: 'black',
-                  fontSize: wp(3),
-                  fontWeight: '400',
-                  fontFamily: 'Roboto',
-                }}
-                selectedTextStyle={{
-                  color: 'black',
-                  fontSize: wp(3),
-                  fontWeight: '400',
-                  fontFamily: 'Roboto',
-                }}
-                inputSearchStyle={{
-                  color: 'black',
-                  fontSize: wp(3),
-                  fontWeight: '400',
-                  fontFamily: 'Roboto',
-                }}
+                style={styles.dropdown}
+                itemTextStyle={[Globalstyle.text12400, styles.textBlack]}
+                selectedTextStyle={[Globalstyle.text12400, styles.textBlack]}
+                inputSearchStyle={[Globalstyle.text12400, styles.textBlack]}
                 searchPlaceholder="Pilih Ekspedisi"
                 search
               />
@@ -378,26 +333,15 @@ export default function ModalKonfirmasiPengiriman({
 
           {/* Nomer Resi */}
           {data.DeliveryMethod === 'DLV' && (
-            <View
-              style={{
-                marginHorizontal: wp(4),
-                paddingBottom: wp(4),
-                borderBottomWidth: wp(0.25),
-                borderBottomColor: Globalstyle.placeholderTextColor,
-              }}>
-              <Text style={styles.textDesc}>No. Resi</Text>
+            <View style={styles.viewTextInput}>
+              <Text style={[Globalstyle.text12400, styles.textBlack]}>
+                No. Resi
+              </Text>
               <Gap height={wp(2)} />
               <TextInput
                 placeholder="Masukan No. Resi"
                 placeholderTextColor={Globalstyle.placeholderTextColor}
-                style={{
-                  backgroundColor: Globalstyle.lightWhiteColor,
-                  borderRadius: wp(2),
-                  fontSize: wp(3),
-                  paddingVertical: wp(3),
-                  paddingHorizontal: wp(2),
-                  color: Globalstyle.blackColor,
-                }}
+                style={styles.textInput}
                 value={airwayBillNo}
                 onChangeText={text => setAirwayBillNo(text)}
               />
@@ -406,34 +350,19 @@ export default function ModalKonfirmasiPengiriman({
 
           {/* Diambil oleh */}
           {(data.DeliveryMethod === '' || data.DeliveryMethod === 'SPU') && (
-            <View
-              style={{
-                marginHorizontal: wp(4),
-                paddingBottom: wp(4),
-                borderBottomWidth: wp(0.25),
-                borderBottomColor: Globalstyle.placeholderTextColor,
-              }}>
+            <View style={styles.viewTextInput}>
               <View style={{flexDirection: 'row', alignItems: 'flex-start'}}>
-                <Text style={styles.textDesc}>Diambil Oleh</Text>
-                <Text
-                  style={{color: 'red', fontSize: wp(3), fontWeight: '400'}}>
-                  {' '}
-                  *
+                <Text style={[Globalstyle.text12400, styles.textBlack]}>
+                  Diambil Oleh
                 </Text>
+                <Text style={[Globalstyle.text10400, styles.textRed]}> *</Text>
               </View>
               <Gap height={wp(2)} />
               <TextInput
                 placeholder="Diambil oleh"
                 autoCapitalize="words"
                 placeholderTextColor={Globalstyle.placeholderTextColor}
-                style={{
-                  backgroundColor: Globalstyle.lightWhiteColor,
-                  borderRadius: wp(2),
-                  fontSize: wp(3),
-                  paddingVertical: wp(3),
-                  paddingHorizontal: wp(2),
-                  color: Globalstyle.blackColor,
-                }}
+                style={styles.textInput}
                 value={pickupName}
                 onChangeText={text => {
                   const onlyLetters = text.replace(/[^a-zA-Z\s]/g, '');
@@ -444,39 +373,20 @@ export default function ModalKonfirmasiPengiriman({
           )}
 
           {/* btn Action */}
-          <View
-            style={{
-              marginHorizontal: wp(4),
-              marginVertical: wp(5),
-            }}>
+          <View style={styles.btnAction}>
             <TouchableOpacity
               disabled={isSubmitDisabled}
               onPress={() => {
-                // submitUpdate();
                 submit();
               }}
               style={isSubmitDisabled ? styles.btnYesDisabled : styles.btnYes}>
-              <Text
-                style={{
-                  fontSize: wp(3),
-                  fontWeight: '700',
-                  color: 'white',
-                  fontFamily: 'Roboto',
-                  textAlign: 'center',
-                }}>
+              <Text style={[Globalstyle.text12700, styles.textSimpan]}>
                 Simpan
               </Text>
             </TouchableOpacity>
             <Gap height={wp(2)} />
             <TouchableOpacity onPress={onRequestClose} style={styles.btnNo}>
-              <Text
-                style={{
-                  fontSize: wp(3),
-                  fontWeight: '400',
-                  color: 'black',
-                  fontFamily: 'Roboto',
-                  textAlign: 'center',
-                }}>
+              <Text style={[Globalstyle.text12400, styles.textBatal]}>
                 Batalkan
               </Text>
             </TouchableOpacity>
@@ -625,6 +535,54 @@ export default function ModalKonfirmasiPengiriman({
 }
 
 const styles = StyleSheet.create({
+  itemData: {
+    marginHorizontal: wp(4),
+    marginBottom: wp(4),
+  },
+  btnAction: {
+    marginHorizontal: wp(4),
+    marginVertical: wp(5),
+  },
+  textBatal: {
+    color: Globalstyle.blackColor,
+    textAlign: 'center',
+  },
+  textSimpan: {
+    color: Globalstyle.whiteColor,
+    textAlign: 'center',
+  },
+  dropdown: {
+    width: wp(50),
+    backgroundColor: Globalstyle.lightWhiteColor,
+    paddingHorizontal: wp(2),
+    paddingVertical: wp(3),
+  },
+  textInput: {
+    backgroundColor: Globalstyle.lightWhiteColor,
+    borderRadius: wp(2),
+    fontSize: wp(3),
+    paddingVertical: wp(3),
+    paddingHorizontal: wp(2),
+    color: Globalstyle.blackColor,
+  },
+  viewTextInput: {
+    marginHorizontal: wp(4),
+    paddingBottom: wp(4),
+    borderBottomWidth: wp(0.25),
+    borderBottomColor: Globalstyle.placeholderTextColor,
+  },
+  headerTitle: {
+    marginTop: wp(5),
+    marginHorizontal: wp(4),
+    marginBottom: wp(6),
+    borderBottomWidth: wp(0.25),
+    borderColor: Globalstyle.lightGreyColor,
+  },
+  modalBackground: {
+    backgroundColor: Globalstyle.whiteColor,
+    marginHorizontal: wp(10),
+    borderRadius: wp(2),
+  },
   photoPreview: {
     width: '100%',
     height: wp(50),
@@ -648,23 +606,11 @@ const styles = StyleSheet.create({
     paddingHorizontal: wp(8),
     borderColor: Globalstyle.borderColor,
   },
-  textCaption: {
-    fontSize: wp(3),
-    fontWeight: '700',
+  textBlack: {
     color: Globalstyle.blackColor,
-    fontFamily: 'Roboto',
   },
-  textDesc: {
-    fontSize: wp(3),
-    fontWeight: '400',
-    color: Globalstyle.blackColor,
-    fontFamily: 'Roboto',
-  },
-  textTitle: {
-    fontSize: wp(4),
-    color: Globalstyle.blackColor,
-    fontWeight: '700',
-    fontFamily: 'Roboto',
+  textRed: {
+    color: Globalstyle.redColor,
   },
   modalContainer: {
     flex: 1,
@@ -674,6 +620,6 @@ const styles = StyleSheet.create({
     width: '100%',
     height: '100%',
     position: 'absolute',
-    backgroundColor: '#00000066',
+    backgroundColor: Globalstyle.backdropColor,
   },
 });

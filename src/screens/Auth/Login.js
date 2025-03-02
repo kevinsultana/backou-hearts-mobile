@@ -1,6 +1,5 @@
 import {
   ActivityIndicator,
-  Alert,
   SafeAreaView,
   ScrollView,
   StyleSheet,
@@ -44,10 +43,6 @@ export default function Login({navigation}) {
         'token',
         JSON.stringify({accessToken: response.data.access_token}),
       );
-      await EncryptedStorage.setItem(
-        'userLoginInfo',
-        JSON.stringify({employeeNo: userName, password: password}),
-      );
       Toast.show({
         type: 'success',
         text1: 'Login Success',
@@ -64,9 +59,9 @@ export default function Login({navigation}) {
         text2Style: {color: 'black', fontWeight: 'bold'},
       });
       if (isAxiosError(error)) {
-        console.log('error axiassd', error.response);
+        console.log('error axios', error.response);
       } else {
-        console.log('error axios', error);
+        console.log('error syntax', error);
       }
     }
   };
@@ -88,20 +83,15 @@ export default function Login({navigation}) {
   }, []);
 
   return (
-    <SafeAreaView style={{flex: 1, backgroundColor: 'white'}}>
+    <SafeAreaView style={Globalstyle.safeAreaViewBackground}>
       <ScrollView showsVerticalScrollIndicator={false}>
         {/* Logo */}
-        <View
-          style={{
-            paddingBottom: hp(10),
-            paddingTop: hp(10),
-            alignItems: 'center',
-          }}>
+        <View style={styles.viewLogo}>
           <LogoApps />
         </View>
 
         {/* form input username */}
-        <View style={{marginHorizontal: wp(5)}}>
+        <View style={styles.viewForm}>
           <FormInput
             title={'User Name'}
             password={false}
@@ -122,21 +112,16 @@ export default function Login({navigation}) {
           {/* ForgotPassword */}
           <TouchableOpacity
             onPress={() => navigation.navigate('ForgotPassword')}
-            style={{alignSelf: 'flex-end', marginTop: hp(1)}}>
+            style={styles.btnForgot}>
             <Text
-              style={{
-                color: Globalstyle.redColor,
-                fontSize: wp(2.4),
-                fontFamily: 'Roboto',
-                fontWeight: '400',
-              }}>
+              style={[Globalstyle.text10400, {color: Globalstyle.redColor}]}>
               Forgot Password?
             </Text>
           </TouchableOpacity>
         </View>
 
         {/* Login Btn */}
-        <View style={{alignItems: 'center', marginTop: hp(5)}}>
+        <View style={styles.viewBtnLogin}>
           <LoginBtn
             title={
               loading ? (
@@ -150,12 +135,11 @@ export default function Login({navigation}) {
               )
             }
             onPress={() => login()}
-            // disabled={userName === '' || password === ''}
           />
         </View>
 
         {/* logo Bottom */}
-        <View style={{alignItems: 'center', marginTop: hp(19)}}>
+        <View style={styles.viewLogoBottom}>
           <BottomLogo />
         </View>
       </ScrollView>
@@ -163,4 +147,25 @@ export default function Login({navigation}) {
   );
 }
 
-const styles = StyleSheet.create({});
+const styles = StyleSheet.create({
+  viewLogoBottom: {
+    alignItems: 'center',
+    marginTop: hp(19),
+  },
+  viewBtnLogin: {
+    alignItems: 'center',
+    marginTop: hp(5),
+  },
+  btnForgot: {
+    alignSelf: 'flex-end',
+    marginTop: hp(1),
+  },
+  viewForm: {
+    marginHorizontal: wp(5),
+  },
+  viewLogo: {
+    paddingBottom: hp(10),
+    paddingTop: hp(10),
+    alignItems: 'center',
+  },
+});

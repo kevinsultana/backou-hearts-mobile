@@ -1,10 +1,7 @@
-import {StyleSheet, Text, TextInput, View} from 'react-native';
+import {StyleSheet, TextInput, View} from 'react-native';
 import React, {useState, useRef} from 'react';
 import Globalstyle from '../../style/globalstyle';
-import {
-  widthPercentageToDP as wp,
-  heightPercentageToDP as hp,
-} from 'react-native-responsive-screen';
+import {widthPercentageToDP as wp} from 'react-native-responsive-screen';
 
 export default function VerificationInput({}) {
   const [inputs, setInputs] = useState(Array(4).fill(''));
