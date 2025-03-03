@@ -3,8 +3,6 @@ import {
   SafeAreaView,
   ScrollView,
   StyleSheet,
-  Text,
-  TouchableOpacity,
   View,
 } from 'react-native';
 import React, {useState} from 'react';
@@ -12,11 +10,12 @@ import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
-import LogoApps from '../../components/LogoApps';
-import FormInput from '../../components/FormInput';
-import LoginBtn from '../../components/LoginBtn/LoginBtn';
-import BottomLogo from '../../components/BottomLogo/BottomLogo';
+import LogoApps from '../../components/Auth/LogoApps';
+import FormInput from '../../components/Auth/FormInput';
+import LoginBtn from '../../components/Auth/LoginBtn';
+import BottomLogo from '../../components/Auth/BottomLogo';
 import Gap from '../../components/Gap';
+import Toast from 'react-native-toast-message';
 
 export default function NewPassword() {
   const [newPassword, setNewPassword] = useState('');
@@ -24,27 +23,26 @@ export default function NewPassword() {
   const [loading, setLoading] = useState(false);
 
   const login = async () => {
+    if (newPassword === '' || confirmPassword === '') {
+      Toast.show({type: 'error', text1: 'Please enter Username and Password'});
+      return;
+    }
     setLoading(true);
     setTimeout(() => {
       setLoading(false);
-      navigation.navigate('Home');
+      Toast.show({type: 'error', text1: 'Under Development'});
     }, 2000);
   };
   return (
     <SafeAreaView style={{flex: 1, backgroundColor: 'white'}}>
       <ScrollView showsVerticalScrollIndicator={false}>
         {/* Logo */}
-        <View
-          style={{
-            paddingBottom: hp(10),
-            paddingTop: hp(10),
-            alignItems: 'center',
-          }}>
+        <View style={styles.viewLogo}>
           <LogoApps />
         </View>
 
-        {/* form input username */}
-        <View style={{marginHorizontal: wp(5)}}>
+        {/* form input username and Password*/}
+        <View style={styles.viewForm}>
           <FormInput
             title={'New Password'}
             password={false}
@@ -54,7 +52,6 @@ export default function NewPassword() {
 
           <Gap height={hp(2.5)} />
 
-          {/* forn input password */}
           <FormInput
             title={'Password'}
             password={true}
@@ -64,7 +61,7 @@ export default function NewPassword() {
         </View>
 
         {/* Login Btn */}
-        <View style={{alignItems: 'center', marginTop: hp(5)}}>
+        <View style={styles.viewBtnAction}>
           <LoginBtn
             title={
               loading ? (
@@ -78,12 +75,11 @@ export default function NewPassword() {
               )
             }
             onPress={() => login()}
-            disabled={newPassword === '' || confirmPassword === ''}
           />
         </View>
 
         {/* logo Bottom */}
-        <View style={{alignItems: 'center', marginTop: hp(19)}}>
+        <View style={styles.viewLogoBottom}>
           <BottomLogo />
         </View>
       </ScrollView>
@@ -91,4 +87,21 @@ export default function NewPassword() {
   );
 }
 
-const styles = StyleSheet.create({});
+const styles = StyleSheet.create({
+  viewLogoBottom: {
+    alignItems: 'center',
+    marginTop: hp(19),
+  },
+  viewBtnAction: {
+    alignItems: 'center',
+    marginTop: hp(5),
+  },
+  viewForm: {
+    marginHorizontal: wp(5),
+  },
+  viewLogo: {
+    paddingBottom: hp(10),
+    paddingTop: hp(10),
+    alignItems: 'center',
+  },
+});

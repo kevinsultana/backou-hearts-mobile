@@ -1,57 +1,48 @@
 import {
-  DeviceEventEmitter,
-  Image,
-  NativeEventEmitter,
-  PermissionsAndroid,
-  Platform,
   SafeAreaView,
   StyleSheet,
   Text,
   TouchableOpacity,
   View,
 } from 'react-native';
-import React, {useCallback, useContext, useEffect, useState} from 'react';
-import LogoHeader from '../../components/Home/LogoHeader';
-import HeroImage from '../../components/Home/HeroImage';
-import TextHeader from '../../components/Home/TextHeader';
-import MenuNavigation from '../../components/Home/MenuNavigation';
-import Globalstyle from '../../style/globalstyle';
+import React, {useCallback, useContext, useState} from 'react';
 import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
 import EncryptedStorage from 'react-native-encrypted-storage';
-import axios, {isAxiosError} from 'axios';
-import {GlobalContext} from '../../context/GlobalContext';
-import BaseApi from '../../API/BaseApi';
-import SkeletonLoaderMenuHome from '../../components/SkeletonLoader/SkeletonLoaderMenuHome';
+import {isAxiosError} from 'axios';
 import {useFocusEffect} from '@react-navigation/native';
+
+import BaseApi from '../../API/BaseApi';
+import LogoHeader from '../../components/BottomTabsNav/Home/LogoHeader';
+import HeroImage from '../../components/BottomTabsNav/Home/HeroImage';
+import MenuNavigation from '../../components/BottomTabsNav/Home/MenuNavigation';
+import SkeletonLoaderMenuHome from '../../components/BottomTabsNav/Home/SkeletonLoaderMenuHome';
+import Globalstyle from '../../style/globalstyle';
+import {GlobalContext} from '../../context/GlobalContext';
 
 export default function Home({navigation}) {
   const [isLoading, setIsLoading] = useState(false);
-  // API DARI JEKI UNOTEK
   const {
     userProfile,
     setUserProfile,
     setWarehouseAuth,
-    warehouseAuth,
     setUserPrivilege,
     userPrivilege,
   } = useContext(GlobalContext);
-  // console.log(JSON.stringify(warehouseAuth, null, 2));
   const getProfile = async () => {
     setIsLoading(true);
     try {
       const token = await EncryptedStorage.getItem('token');
       const userToken = JSON.parse(token);
-      // console.log(userToken.accessToken);
       const response = await BaseApi.get('/user-profile', {
         headers: {
           Authorization: `Bearer ${userToken.accessToken}`,
         },
       });
-      const dataUserProfile = response.data.UserProfile;
-      const dataWarehouseAuth = response.data.WarehouseAuthority;
+      const dataUserProfile = response.data?.UserProfile;
+      const dataWarehouseAuth = response.data?.WarehouseAuthority;
       const dataPrivilege = response.data?.privilege;
       setUserProfile(dataUserProfile);
       setWarehouseAuth(dataWarehouseAuth);
@@ -76,43 +67,31 @@ export default function Home({navigation}) {
   const privilegePacking = (userPrivilege?.menus || []).find(
     menu => menu.menu_name === 'Packing',
   );
-  // console.log(JSON.stringify(privilegePacking, null, 2));
 
   return (
-    <SafeAreaView style={{backgroundColor: 'white', flex: 1}}>
+    <SafeAreaView style={Globalstyle.safeAreaViewBackground}>
       {/* header */}
-      <View style={{marginTop: hp(2), marginHorizontal: wp(4)}}>
+      <View style={styles.viewHeader}>
         <LogoHeader userProfile={userProfile} isLoading={isLoading} />
       </View>
 
       {/* hero Image */}
-      <View
-        style={{
-          width: wp(90),
-          height: hp(27),
-          marginHorizontal: wp(4),
-          marginVertical: hp(2.5),
-          alignSelf: 'center',
-        }}>
+      <View style={styles.viewHeroImg}>
         <HeroImage source={require('../../assets/HeroImage.png')} />
       </View>
 
       {/* Text Menu Navigation */}
-      <View style={{marginHorizontal: wp(4), marginBottom: hp(2)}}>
-        <TextHeader title={'Warehouse Management System'} />
+      <View style={styles.viewTextNav}>
+        <Text style={[Globalstyle.text16700, styles.textBlack]}>
+          Warehouse Management System
+        </Text>
       </View>
 
       {/* Menu Navigation */}
       {isLoading ? (
         <SkeletonLoaderMenuHome />
       ) : (
-        <View
-          style={{
-            flexDirection: 'row',
-            marginHorizontal: wp(6),
-            justifyContent: 'space-between',
-            marginBottom: hp(3),
-          }}>
+        <View style={styles.viewMenuNav}>
           <MenuNavigation
             onPress={() => navigation.navigate('PackingList')}
             title={'Packing List'}
@@ -145,28 +124,18 @@ export default function Home({navigation}) {
       )}
 
       {/* Latest News */}
-      <View style={{marginHorizontal: wp(4)}}>
-        <View
-          style={{
-            flexDirection: 'row',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            marginBottom: wp(4),
-          }}>
-          <TextHeader title={'Latest News'} type={1} />
+      <View style={styles.viewLatestNewsContainer}>
+        <View style={styles.viewLatestNews}>
+          <Text style={[Globalstyle.text16700, styles.textBlack]}>
+            Latest News
+          </Text>
           <TouchableOpacity>
-            <TextHeader
-              title={'Lihat Lainnya'}
-              type={2}
-              color={Globalstyle.redColor}
-            />
+            <Text style={[Globalstyle.text12400, styles.textRed]}>
+              Lihat Lainnya
+            </Text>
           </TouchableOpacity>
         </View>
-        <View
-          style={{
-            width: wp(90),
-            height: hp(17),
-          }}>
+        <View style={styles.viewLatestNewsImg}>
           <HeroImage
             source={require('../../assets/LatestNews.png')}
             height={hp(18)}
@@ -177,4 +146,45 @@ export default function Home({navigation}) {
   );
 }
 
-const styles = StyleSheet.create({});
+const styles = StyleSheet.create({
+  viewLatestNewsImg: {
+    width: wp(90),
+    height: hp(17),
+  },
+  viewLatestNews: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: wp(4),
+  },
+  viewLatestNewsContainer: {
+    marginHorizontal: wp(4),
+  },
+  textRed: {
+    color: Globalstyle.redColor,
+  },
+  textBlack: {
+    color: 'black',
+  },
+  viewMenuNav: {
+    flexDirection: 'row',
+    marginHorizontal: wp(6),
+    justifyContent: 'space-between',
+    marginBottom: hp(3),
+  },
+  viewTextNav: {
+    marginHorizontal: wp(4),
+    marginBottom: hp(2),
+  },
+  viewHeroImg: {
+    width: wp(90),
+    height: hp(27),
+    marginHorizontal: wp(4),
+    marginVertical: hp(2.5),
+    alignSelf: 'center',
+  },
+  viewHeader: {
+    marginTop: hp(2),
+    marginHorizontal: wp(4),
+  },
+});

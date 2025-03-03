@@ -1,28 +1,19 @@
 import {
-  Alert,
   FlatList,
   Image,
   StyleSheet,
   Text,
   TouchableOpacity,
   View,
-  PermissionsAndroid,
-  Platform,
 } from 'react-native';
 import React, {useEffect, useRef, useState} from 'react';
 import Globalstyle from '../../style/globalstyle';
 import Gap from '../Gap';
 import QRCode from 'react-native-qrcode-svg';
-import {
-  widthPercentageToDP as wp,
-  heightPercentageToDP as hp,
-} from 'react-native-responsive-screen';
+import {widthPercentageToDP as wp} from 'react-native-responsive-screen';
 import Barcode from 'react-native-barcode-svg';
 import Icon from 'react-native-vector-icons/Feather';
 import ViewShot from 'react-native-view-shot';
-import RNFS from 'react-native-fs';
-import {CameraRoll} from '@react-native-camera-roll/camera-roll';
-import ImageResizer from 'react-native-image-resizer';
 import SkeletonLoaderTransactionName from '../SkeletonLoader/SkeletonLoaderTransactionName';
 
 export default function LabelPreviewPC({
@@ -34,26 +25,25 @@ export default function LabelPreviewPC({
   loading,
 }) {
   const flatlistData = [data];
-  // console.log(JSON.stringify(dataTransaction, null, 2));
+
   const itemCount = dataItems.length;
   const totalQty = dataItems.reduce(
     (total, item) => total + parseFloat(item.QtyPack),
     0,
   );
-  // console.log(totalQty);
 
   const [Base64Image, setBase64Image] = useState('');
   const [base64String, setBase64String] = useState('');
 
   const sendDataImage = () => {
     if (typeof dataImagePrint === 'function') {
-      dataImagePrint(Base64Image); // Kirim data ke parent
+      dataImagePrint(Base64Image);
     }
   };
 
   useEffect(() => {
-    setBase64Image(base64String); // Perbarui state
-    sendDataImage(); // Kirim data ke parent;
+    setBase64Image(base64String);
+    sendDataImage();
   }, [Base64Image]);
 
   const viewRef = useRef([]);
@@ -69,10 +59,9 @@ export default function LabelPreviewPC({
             quality: 1,
             result: 'base64',
           });
-          base64Images.push(base64); // Tambahkan hasil Base64 ke array
+          base64Images.push(base64);
         }
       }
-      // Kirim semua gambar Base64 ke parent
       if (typeof dataImagePrint === 'function') {
         dataImagePrint(base64Images);
       }
@@ -84,14 +73,11 @@ export default function LabelPreviewPC({
   useEffect(() => {
     captureAllViews();
   }, []);
-  // console.log('dataItems', JSON.stringify(data, null, 2));
   const renderItem = ({item, index}) => {
     const tanggal = new Date(item.PackListDate);
     const options = {year: 'numeric', month: 'long', day: 'numeric'};
     const formattedDate = tanggal.toLocaleDateString('id-ID', options);
 
-    // const packlistdocno = SHA256(item.PackListDocNo).toString();
-    // console.log('packlistdocno', packlistdocno);
     return (
       <View
         style={{
@@ -114,8 +100,8 @@ export default function LabelPreviewPC({
               <SkeletonLoaderTransactionName />
             ) : (
               <Text style={styles.textDetails}>
-                {dataTransaction[0].TransactionName} -{' '}
-                {dataTransaction[0].CustomerName}
+                {dataTransaction[0]?.TransactionName} -{' '}
+                {dataTransaction[0]?.CustomerName}
               </Text>
             )}
           </View>
@@ -128,15 +114,16 @@ export default function LabelPreviewPC({
                     format: 'png',
                     quality: 0.8,
                     result: 'base64',
-                    // width: wp(100),
-                    // height: hp(100),
                   });
                   console.log('base64 asd', base64);
-                  // setimagecache(base64);
-                  await saveImageAsJPG(base64, index, item); // Simpan gambar ke galeri
+                  await saveImageAsJPG(base64, index, item);
                 }
               }}>
-              <Icon name="download" size={wp(6)} color="black" />
+              <Icon
+                name="download"
+                size={wp(6)}
+                color={Globalstyle.blackColor}
+              />
             </TouchableOpacity>
           )}
         </View>
@@ -195,8 +182,6 @@ export default function LabelPreviewPC({
                     fontFamily: 'Roboto',
                     color: 'black',
                   }}>
-                  {/* {WhAddress} */}
-                  {/* {item.CompAddress1} {item.CompAddress2} {item.CompAddress3} */}
                   {item.DlvrAddr}
                 </Text>
               </View>
@@ -243,7 +228,6 @@ export default function LabelPreviewPC({
                       fontFamily: 'Roboto',
                     }}>
                     {item.CustomerName}
-                    {/* {CustomerName} */}
                   </Text>
                   <Gap marginTop={wp(2)} />
                   <Text
@@ -254,7 +238,6 @@ export default function LabelPreviewPC({
                       fontFamily: 'Roboto',
                     }}>
                     {item.DeliverySenderAddress}
-                    {/* {DlvrAddr} */}
                   </Text>
                 </View>
                 <View
@@ -276,6 +259,9 @@ export default function LabelPreviewPC({
                       value={`https://grading.unotek.co.id/form-code-document/${encodeURIComponent(
                         item.PackListDocNo,
                       )}/${item.CompanyCode}/${item.DealerRepCode}`}
+                      // value={`https://hearts-packing-fe.unotek.co.id/form-code-document/${encodeURIComponent(
+                      //   item.PackListDocNo,
+                      // )}/${item.CompanyCode}/${item.DealerRepCode}`}
                       size={wp(18)}
                       color="black"
                       backgroundColor="white"

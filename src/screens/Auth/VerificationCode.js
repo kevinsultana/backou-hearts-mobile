@@ -7,16 +7,15 @@ import {
   View,
 } from 'react-native';
 import React, {useEffect, useState} from 'react';
-import LogoApps from '../../components/LogoApps';
-import LoginBtn from '../../components/LoginBtn/LoginBtn';
-import LogoHino from '../../components/LogoHino';
-import VerificationInput from '../../components/VerificationInput/VerificationInput';
+import LogoApps from '../../components/Auth/LogoApps';
+import LoginBtn from '../../components/Auth/LoginBtn';
+import VerificationInput from '../../components/Auth/VerificationInput';
 import Globalstyle from '../../style/globalstyle';
 import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
-import BottomLogo from '../../components/BottomLogo/BottomLogo';
+import BottomLogo from '../../components/Auth/BottomLogo';
 import Gap from '../../components/Gap';
 
 export default function VerificationCode({navigation}) {
@@ -47,46 +46,28 @@ export default function VerificationCode({navigation}) {
 
   const resetTimer = () => {
     setIsRunning(true);
-    setTime(10);
+    setTime(5);
   };
 
   return (
     <SafeAreaView style={{flex: 1, backgroundColor: 'white'}}>
       <ScrollView showsVerticalScrollIndicator={false}>
         {/* Logo */}
-        <View
-          style={{
-            paddingBottom: hp(3),
-            paddingTop: hp(11),
-            alignItems: 'center',
-          }}>
+        <View style={styles.viewLogo}>
           <LogoApps />
         </View>
 
         {/* text */}
-        <Text
-          style={{
-            fontSize: hp(1.5),
-            fontWeight: '400',
-            fontFamily: 'Roboto',
-            color: Globalstyle.greyColor,
-            marginHorizontal: hp(6.5),
-            textAlign: 'center',
-          }}>
+        <Text style={[Globalstyle.text12400, styles.text]}>
           Masukan Kode OTP
         </Text>
 
-        <View
-          style={{
-            marginHorizontal: hp(2),
-            marginTop: hp(8),
-            alignItems: 'center',
-          }}>
+        <View style={styles.viewVerificationInput}>
           <VerificationInput />
         </View>
 
         {/* Login Btn */}
-        <View style={{alignItems: 'center', marginTop: hp(18.5)}}>
+        <View style={styles.viewBtnAction}>
           <LoginBtn
             onPress={() => navigation.navigate('NewPassword')}
             disabled={false}
@@ -94,8 +75,9 @@ export default function VerificationCode({navigation}) {
           />
         </View>
 
-        <View style={{alignItems: 'center', marginTop: hp(6.5)}}>
-          <Text style={{color: 'black', fontSize: wp(3)}}>
+        <View style={styles.viewResendOTP}>
+          <Text
+            style={[Globalstyle.text12400, {color: Globalstyle.blackColor}]}>
             Belum Menerima Kode OTP?
           </Text>
           <View style={{flexDirection: 'row'}}>
@@ -103,25 +85,31 @@ export default function VerificationCode({navigation}) {
               style={{flexDirection: 'row'}}
               disabled={time > 0}
               onPress={() => {
-                console.log('pressed'), resetTimer();
+                resetTimer();
               }}>
               <Text
                 style={
                   time > 0
-                    ? {color: 'black', fontSize: wp(3)}
-                    : {color: Globalstyle.redColor, fontSize: wp(3)}
+                    ? [Globalstyle.text12400, {color: Globalstyle.blackColor}]
+                    : [Globalstyle.text12400, {color: Globalstyle.redColor}]
                 }>
                 Resend
               </Text>
               <Gap width={4} />
-              <Text style={{color: 'black', fontSize: wp(3)}}>In</Text>
+              <Text
+                style={[
+                  Globalstyle.text12400,
+                  {color: Globalstyle.blackColor},
+                ]}>
+                In
+              </Text>
             </Pressable>
             <Gap width={4} />
             <Text
               style={
                 time > 0
-                  ? {color: Globalstyle.redColor, fontSize: wp(3)}
-                  : {color: 'black', fontSize: wp(3)}
+                  ? [Globalstyle.text12400, {color: Globalstyle.redColor}]
+                  : [Globalstyle.text12400, {color: Globalstyle.blackColor}]
               }>
               {formatTime(time)}
             </Text>
@@ -129,11 +117,7 @@ export default function VerificationCode({navigation}) {
         </View>
 
         {/* logo Bottom */}
-        <View
-          style={{
-            alignItems: 'center',
-            marginTop: wp(16),
-          }}>
+        <View style={styles.viewLogoBottom}>
           <BottomLogo />
         </View>
       </ScrollView>
@@ -141,4 +125,32 @@ export default function VerificationCode({navigation}) {
   );
 }
 
-const styles = StyleSheet.create({});
+const styles = StyleSheet.create({
+  viewLogoBottom: {
+    alignItems: 'center',
+    marginTop: wp(16),
+  },
+  viewResendOTP: {
+    alignItems: 'center',
+    marginTop: hp(6.5),
+  },
+  viewBtnAction: {
+    alignItems: 'center',
+    marginTop: hp(18.5),
+  },
+  viewVerificationInput: {
+    marginHorizontal: hp(2),
+    marginTop: hp(8),
+    alignItems: 'center',
+  },
+  text: {
+    color: Globalstyle.greyColor,
+    marginHorizontal: hp(6.5),
+    textAlign: 'center',
+  },
+  viewLogo: {
+    paddingBottom: hp(3),
+    paddingTop: hp(11),
+    alignItems: 'center',
+  },
+});

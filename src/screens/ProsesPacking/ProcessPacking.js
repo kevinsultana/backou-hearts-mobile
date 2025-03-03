@@ -2,19 +2,15 @@ import {
   KeyboardAvoidingView,
   SafeAreaView,
   StyleSheet,
-  Text,
   View,
 } from 'react-native';
-import React, {useContext, useEffect, useState} from 'react';
+import React, {useEffect, useState} from 'react';
 import HeaderBar from '../../components/HeaderBar/HeaderBar';
 import PackingStats from '../../components/PackingStats/PackingStats';
 import DataPacking from '../../components/DataPacking/DataPacking';
 import BottomAction from '../../components/BottomAction/BottomAction';
 import Globalstyle from '../../style/globalstyle';
-import {
-  widthPercentageToDP as wp,
-  heightPercentageToDP as hp,
-} from 'react-native-responsive-screen';
+import {widthPercentageToDP as wp} from 'react-native-responsive-screen';
 
 export default function ProcessPacking({navigation, route}) {
   const {dataItems, dataPacking, pickingSummaryData} = route.params || {};

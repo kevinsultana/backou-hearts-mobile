@@ -11,7 +11,7 @@ import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
-import Globalstyle from '../style/globalstyle';
+import Globalstyle from '../../style/globalstyle';
 
 export default function FormInput({
   value,
@@ -27,13 +27,13 @@ export default function FormInput({
   return (
     <View>
       <Text
-        style={{
-          marginBottom: wp(2),
-          fontSize: wp(3),
-          fontWeight: '400',
-          fontFamily: 'Roboto',
-          color: 'black',
-        }}>
+        style={[
+          Globalstyle.text12400,
+          {
+            marginBottom: wp(2),
+            color: 'black',
+          },
+        ]}>
         {title}
       </Text>
 
