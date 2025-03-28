@@ -1,0 +1,399 @@
+import {
+  ActivityIndicator,
+  SafeAreaView,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
+import React, {useContext, useEffect, useState} from 'react';
+import Globalstyle from '../../../style/globalstyle';
+import HeaderBar from '../../../components/HeaderBar/HeaderBar';
+import {
+  heightPercentageToDP as hp,
+  widthPercentageToDP as wp,
+} from 'react-native-responsive-screen';
+import Gap from '../../../components/Gap';
+import {Checkbox} from 'react-native-paper';
+import SearchBar from '../../../components/ItemLocation/LocationMaintenance/SearchBar';
+import IconFilter from '../../../components/ItemLocation/LocationMaintenance/IconFilter';
+import ModalFilterGudang from '../../../components/ItemLocation/LocationMaintenance/ModalFilterGudang';
+import {GlobalContext} from '../../../context/GlobalContext';
+import DataItemLocation from '../../../components/ItemLocation/LocationMaintenance/DataItemLocation';
+import DataLocationPrint from '../../../components/ItemLocation/LocationMaintenance/DataLocationPrint';
+import axios from 'axios';
+import BottomActionPrint from '../../../components/ItemLocation/LocationMaintenance/BottomActionPrint';
+
+export default function PrinterSelection({navigation}) {
+  const [selectedOption, setSelectedOption] = useState('Semua Label');
+  const [selectAll, setSelectAll] = useState(false);
+  const [modalFilterVisible, setModalFilterVisible] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [dataLocation, setDataLocation] = useState([]);
+  const [selectedData, setSelectedData] = useState([]);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [originalDataLocation, setOriginalDataLocation] = useState([]);
+  const [checkedItems, setCheckedItems] = useState({});
+
+  const {warehouseAuth, userProfile} = useContext(GlobalContext);
+
+  const getData = async whCode => {
+    setLoading(true);
+    try {
+      const response = await axios.post(
+        'https://hdcs.hinodms.co.id/restapitest/frontend/web/index.php/warehouselocationitem/list',
+        {
+          CompanyCode: `${userProfile[0].CompanyCode}`,
+          WarehouseGroup: '',
+          WarehouseCode: whCode,
+          LocationCode: '',
+          MovingCode: '',
+          ItemCode: '',
+          QtyOnHand: '',
+          IsAvailable: '',
+          UserInfo: [
+            {
+              LoginID: 'MYHINO001',
+              Password: 'password123',
+            },
+          ],
+        },
+        {
+          headers: {
+            Id: 'hmsi',
+            Pwd: 'hmsi:hmsipassword123',
+            ProcFlag: 'GetWarehouseLocationItem',
+            'Content-Type': 'application/json',
+          },
+        },
+      );
+      const data = response.data.GetWarehouseLocationItemResult;
+      const sortedData = [...data].sort((a, b) => {
+        return a.LocationCode.toLowerCase().localeCompare(
+          b.LocationCode.toLowerCase(),
+        );
+      });
+
+      const addPropData = sortedData.map(item => ({
+        ...item,
+        checked: false,
+      }));
+
+      setDataLocation(addPropData);
+      setOriginalDataLocation(addPropData);
+      setLoading(false);
+      return sortedData;
+    } catch (error) {
+      setLoading(false);
+      console.log(error);
+      return [];
+    }
+  };
+
+  const handleChecked = locationCode => {
+    setCheckedItems(prev => {
+      const newCheckedItems = {
+        ...prev,
+        [locationCode]: !prev[locationCode], // Toggle checked status
+      };
+
+      setDataLocation(prevData => {
+        const updatedData = prevData.map(item => ({
+          ...item,
+          checked: newCheckedItems[item.LocationCode] || false,
+        }));
+
+        // Perbarui selectedData dengan hanya item yang dicentang
+        const newSelectedData = updatedData.filter(item => item.checked);
+        setSelectedData(newSelectedData);
+
+        // Update selectAll hanya jika semua item dicentang
+        setSelectAll(newSelectedData.length === prevData.length);
+
+        return updatedData;
+      });
+
+      return newCheckedItems;
+    });
+  };
+
+  const toggleSelectAll = () => {
+    const newSelectAll = !selectAll;
+    setSelectAll(newSelectAll);
+
+    setDataLocation(prevData => {
+      const updatedData = prevData.map(item => ({
+        ...item,
+        checked: newSelectAll,
+      }));
+
+      setSelectedData(newSelectAll ? updatedData : []); // Jangan kosongkan saat uncheck satu item
+
+      // Perbarui checkedItems agar tetap sinkron
+      setCheckedItems(
+        Object.fromEntries(
+          updatedData.map(item => [item.LocationCode, newSelectAll]),
+        ),
+      );
+
+      return updatedData;
+    });
+  };
+
+  useEffect(() => {
+    setSelectAll(selectedData.length === dataLocation.length);
+  }, [selectedData]);
+
+  const handleSearch = query => {
+    setSearchQuery(query);
+
+    if (query.trim() === '') {
+      setDataLocation(
+        originalDataLocation.map(item => ({
+          ...item,
+          checked: checkedItems[item.LocationCode] || false, // Ambil status checked jika ada
+        })),
+      );
+    } else {
+      const filteredData = originalDataLocation
+        .filter(
+          item =>
+            item.LocationCode.toLowerCase().includes(query.toLowerCase()) ||
+            (item.ItemCode &&
+              item.ItemCode.toLowerCase().includes(query.toLowerCase())),
+        )
+        .map(item => ({
+          ...item,
+          checked: checkedItems[item.LocationCode] || false, // Pastikan checked tetap ada
+        }));
+
+      setDataLocation(filteredData);
+    }
+  };
+
+  return (
+    <SafeAreaView style={Globalstyle.safeAreaViewBackground}>
+      <HeaderBar
+        title="Printer Selection"
+        onPress={() => navigation.goBack()}
+      />
+      {/* opsi cetak label */}
+      <View
+        style={{
+          marginTop: hp(2),
+          marginBottom: hp(1),
+          marginHorizontal: wp(4),
+          borderBottomWidth: wp(0.25),
+          borderBottomColor: Globalstyle.lightGreyColor,
+        }}>
+        <View style={{marginBottom: hp(2)}}>
+          <Text style={[Globalstyle.text12700, styles.textBlack]}>
+            Cetak Label
+          </Text>
+        </View>
+        <TouchableOpacity
+          onPress={() => setSelectedOption('Semua Label')}
+          style={
+            selectedOption === 'Semua Label'
+              ? styles.printOptionSelected
+              : styles.printOption
+          }>
+          <Text style={[Globalstyle.text12400, styles.textBlack]}>
+            Cetak Semua Label
+          </Text>
+          <View
+            style={
+              selectedOption === 'Semua Label'
+                ? styles.radioBtnSelected
+                : styles.radioBtn
+            }>
+            {selectedOption === 'Semua Label' && (
+              <View style={styles.radioBtnDotSelected} />
+            )}
+          </View>
+        </TouchableOpacity>
+        <TouchableOpacity
+          onPress={() => setSelectedOption('Label Lokasi')}
+          style={
+            selectedOption === 'Label Lokasi'
+              ? styles.printOptionSelected
+              : styles.printOption
+          }>
+          <Text style={[Globalstyle.text12400, styles.textBlack]}>
+            Cetak Label Lokasi
+          </Text>
+          <View
+            style={
+              selectedOption === 'Label Lokasi'
+                ? styles.radioBtnSelected
+                : styles.radioBtn
+            }>
+            {selectedOption === 'Label Lokasi' && (
+              <View style={styles.radioBtnDotSelected} />
+            )}
+          </View>
+        </TouchableOpacity>
+        <TouchableOpacity
+          onPress={() => setSelectedOption('Label Item')}
+          style={
+            selectedOption === 'Label Item'
+              ? styles.printOptionSelected
+              : styles.printOption
+          }>
+          <Text style={[Globalstyle.text12400, styles.textBlack]}>
+            Cetak Label Item
+          </Text>
+          <View
+            style={
+              selectedOption === 'Label Item'
+                ? styles.radioBtnSelected
+                : styles.radioBtn
+            }>
+            {selectedOption === 'Label Item' && (
+              <View style={styles.radioBtnDotSelected} />
+            )}
+          </View>
+        </TouchableOpacity>
+      </View>
+
+      {/* pilih yang mau di cetak  */}
+      <View
+        style={{
+          marginHorizontal: wp(4),
+          flexDirection: 'row',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          marginBottom: hp(1),
+          // backgroundColor: Globalstyle.redColor,
+        }}>
+        <View style={{alignItems: 'center', flexDirection: 'row'}}>
+          <Checkbox
+            status={selectAll === true ? 'checked' : 'unchecked'}
+            onPress={toggleSelectAll}
+            color={Globalstyle.greenColor}
+            uncheckedColor={Globalstyle.lightGreyColor}
+            disabled={dataLocation.length === 0}
+          />
+          <Text style={[Globalstyle.text12700, styles.textBlack]}>
+            Pilih Semua Data
+          </Text>
+        </View>
+        <Text style={[Globalstyle.text12700, styles.textBlack]}>
+          Data Terpilih {selectedData.length}
+        </Text>
+      </View>
+
+      {/* search bar dan icon filter */}
+      <View
+        style={{
+          marginHorizontal: wp(4),
+          flexDirection: 'row',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          marginBottom: hp(2),
+        }}>
+        <SearchBar
+          placeholder="Cari Data"
+          width={wp(82)}
+          value={searchQuery}
+          onChangeText={handleSearch}
+        />
+        <IconFilter
+          disabled={false}
+          onPress={() => {
+            setModalFilterVisible(true);
+          }}
+        />
+      </View>
+
+      {/* modal filter gudang */}
+      <ModalFilterGudang
+        visible={modalFilterVisible}
+        onPressVisible={() => {
+          setModalFilterVisible(false);
+        }}
+        dataGudang={warehouseAuth}
+        onPressAction={item => {
+          getData(`${item}`);
+          // console.log(item);
+        }}
+      />
+
+      {/* data itemlocation */}
+      <View style={{marginHorizontal: wp(4)}}>
+        {loading && <ActivityIndicator animating={true} />}
+        <DataLocationPrint
+          data={dataLocation.map(item => ({
+            ...item,
+            checked: checkedItems[item.LocationCode] || false,
+          }))}
+          onChecked={handleChecked}
+          selectAll={selectAll}
+        />
+      </View>
+
+      {/* bottom action */}
+      {dataLocation.length > 0 && (
+        <View style={{position: 'absolute', bottom: 0, width: '100%'}}>
+          <BottomActionPrint
+            onPressBack={() => navigation.goBack()}
+            onPressAction={() =>
+              navigation.navigate('PreviewPrinter', {
+                selectedOption: selectedOption,
+                selectedData: selectedData,
+              })
+            }
+            printDisabled={selectedData.length > 0}
+          />
+        </View>
+      )}
+    </SafeAreaView>
+  );
+}
+
+const styles = StyleSheet.create({
+  textBlack: {
+    color: Globalstyle.blackColor,
+  },
+  radioBtnDotSelected: {
+    padding: wp(1),
+    backgroundColor: Globalstyle.redColor,
+    borderRadius: 10,
+  },
+  radioBtnSelected: {
+    width: wp(4),
+    height: wp(4),
+    borderWidth: 1,
+    borderRadius: 20,
+    borderColor: Globalstyle.redColor,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  radioBtn: {
+    width: wp(4),
+    height: wp(4),
+    borderWidth: 1,
+    borderRadius: 20,
+    borderColor: Globalstyle.greyColor,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  printOption: {
+    marginBottom: hp(2),
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    paddingVertical: hp(0.25),
+    paddingHorizontal: wp(1),
+  },
+  printOptionSelected: {
+    marginBottom: hp(2),
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    paddingVertical: hp(0.25),
+    paddingHorizontal: wp(1),
+    borderWidth: wp(0.25),
+    borderRadius: wp(2),
+    alignItems: 'center',
+    borderColor: Globalstyle.redColor,
+  },
+});

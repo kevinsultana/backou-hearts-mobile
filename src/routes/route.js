@@ -32,6 +32,17 @@ import ForgotPassword from '../screens/Auth/ForgotPassword';
 import PrintLabelDokumenPC from '../screens/ProsesPacking/DetailPacking/PrintLabelDokumenPC';
 import DetailRiwayat from '../screens/ProsesPacking/DetailPacking/DetailRiwayat';
 
+//item Location
+import ItemLocationMaintenance from '../screens/ItemLocationMaintenance/ItemLocationMaintenance';
+import Dashboard from '../screens/ItemLocationMaintenance/Dashboard/Dashboard';
+import LocationMaintenance from '../screens/ItemLocationMaintenance/LocationMaintenance/LocationMaintenance';
+import ItemLocation from '../screens/ItemLocationMaintenance/Dashboard/ItemLocation';
+import LihatDetailItem from '../screens/ItemLocationMaintenance/LocationMaintenance/LihatDetailItem';
+import UbahTambahanItem from '../screens/ItemLocationMaintenance/LocationMaintenance/UbahTambahanItem';
+import UbahPindahItem from '../screens/ItemLocationMaintenance/LocationMaintenance/UbahPindahItem';
+import PrinterSelection from '../screens/ItemLocationMaintenance/LocationMaintenance/PrinterSelection';
+import PreviewPrinter from '../screens/ItemLocationMaintenance/LocationMaintenance/PreviewPrinter';
+
 const Stack = createNativeStackNavigator();
 const Tab = createBottomTabNavigator();
 
@@ -262,6 +273,88 @@ export default function Navigator() {
         }}
         name="DetailRiwayat"
         component={DetailRiwayat}
+      />
+      <Stack.Screen
+        options={{
+          headerShown: false,
+          statusBarBackgroundColor: '#BE071C',
+          statusBarStyle: 'light',
+        }}
+        name="ItemLocationMaintenance"
+        component={ItemLocationMaintenance}
+      />
+      <Stack.Screen
+        options={{
+          headerShown: false,
+          statusBarBackgroundColor: '#BE071C',
+          statusBarStyle: 'light',
+        }}
+        name="ItemLocation"
+        component={ItemLocation}
+      />
+      <Stack.Screen
+        options={{
+          headerShown: false,
+          statusBarBackgroundColor: '#BE071C',
+          statusBarStyle: 'light',
+        }}
+        name="Dashboard"
+        component={Dashboard}
+      />
+      <Stack.Screen
+        options={{
+          headerShown: false,
+          statusBarBackgroundColor: '#BE071C',
+          statusBarStyle: 'light',
+        }}
+        name="LocationMaintenance"
+        component={LocationMaintenance}
+      />
+      <Stack.Screen
+        options={{
+          headerShown: false,
+          statusBarBackgroundColor: '#BE071C',
+          statusBarStyle: 'light',
+        }}
+        name="LihatDetailItem"
+        component={LihatDetailItem}
+      />
+
+      <Stack.Screen
+        options={{
+          headerShown: false,
+          statusBarBackgroundColor: '#BE071C',
+          statusBarStyle: 'light',
+        }}
+        name="UbahTambahanItem"
+        component={UbahTambahanItem}
+      />
+      <Stack.Screen
+        options={{
+          headerShown: false,
+          statusBarBackgroundColor: '#BE071C',
+          statusBarStyle: 'light',
+        }}
+        name="UbahPindahItem"
+        component={UbahPindahItem}
+      />
+      <Stack.Screen
+        options={{
+          headerShown: false,
+          statusBarBackgroundColor: '#BE071C',
+          statusBarStyle: 'light',
+        }}
+        name="PrinterSelection"
+        component={PrinterSelection}
+      />
+      <Stack.Screen
+        options={{
+          headerShown: false,
+          statusBarBackgroundColor: '#BE071C',
+          statusBarStyle: 'light',
+        }}
+        name="PreviewPrinter"
+        component={PreviewPrinter}
       />
     </Stack.Navigator>
   );

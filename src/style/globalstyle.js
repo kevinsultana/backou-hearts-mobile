@@ -25,6 +25,11 @@ const Globalstyle = StyleSheet.create({
   redColorBG: '#FFF0F1',
   yellowColor: '#E8F91D',
   backdropColor: '#00000066',
+  mc0Color: '#FAFAFA',
+  mc1mc2Color: '#1CC70D',
+  mc3Color: '#257BED',
+  mc4Color: '#ED1B1B',
+  mc5Color: '#000000',
   safeAreaViewBackground: {
     backgroundColor: 'white',
     flex: 1,
@@ -56,6 +61,16 @@ const Globalstyle = StyleSheet.create({
   },
   text16700: {
     fontSize: wp(4.1),
+    fontWeight: '700',
+    fontFamily: 'Roboto',
+  },
+  text20700: {
+    fontSize: wp(5.1),
+    fontWeight: '700',
+    fontFamily: 'Roboto',
+  },
+  text32700: {
+    fontSize: wp(8.2),
     fontWeight: '700',
     fontFamily: 'Roboto',
   },

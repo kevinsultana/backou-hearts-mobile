@@ -100,7 +100,7 @@ export default function Home({navigation}) {
           />
           <MenuNavigation
             onPress={() => {
-              navigation.navigate('PrintLabel');
+              navigation.navigate('ItemLocationMaintenance');
             }}
             title={'Item Location'}
             icon={'truck'}
@@ -115,7 +115,9 @@ export default function Home({navigation}) {
             disabled={isLoading}
           />
           <MenuNavigation
-            onPress={() => {}}
+            onPress={() => {
+              navigation.navigate('PrintLabelStock');
+            }}
             title={'More'}
             icon={'dots-horizontal-circle'}
             disabled={isLoading}

@@ -279,11 +279,7 @@ export default function ModalPrinterSelect({
       visible={modalVisible}
       onRequestClose={onPressVisible}>
       <SafeAreaView style={{flex: 1}}>
-        <HeaderBar
-          onPress={() => {
-            onPressVisible;
-          }}
-        />
+        <HeaderBar onPress={() => onPressVisible()} />
         <ScrollView
           style={{flex: 1, paddingTop: wp(5), paddingHorizontal: wp(4)}}>
           <Text style={[styles.textHeader, {fontSize: wp(4)}]}>Bluetooth</Text>

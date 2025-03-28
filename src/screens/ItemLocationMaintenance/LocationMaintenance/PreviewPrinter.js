@@ -1,0 +1,109 @@
+import {Alert, Image, SafeAreaView, View} from 'react-native';
+import React, {useRef, useState} from 'react';
+import HeaderBar from '../../../components/HeaderBar/HeaderBar';
+import Globalstyle from '../../../style/globalstyle';
+import BottomActionPrint from '../../../components/ItemLocation/LocationMaintenance/BottomActionPrint';
+import PreviewPrintLabel from '../../../components/ItemLocation/LocationMaintenance/PreviewPrintLabel';
+import ViewShot from 'react-native-view-shot'; // Import ViewShot
+import {captureRef} from 'react-native-view-shot';
+import ModalPrinterSelect from '../../../components/ModalPrinterSelect/ModalPrinterSelect';
+import RNFS from 'react-native-fs';
+import {BluetoothEscposPrinter} from 'react-native-bluetooth-escpos-printer';
+
+export default function PreviewPrinter({navigation, route}) {
+  const {selectedOption, selectedData} = route.params;
+  const lokasiRefs = useRef([]);
+  const itemRefs = useRef([]);
+  const [modalPrinter, setModalPrinter] = useState(false);
+  // console.log(selectedOption);
+
+  const captureAndPrint = async () => {
+    try {
+      for (let i = 0; i < selectedData.length; i++) {
+        const lokasiUri = lokasiRefs.current[i]
+          ? await captureRef(lokasiRefs.current[i], {format: 'png', quality: 1})
+          : null;
+
+        const itemUri = itemRefs.current[i]
+          ? await captureRef(itemRefs.current[i], {format: 'png', quality: 1})
+          : null;
+
+        if (selectedOption === 'Semua Label') {
+          if (lokasiUri) await printImage(lokasiUri, false);
+          if (itemUri) await printImage(itemUri, false);
+        } else if (selectedOption === 'Label Lokasi' && lokasiUri) {
+          await printImage(lokasiUri, false);
+        } else if (selectedOption === 'Label Item' && itemUri) {
+          await printImage(itemUri, false);
+        }
+      }
+
+      // ✅ Alert hanya muncul sekali setelah semua pencetakan selesai
+      Alert.alert('Sukses', 'Semua label berhasil dicetak.');
+    } catch (error) {
+      console.error('Error capturing image:', error);
+      Alert.alert('Error', 'Gagal mencetak label.');
+    }
+  };
+
+  const printImage = async (imageUri, showAlert = true) => {
+    if (!imageUri) return;
+
+    try {
+      const base64Image = await RNFS.readFile(imageUri, 'base64');
+      await BluetoothEscposPrinter.printerAlign(
+        BluetoothEscposPrinter.ALIGN.LEFT,
+      );
+      await BluetoothEscposPrinter.setWidth(800);
+      await BluetoothEscposPrinter.printPic(base64Image, {width: 575});
+      await BluetoothEscposPrinter.printText('\n\r', {});
+
+      // Alert hanya muncul jika diminta
+      if (showAlert) {
+        Alert.alert('Sukses', 'Label berhasil dicetak.');
+      }
+    } catch (error) {
+      console.error('Error printing label:', error);
+      if (showAlert) {
+        Alert.alert('Error', 'Gagal mencetak label.');
+      }
+    }
+  };
+
+  return (
+    <SafeAreaView style={Globalstyle.safeAreaViewBackground}>
+      <HeaderBar onPress={() => navigation.goBack()} title="Preview Printer" />
+
+      {/* label */}
+      <View style={{marginHorizontal: 20, marginVertical: 20}}>
+        <PreviewPrintLabel
+          mainData={selectedData}
+          option={selectedOption}
+          lokasiRefs={lokasiRefs}
+          itemRefs={itemRefs}
+        />
+      </View>
+
+      {/* bottom action */}
+      <View style={{position: 'absolute', bottom: 0, width: '100%'}}>
+        <BottomActionPrint
+          onPressAction={() => setModalPrinter(true)}
+          printDisabled={selectedData.length > 0}
+          actionTitle="Print"
+          backTitle="Kembali"
+          onPressBack={() => navigation.goBack()}
+        />
+
+        {/* Modal Printer */}
+        <ModalPrinterSelect
+          modalVisible={modalPrinter}
+          onPressVisible={() => setModalPrinter(false)}
+          onPress={() => {
+            setModalPrinter(false);
+            captureAndPrint();
+          }}
+        />
+      </View>
+    </SafeAreaView>
+  );
+}

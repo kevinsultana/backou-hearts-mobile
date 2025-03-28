@@ -7,17 +7,29 @@ import {
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
 
-export default function HeaderBar({onPress, title}) {
+export default function HeaderBar({
+  onPress,
+  title,
+  printerVisible = false,
+  onPressPrinter,
+}) {
   return (
     <View style={styles.container}>
-      <TouchableOpacity
-        onPress={onPress}
-        style={{backgroundColor: Globalstyle.redColor}}>
-        <Icon name="arrow-left" size={hp(3)} color={Globalstyle.whiteColor} />
-      </TouchableOpacity>
-      <Text style={[styles.textTitle, Globalstyle.text16700]}>
-        {title ? title : 'Packing Process'}
-      </Text>
+      <View style={{flexDirection: 'row', alignItems: 'center', flex: 1}}>
+        <TouchableOpacity
+          onPress={onPress}
+          style={{backgroundColor: Globalstyle.redColor}}>
+          <Icon name="arrow-left" size={hp(3)} color={Globalstyle.whiteColor} />
+        </TouchableOpacity>
+        <Text style={[styles.textTitle, Globalstyle.text16700]}>
+          {title ? title : 'Packing Process'}
+        </Text>
+      </View>
+      {printerVisible && (
+        <TouchableOpacity onPress={onPressPrinter}>
+          <Icon name="printer" size={hp(3)} color={Globalstyle.whiteColor} />
+        </TouchableOpacity>
+      )}
     </View>
   );
 }

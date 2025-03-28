@@ -52,6 +52,28 @@
 //     }
 //   }, []);
 
+//   const PrintLabelQR = async () => {
+//     const savedImagePath = await captureAndSaveQR(); // Tunggu sampai selesai
+
+//     if (!savedImagePath) {
+//       Alert.alert('Error', 'Tidak ada gambar yang tersimpan.');
+//       return;
+//     }
+//     try {
+//       const base64Image = await RNFS.readFile(savedImagePath, 'base64');
+//       await BluetoothEscposPrinter.setWidth(800);
+//       await BluetoothEscposPrinter.printPic(base64Image, {
+//         width: 220,
+//         left: 170,
+//       });
+//       await BluetoothEscposPrinter.printText('\n\r', {});
+//       Alert.alert('Sukses', 'QR Code berhasil dicetak.');
+//     } catch (error) {
+//       console.error('Error printing label:', error);
+//       Alert.alert('Error', 'Gagal mencetak QR Code.');
+//     }
+//   };
+
 //   const captureAndSaveBarCode = useCallback(async () => {
 //     try {
 //       const uri = await viewRefBarCode.current.capture();
@@ -74,27 +96,6 @@
 //     }
 //   }, []);
 
-//   const PrintLabelQR = async () => {
-//     const savedImagePath = await captureAndSaveQR(); // Tunggu sampai selesai
-
-//     if (!savedImagePath) {
-//       Alert.alert('Error', 'Tidak ada gambar yang tersimpan.');
-//       return;
-//     }
-//     try {
-//       const base64Image = await RNFS.readFile(savedImagePath, 'base64');
-//       await BluetoothEscposPrinter.setWidth(800);
-//       await BluetoothEscposPrinter.printPic(base64Image, {
-//         width: 220,
-//         left: 170,
-//       });
-//       await BluetoothEscposPrinter.printText('\n\r', {});
-//       Alert.alert('Sukses', 'QR Code berhasil dicetak.');
-//     } catch (error) {
-//       console.error('Error printing label:', error);
-//       Alert.alert('Error', 'Gagal mencetak QR Code.');
-//     }
-//   };
 //   const PrintLabelBarCode = async () => {
 //     const savedImagePath = await captureAndSaveBarCode(); // Tunggu sampai selesai
 
@@ -280,15 +281,16 @@ import React from 'react';
 import {widthPercentageToDP as wp} from 'react-native-responsive-screen';
 import Gap from '../components/Gap';
 import HeaderBar from '../components/HeaderBar/HeaderBar';
+import Globalstyle from '../style/globalstyle';
 
 export default function PrintLabelStock({navigation}) {
   return (
-    <SafeAreaView style={{flex: 1, backgroundColor: 'white'}}>
+    <SafeAreaView style={Globalstyle.safeAreaViewBackground}>
       <HeaderBar
         onPress={() => {
           navigation.goBack();
         }}
-        title="Stock Counting"
+        title="Item Location"
       />
       <View style={{flex: 1, alignItems: 'center', justifyContent: 'center'}}>
         <Image
@@ -296,9 +298,11 @@ export default function PrintLabelStock({navigation}) {
           style={{width: wp(27), height: wp(27), resizeMode: 'cover'}}
         />
         <Gap height={wp(4)} />
-        <Text style={styles.text14700}>Under Development</Text>
+        <Text style={[Globalstyle.text16700, styles.textBlack]}>
+          Under Development
+        </Text>
         <Gap height={wp(2)} />
-        <Text style={styles.text12400}>
+        <Text style={[Globalstyle.text12400, styles.textBlack]}>
           We'll be here soon with exceptional service
         </Text>
       </View>
@@ -307,16 +311,7 @@ export default function PrintLabelStock({navigation}) {
 }
 
 const styles = StyleSheet.create({
-  text14700: {
-    fontSize: wp(4),
-    fontWeight: '700',
-    fontFamily: 'Roboto',
-    color: 'black',
-  },
-  text12400: {
-    fontSize: wp(3),
-    fontWeight: '400',
-    fontFamily: 'Roboto',
-    color: 'black',
+  textBlack: {
+    color: Globalstyle.blackColor,
   },
 });

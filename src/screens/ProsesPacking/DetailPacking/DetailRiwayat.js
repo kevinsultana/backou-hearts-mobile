@@ -9,7 +9,10 @@ import {
 } from 'react-native';
 import React, {useState} from 'react';
 import HeaderBar from '../../../components/HeaderBar/HeaderBar';
-import {widthPercentageToDP as wp} from 'react-native-responsive-screen';
+import {
+  heightPercentageToDP as hp,
+  widthPercentageToDP as wp,
+} from 'react-native-responsive-screen';
 import Gap from '../../../components/Gap';
 import BottomActionPC from '../../../components/BottomActionPC/BottomActionPC';
 import Globalstyle from '../../../style/globalstyle';
@@ -21,7 +24,7 @@ export default function DetailRiwayat({navigation, route}) {
   const [modalVisible, setModalVisible] = useState(true);
   const [modalGambar, setModalGambar] = useState(false);
 
-  const base64Image = dataItems[0].DeliveryAttachment;
+  const urlImage = dataItems[0].DeliveryAttachment;
 
   const formatDate = dateString => {
     const date = new Date(dateString);
@@ -68,7 +71,7 @@ export default function DetailRiwayat({navigation, route}) {
                 <Image
                   style={styles.image}
                   source={{
-                    uri: `data:image/png;base64,${base64Image}`,
+                    uri: `${urlImage}`,
                   }}
                 />
               </Pressable>
@@ -122,7 +125,7 @@ export default function DetailRiwayat({navigation, route}) {
               <Image
                 style={styles.imagePopUp}
                 source={{
-                  uri: `data:image/jpeg;base64,${base64Image}`,
+                  uri: `${urlImage}`,
                 }}
               />
             </Pressable>
@@ -136,7 +139,7 @@ export default function DetailRiwayat({navigation, route}) {
 const styles = StyleSheet.create({
   imagePopUp: {
     width: wp(90),
-    height: wp(90),
+    height: hp(50),
     resizeMode: 'contain',
     borderRadius: wp(3),
   },
@@ -147,7 +150,7 @@ const styles = StyleSheet.create({
   },
   image: {
     width: wp(30),
-    height: wp(30),
+    height: hp(15),
     resizeMode: 'cover',
   },
   container: {

@@ -367,10 +367,11 @@ import React from 'react';
 import {widthPercentageToDP as wp} from 'react-native-responsive-screen';
 import Gap from '../components/Gap';
 import HeaderBar from '../components/HeaderBar/HeaderBar';
+import Globalstyle from '../style/globalstyle';
 
 export default function PrintLabel({navigation}) {
   return (
-    <SafeAreaView style={{flex: 1, backgroundColor: 'white'}}>
+    <SafeAreaView style={Globalstyle.safeAreaViewBackground}>
       <HeaderBar
         onPress={() => {
           navigation.goBack();
@@ -383,9 +384,11 @@ export default function PrintLabel({navigation}) {
           style={{width: wp(27), height: wp(27), resizeMode: 'cover'}}
         />
         <Gap height={wp(4)} />
-        <Text style={styles.text14700}>Under Development</Text>
+        <Text style={[Globalstyle.text16700, styles.textBlack]}>
+          Under Development
+        </Text>
         <Gap height={wp(2)} />
-        <Text style={styles.text12400}>
+        <Text style={[Globalstyle.text12400, styles.textBlack]}>
           We'll be here soon with exceptional service
         </Text>
       </View>
@@ -394,16 +397,7 @@ export default function PrintLabel({navigation}) {
 }
 
 const styles = StyleSheet.create({
-  text14700: {
-    fontSize: wp(4),
-    fontWeight: '700',
-    fontFamily: 'Roboto',
-    color: 'black',
-  },
-  text12400: {
-    fontSize: wp(3),
-    fontWeight: '400',
-    fontFamily: 'Roboto',
-    color: 'black',
+  textBlack: {
+    color: Globalstyle.blackColor,
   },
 });

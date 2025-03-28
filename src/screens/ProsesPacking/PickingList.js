@@ -115,7 +115,7 @@ export default function PickingList({navigation}) {
       });
 
       const fetchedData =
-        response.data.picking_list
+        response?.data.picking_list
           .GetOustandingPickingListSummaryRegisterResult;
 
       // Filter berdasarkan userWhGroup dan userWhCode

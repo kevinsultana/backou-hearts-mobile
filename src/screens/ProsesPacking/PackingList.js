@@ -28,8 +28,6 @@ export default function PackingList({navigation}) {
   const [filterOption, setFilterOption] = useState(null);
   const [filterField, setFilterField] = useState(null);
 
-  const {setPackingListSummary} = useContext(GlobalContext);
-
   const handleSelectFilter = (sortOption, sortField) => {
     setFilterOption(sortOption);
     setFilterField(sortField);
@@ -70,14 +68,11 @@ export default function PackingList({navigation}) {
         },
       });
       const fetchedData =
-        response.data.packing_list_summary.GetPackingListSummaryRegisterResult;
+        response?.data.packing_list_summary.GetPackingListSummaryRegisterResult;
       setDataPackingList(
         sortDataPackingList(fetchedData, 'PackListDate', 'A-Z'),
       );
       setFilteredData(sortDataPackingList(fetchedData, 'PackListDocNo', 'A-Z'));
-      setPackingListSummary(
-        sortDataPackingList(fetchedData, 'PackListDate', 'A-Z'),
-      );
       setLoading(false);
     } catch (error) {
       setLoading(false);

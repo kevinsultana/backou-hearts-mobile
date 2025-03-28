@@ -10,7 +10,7 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import React, {useContext, useEffect, useRef, useState} from 'react';
+import React, {useEffect, useRef, useState} from 'react';
 import {widthPercentageToDP as wp} from 'react-native-responsive-screen';
 import Globalstyle from '../../style/globalstyle';
 import Gap from '../Gap';
@@ -21,7 +21,6 @@ import Icons from 'react-native-vector-icons/MaterialIcons';
 import {isAxiosError} from 'axios';
 import ImageResizer from 'react-native-image-resizer';
 import RNFS from 'react-native-fs';
-import {GlobalContext} from '../../context/GlobalContext';
 import {launchImageLibrary} from 'react-native-image-picker';
 import Toast from 'react-native-toast-message';
 import EncryptedStorage from 'react-native-encrypted-storage';
@@ -144,7 +143,7 @@ export default function ModalKonfirmasiPengiriman({
         {
           airwaybill_no: airwayBillNo,
           delivery_date: formattedDate,
-          delivery_image: `data:image/jpeg;base64,${base64Photo}`,
+          delivery_image: `${base64Photo}`,
           expedition_code: expeditionCode,
           expedition_name: expeditionName,
           packing_list_no: data.PackListDocNo,

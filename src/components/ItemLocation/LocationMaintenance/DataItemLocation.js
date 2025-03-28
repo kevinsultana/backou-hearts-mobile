@@ -1,0 +1,137 @@
+import {
+  FlatList,
+  Image,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
+import React from 'react';
+import {
+  widthPercentageToDP as wp,
+  heightPercentageToDP as hp,
+} from 'react-native-responsive-screen';
+import Globalstyle from '../../../style/globalstyle';
+import Gap from '../../Gap';
+
+export default function DataItemLocation({data, onPressLihat, onPressUbah}) {
+  const newData = data.map(item => ({...item, Printed: false}));
+
+  const renderItem = item => {
+    return (
+      <View style={styles.container}>
+        <View style={[styles.listData]}>
+          <Text style={[styles.textBlack, Globalstyle.text16700]}>
+            {item.item.LocationCode}
+          </Text>
+          <Text
+            style={[
+              Globalstyle.text12400,
+              item.item.ItemName === ''
+                ? {
+                    color: '#D72557',
+                    backgroundColor: '#FFECF1',
+                    paddingHorizontal: wp(2),
+                    paddingVertical: hp(0.5),
+                  }
+                : item.item.Printed === true
+                ? {
+                    color: '#1CC70D',
+                    backgroundColor: '#E9FFE8',
+                    paddingHorizontal: wp(2),
+                    paddingVertical: hp(0.5),
+                  }
+                : {
+                    color: '#C7540D',
+                    backgroundColor: '#FFECE0',
+                    paddingHorizontal: wp(2),
+                    paddingVertical: hp(0.5),
+                  },
+            ]}>
+            {item.item.ItemName === ''
+              ? 'Belum Ada Item'
+              : item.item.Printed === true
+              ? 'Label Tercetak'
+              : 'Label Belum Dicetak'}
+          </Text>
+        </View>
+        <View style={[styles.listData, {marginBottom: hp(1)}]}>
+          <Text style={[styles.textBlack, Globalstyle.text12400]}>
+            {item.item.ItemCode} - {item.item.ItemName}
+          </Text>
+          <Text style={[styles.textBlack, Globalstyle.text12400]}>
+            MC {item.item.MovingCode}
+          </Text>
+        </View>
+        <View style={styles.listData}>
+          <Text style={[styles.textBlack, Globalstyle.text12400]}>
+            {item.item.WarehouseCode} - {item.item.WarehouseName}
+          </Text>
+          <Text style={[styles.textBlack, Globalstyle.text12400]}>
+            {Number(item.item.QtyOnHand)} Qty
+          </Text>
+        </View>
+        <View style={styles.action}>
+          <TouchableOpacity onPress={() => onPressUbah(item)}>
+            <Text style={[styles.textRed, Globalstyle.text12400]}>Ubah</Text>
+          </TouchableOpacity>
+          <TouchableOpacity onPress={() => onPressLihat(item)}>
+            <Text style={[styles.textRed, Globalstyle.text12400]}>Lihat</Text>
+          </TouchableOpacity>
+        </View>
+      </View>
+    );
+  };
+
+  const ListEmptyComponent = () => (
+    <View
+      style={{
+        justifyContent: 'center',
+        alignItems: 'center',
+        height: hp(66),
+      }}>
+      <Image
+        source={require('../../../assets/empty.png')}
+        style={{width: wp(40), height: hp(20), resizeMode: 'contain'}}
+      />
+      <Text style={Globalstyle.text12400}>Data Belum Tersedia</Text>
+    </View>
+  );
+
+  return (
+    <FlatList
+      data={newData}
+      renderItem={renderItem}
+      ListEmptyComponent={ListEmptyComponent}
+      showsVerticalScrollIndicator={false}
+      ListFooterComponent={() => <Gap height={hp(10)} />}
+    />
+  );
+}
+
+const styles = StyleSheet.create({
+  textRed: {
+    color: Globalstyle.redColor,
+  },
+  textBlack: {
+    color: Globalstyle.blackColor,
+  },
+  action: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignSelf: 'flex-end',
+    width: wp(18),
+  },
+  listData: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginBottom: hp(1.5),
+  },
+  container: {
+    borderWidth: wp(0.25),
+    borderRadius: wp(3),
+    padding: wp(3),
+    marginBottom: hp(1.5),
+    borderColor: Globalstyle.borderColor,
+  },
+});
