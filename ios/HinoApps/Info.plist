@@ -73,5 +73,11 @@
     </array>
 	<key>NSCameraUsageDescription</key>
 	<string>We need access to your camera to scan QR codes.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Aplikasi membutuhkan akses ke Photo Library untuk memilih gambar.</string>
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>Aplikasi membutuhkan akses untuk menyimpan gambar ke Photo Library.</string>
+	<key>CFBundleIconName</key>
+	<string>AppIcon</string>
 </dict>
 </plist>
