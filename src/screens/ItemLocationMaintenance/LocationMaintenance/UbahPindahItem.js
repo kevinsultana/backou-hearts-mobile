@@ -81,14 +81,14 @@ export default function UbahPindahItem({navigation, route}) {
     setModalCamera(true);
   };
   const onPressSimpan = () => {
-    console.log('simpan');
+    Toast.show({type: 'error', text1: 'Belum ada API nya'});
   };
 
   const scannedData = data => {
     const isValidLocation = dataLocation.some(item => item.value === data);
 
     if (isValidLocation) {
-      Toast.show({type: 'success', text1: 'Lokasi ditemukan'});
+      Toast.show({type: 'success', text1: `Lokasi ditemukan ${data}`});
       setDropdownValue(data);
     } else {
       Toast.show({type: 'error', text1: `Lokasi tidak ditemukan ${data}`});
@@ -219,7 +219,7 @@ export default function UbahPindahItem({navigation, route}) {
                 }}
                 placeholder={loading ? 'Loading...' : 'Pilih Lokasi'}
                 placeholderStyle={[Globalstyle.text12400, styles.textBlack]}
-                selectedTextStyle={[Globalstyle.text12400, styles.textBlack]}
+                selectedTextStyle={[Globalstyle.text12700, styles.textBlack]}
                 itemTextStyle={[Globalstyle.text12400, styles.textBlack]}
                 search={true}
                 searchPlaceholder="Pilih Lokasi"
@@ -251,7 +251,9 @@ export default function UbahPindahItem({navigation, route}) {
                     color="black"
                   />
                 </TouchableOpacity>
-                <Text style={[Globalstyle.text12700, styles.textBlack]}>0</Text>
+                <Text style={[Globalstyle.text12700, styles.textBlack]}>
+                  {Number(item.QtyOnHand)}
+                </Text>
                 <TouchableOpacity>
                   <Icon name="plus-circle-outline" size={wp(5)} color="black" />
                 </TouchableOpacity>
@@ -395,7 +397,7 @@ export default function UbahPindahItem({navigation, route}) {
         data={item}
         onPressScan={onPressScan}
         onPressSimpan={onPressSimpan}
-        loading={loading}
+        loading={dataLocation.length === 0}
       />
 
       <ModalCameraItemLocation

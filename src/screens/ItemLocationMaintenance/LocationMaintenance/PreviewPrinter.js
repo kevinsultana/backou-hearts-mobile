@@ -9,6 +9,7 @@ import {captureRef} from 'react-native-view-shot';
 import ModalPrinterSelect from '../../../components/ModalPrinterSelect/ModalPrinterSelect';
 import RNFS from 'react-native-fs';
 import {BluetoothEscposPrinter} from 'react-native-bluetooth-escpos-printer';
+import Toast from 'react-native-toast-message';
 
 export default function PreviewPrinter({navigation, route}) {
   const {selectedOption, selectedData} = route.params;
@@ -39,10 +40,13 @@ export default function PreviewPrinter({navigation, route}) {
       }
 
       // ✅ Alert hanya muncul sekali setelah semua pencetakan selesai
-      Alert.alert('Sukses', 'Semua label berhasil dicetak.');
+      Toast.show({type: 'success', text1: 'Semua label berhasil dicetak.'});
     } catch (error) {
       console.error('Error capturing image:', error);
-      Alert.alert('Error', 'Gagal mencetak label.');
+      Toast.show({
+        type: 'error',
+        text1: 'Gagal Mencetak Label, silahkn coba lagi',
+      });
     }
   };
 
@@ -60,12 +64,15 @@ export default function PreviewPrinter({navigation, route}) {
 
       // Alert hanya muncul jika diminta
       if (showAlert) {
-        Alert.alert('Sukses', 'Label berhasil dicetak.');
+        Toast.show({type: 'success', text1: 'Label berhasil dicetak.'});
       }
     } catch (error) {
       console.error('Error printing label:', error);
       if (showAlert) {
-        Alert.alert('Error', 'Gagal mencetak label.');
+        Toast.show({
+          type: 'error',
+          text1: 'Gagal Mencetak Label, silahkn coba lagi',
+        });
       }
     }
   };

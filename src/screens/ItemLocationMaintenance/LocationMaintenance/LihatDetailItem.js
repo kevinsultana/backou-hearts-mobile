@@ -17,6 +17,7 @@ import BottomActionLocation from '../../../components/ItemLocation/LocationMaint
 import Icon from 'react-native-vector-icons/FontAwesome5';
 import ModalKonfirmasi from '../../../components/ItemLocation/LocationMaintenance/ModalKonfirmasi';
 import ModalPilihLabel from '../../../components/ItemLocation/LocationMaintenance/ModalPilihLabel';
+import Toast from 'react-native-toast-message';
 
 export default function LihatDetailItem({navigation, route}) {
   const {item} = route.params;
@@ -57,6 +58,11 @@ export default function LihatDetailItem({navigation, route}) {
     } else if (item.ItemCode !== '' && item.QtyOnHand !== '.00') {
       navigation.navigate('UbahPindahItem', {item: item});
     }
+  };
+
+  const hadleDeleteItem = () => {
+    setShowModalKonfirmasi(false);
+    Toast.show({type: 'error', text1: 'Belum ada API nya'});
   };
 
   return (
@@ -114,6 +120,7 @@ export default function LihatDetailItem({navigation, route}) {
       <ModalKonfirmasi
         visible={showModalKonfirmasi}
         onRequestClose={() => setShowModalKonfirmasi(false)}
+        onPressAction={hadleDeleteItem}
       />
 
       {/* Bottom Action */}

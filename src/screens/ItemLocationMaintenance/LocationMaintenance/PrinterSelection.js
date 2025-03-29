@@ -141,8 +141,10 @@ export default function PrinterSelection({navigation}) {
   };
 
   useEffect(() => {
-    setSelectAll(selectedData.length === dataLocation.length);
-  }, [selectedData]);
+    if (dataLocation.length > 0) {
+      setSelectAll(selectedData.length === dataLocation.length);
+    }
+  }, [selectedData, dataLocation]);
 
   const handleSearch = query => {
     setSearchQuery(query);

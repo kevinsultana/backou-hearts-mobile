@@ -26,23 +26,24 @@ export default function UbahTambahanItem({navigation, route}) {
   const [RawDataItem, setRawDataItem] = useState([]);
   const [loading, setLoading] = useState(false);
   const [modalCamera, setModalCamera] = useState(false);
-  // console.log(JSON.stringify(RawDataItem, null, 2));
+  // console.log(JSON.stringify(dropdownValue, null, 2));
 
   const year = new Date().getFullYear();
   const month = new Date().getMonth() + 1;
   const periodMonth = month.toString().padStart(2, '0');
+  // console.log(year);
 
   const getDataLocationEmpty = async () => {
     setLoading(true);
     try {
       const response = await axios.post(
-        'https://hdcs.hinodms.co.id/restapi/frontend/web/index.php/masterstocklistitem/list',
+        'https://hdcs.hinodms.co.id/restapitest/frontend/web/index.php/masterstocklistitem/list',
         {
           CompanyCode: `${item.CompanyCode}`,
           PeriodMonth: `${periodMonth}`,
           PeriodYear: `${year}`,
-          WarehouseGroup: `${item.WarehouseGroup}`,
-          WarehouseCode: `${item.WarehouseCode}`,
+          WhsGroup: ``,
+          WhsCode: `${item.WarehouseCode}`,
           ItemCode: '',
           UserInfo: [
             {
@@ -78,21 +79,11 @@ export default function UbahTambahanItem({navigation, route}) {
     value: item.ItemNo,
   }));
 
-  // console.log(JSON.stringify(RawDataItem, null, 2));
-
-  const dataItem = [
-    {name: 'A', value: 'A'},
-    {name: 'B', value: 'B'},
-    {name: 'C', value: 'C'},
-    {name: 'D', value: 'D'},
-  ];
-
   const onPressScan = () => {
-    console.log('scan');
     setModalCamera(true);
   };
   const onPressSimpan = () => {
-    console.log('simpan');
+    Toast.show({type: 'error', text1: 'Belum ada API nya'});
   };
 
   const scannedData = data => {
@@ -105,6 +96,8 @@ export default function UbahTambahanItem({navigation, route}) {
       Toast.show({type: 'error', text1: 'Item tidak ditemukan'});
     }
   };
+
+  const dataItem = RawDataItem?.find(item => item.ItemNo === dropdownValue);
 
   return (
     <SafeAreaView style={Globalstyle.safeAreaViewBackground}>
@@ -201,7 +194,7 @@ export default function UbahTambahanItem({navigation, route}) {
                 }}
                 placeholder={loading ? 'Loading . . . ' : 'Pilih Item'}
                 placeholderStyle={[Globalstyle.text12400, styles.textBlack]}
-                selectedTextStyle={[Globalstyle.text12400, styles.textBlack]}
+                selectedTextStyle={[Globalstyle.text12700, styles.textBlack]}
                 itemTextStyle={[Globalstyle.text12400, styles.textBlack]}
                 search={true}
                 searchPlaceholder="Pilih Item"
@@ -283,7 +276,9 @@ export default function UbahTambahanItem({navigation, route}) {
                     color="black"
                   />
                 </TouchableOpacity>
-                <Text style={[Globalstyle.text12700, styles.textBlack]}>0</Text>
+                <Text style={[Globalstyle.text12700, styles.textBlack]}>
+                  {dataItem?.Available}
+                </Text>
                 <TouchableOpacity>
                   <Icon name="plus-circle-outline" size={wp(5)} color="black" />
                 </TouchableOpacity>
@@ -298,7 +293,7 @@ export default function UbahTambahanItem({navigation, route}) {
         data={item}
         onPressScan={onPressScan}
         onPressSimpan={onPressSimpan}
-        loading={loading}
+        loading={dataItemCode.length === 0}
       />
 
       <ModalCameraItemLocation
