@@ -42,6 +42,9 @@ import UbahTambahanItem from '../screens/ItemLocationMaintenance/LocationMainten
 import UbahPindahItem from '../screens/ItemLocationMaintenance/LocationMaintenance/UbahPindahItem';
 import PrinterSelection from '../screens/ItemLocationMaintenance/LocationMaintenance/PrinterSelection';
 import PreviewPrinter from '../screens/ItemLocationMaintenance/LocationMaintenance/PreviewPrinter';
+import StockOpname from '../screens/StockOpname/StockOpname';
+import LihatDataStockOpname from '../screens/StockOpname/LihatDataStockOpname';
+import UbahDataStockOpname from '../screens/StockOpname/UbahDataStockOpname';
 
 const Stack = createNativeStackNavigator();
 const Tab = createBottomTabNavigator();
@@ -355,6 +358,33 @@ export default function Navigator() {
         }}
         name="PreviewPrinter"
         component={PreviewPrinter}
+      />
+      <Stack.Screen
+        options={{
+          headerShown: false,
+          statusBarBackgroundColor: '#BE071C',
+          statusBarStyle: 'light',
+        }}
+        name="StockOpname"
+        component={StockOpname}
+      />
+      <Stack.Screen
+        options={{
+          headerShown: false,
+          statusBarBackgroundColor: '#BE071C',
+          statusBarStyle: 'light',
+        }}
+        name="LihatDataStockOpname"
+        component={LihatDataStockOpname}
+      />
+      <Stack.Screen
+        options={{
+          headerShown: false,
+          statusBarBackgroundColor: '#BE071C',
+          statusBarStyle: 'light',
+        }}
+        name="UbahDataStockOpname"
+        component={UbahDataStockOpname}
       />
     </Stack.Navigator>
   );

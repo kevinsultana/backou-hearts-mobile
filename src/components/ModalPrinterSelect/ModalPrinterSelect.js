@@ -391,19 +391,23 @@ export default function ModalPrinterSelect({
               );
             })}
           </View>
-          <Button title="scan" onPress={() => scanDevices()} />
-          <Gap height={wp(5)} />
+          <Gap height={hp(5)} />
         </ScrollView>
-        <View style={{marginHorizontal: wp(4), marginVertical: wp(3.5)}}>
-          <BottomAction
-            backBtn={true}
-            textAction={'Print QR Code'}
-            onPressBackBtn={onPressVisible}
-            disabled={boundAddress.length < 1}
-            onPress={onPress}
-          />
-        </View>
       </SafeAreaView>
+      <View
+        style={{
+          marginHorizontal: wp(4),
+          marginVertical: wp(3.5),
+        }}>
+        <BottomAction
+          backBtn={true}
+          backBtnTitle="Batal"
+          textAction={'Print QR Label'}
+          onPressBackBtn={onPressVisible}
+          disabled={boundAddress.length < 1}
+          onPress={onPress}
+        />
+      </View>
     </Modal>
   );
 }

@@ -290,7 +290,7 @@ export default function PrintLabelStock({navigation}) {
         onPress={() => {
           navigation.goBack();
         }}
-        title="Item Location"
+        title="Under Development"
       />
       <View style={{flex: 1, alignItems: 'center', justifyContent: 'center'}}>
         <Image

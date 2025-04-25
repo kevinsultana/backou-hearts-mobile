@@ -256,12 +256,12 @@ export default function LabelPreviewPC({
                   </Text>
                   <View style={{marginVertical: wp(2)}}>
                     <QRCode
-                      value={`https://grading.unotek.co.id/form-code-document/${encodeURIComponent(
-                        item.PackListDocNo,
-                      )}/${item.CompanyCode}/${item.DealerRepCode}`}
-                      // value={`https://hearts-packing-fe.unotek.co.id/form-code-document/${encodeURIComponent(
+                      // value={`https://grading.unotek.co.id/form-code-document/${encodeURIComponent(
                       //   item.PackListDocNo,
                       // )}/${item.CompanyCode}/${item.DealerRepCode}`}
+                      value={`https://hearts-dev.hinodms.co.id/form-code-document/${encodeURIComponent(
+                        item.PackListDocNo,
+                      )}/${item.CompanyCode}/${item.DealerRepCode}`}
                       size={wp(18)}
                       color="black"
                       backgroundColor="white"

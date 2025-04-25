@@ -28,7 +28,7 @@ export default function ItemLocation({navigation}) {
     );
   };
 
-  console.log(isWarehouseAuthorized());
+  // console.log(isWarehouseAuthorized());
 
   const [loading, setloading] = useState(false);
   const [dataItemLocation, setdataItemLocation] = useState([]);

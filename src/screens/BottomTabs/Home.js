@@ -108,7 +108,7 @@ export default function Home({navigation}) {
           />
           <MenuNavigation
             onPress={() => {
-              navigation.navigate('PrintLabelStock');
+              navigation.navigate('StockOpname');
             }}
             title={'Stock Counting'}
             icon={'calculator'}
@@ -131,7 +131,8 @@ export default function Home({navigation}) {
           <Text style={[Globalstyle.text16700, styles.textBlack]}>
             Latest News
           </Text>
-          <TouchableOpacity>
+          <TouchableOpacity
+            onPress={() => navigation.navigate('PrintLabelStock')}>
             <Text style={[Globalstyle.text12400, styles.textRed]}>
               Lihat Lainnya
             </Text>

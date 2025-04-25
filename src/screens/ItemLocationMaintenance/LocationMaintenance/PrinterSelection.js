@@ -23,6 +23,7 @@ import DataItemLocation from '../../../components/ItemLocation/LocationMaintenan
 import DataLocationPrint from '../../../components/ItemLocation/LocationMaintenance/DataLocationPrint';
 import axios from 'axios';
 import BottomActionPrint from '../../../components/ItemLocation/LocationMaintenance/BottomActionPrint';
+import SkeletonLoaderPrintSelectedItemLocation from '../../../components/SkeletonLoader/SkeletonLoaderPrintSelectedItemLocation';
 
 export default function PrinterSelection({navigation}) {
   const [selectedOption, setSelectedOption] = useState('Semua Label');
@@ -94,7 +95,7 @@ export default function PrinterSelection({navigation}) {
     setCheckedItems(prev => {
       const newCheckedItems = {
         ...prev,
-        [locationCode]: !prev[locationCode], // Toggle checked status
+        [locationCode]: !prev[locationCode],
       };
 
       setDataLocation(prevData => {
@@ -103,11 +104,9 @@ export default function PrinterSelection({navigation}) {
           checked: newCheckedItems[item.LocationCode] || false,
         }));
 
-        // Perbarui selectedData dengan hanya item yang dicentang
         const newSelectedData = updatedData.filter(item => item.checked);
         setSelectedData(newSelectedData);
 
-        // Update selectAll hanya jika semua item dicentang
         setSelectAll(newSelectedData.length === prevData.length);
 
         return updatedData;
@@ -127,9 +126,8 @@ export default function PrinterSelection({navigation}) {
         checked: newSelectAll,
       }));
 
-      setSelectedData(newSelectAll ? updatedData : []); // Jangan kosongkan saat uncheck satu item
+      setSelectedData(newSelectAll ? updatedData : []);
 
-      // Perbarui checkedItems agar tetap sinkron
       setCheckedItems(
         Object.fromEntries(
           updatedData.map(item => [item.LocationCode, newSelectAll]),
@@ -153,7 +151,7 @@ export default function PrinterSelection({navigation}) {
       setDataLocation(
         originalDataLocation.map(item => ({
           ...item,
-          checked: checkedItems[item.LocationCode] || false, // Ambil status checked jika ada
+          checked: checkedItems[item.LocationCode] || false,
         })),
       );
     } else {
@@ -323,7 +321,7 @@ export default function PrinterSelection({navigation}) {
 
       {/* data itemlocation */}
       <View style={{marginHorizontal: wp(4)}}>
-        {loading && <ActivityIndicator animating={true} />}
+        {loading && <SkeletonLoaderPrintSelectedItemLocation />}
         <DataLocationPrint
           data={dataLocation.map(item => ({
             ...item,

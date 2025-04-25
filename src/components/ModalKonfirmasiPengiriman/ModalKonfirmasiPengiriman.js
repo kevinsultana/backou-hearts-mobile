@@ -134,6 +134,18 @@ export default function ModalKonfirmasiPengiriman({
     data.DeliveryExpeditionName,
   );
 
+  // const dataitem123 = {
+  //   airwaybill_no: airwayBillNo,
+  //   delivery_date: formattedDate,
+  //   delivery_image: `${base64Photo}`,
+  //   expedition_code: expeditionCode,
+  //   expedition_name: expeditionName,
+  //   packing_list_no: data.PackListDocNo,
+  //   pickup_name: pickupName,
+  // };
+
+  // console.log(JSON.stringify(dataitem123, null, 2));
+
   const submit = async () => {
     try {
       const token = await EncryptedStorage.getItem('token');
@@ -163,6 +175,7 @@ export default function ModalKonfirmasiPengiriman({
       });
       onRequestClose();
       navigatePackScreen();
+      // console.log(response.data);
     } catch (error) {
       if (isAxiosError(error)) {
         console.error('Axios Error:', error.response?.data);

@@ -7,7 +7,6 @@ import {
   View,
 } from 'react-native';
 import React, {useEffect, useState} from 'react';
-// import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import Icon from 'react-native-vector-icons/Octicons';
 
 import {

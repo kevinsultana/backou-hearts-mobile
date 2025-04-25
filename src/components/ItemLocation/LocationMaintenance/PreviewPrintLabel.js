@@ -1,5 +1,14 @@
-import {ScrollView, StyleSheet, Text, View} from 'react-native';
-import React, {useEffect, useRef, useState} from 'react';
+import {
+  Alert,
+  PermissionsAndroid,
+  Platform,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
+import React, {useCallback, useEffect, useRef, useState} from 'react';
 import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
@@ -10,6 +19,9 @@ import QRCode from 'react-native-qrcode-svg';
 import Gap from '../../Gap';
 import Barcode from 'react-native-barcode-svg';
 import ViewShot from 'react-native-view-shot';
+import RNFS from 'react-native-fs';
+import {CameraRoll} from '@react-native-camera-roll/camera-roll';
+import Toast from 'react-native-toast-message';
 
 export default function PreviewPrintLabel({
   mainData,
@@ -19,6 +31,8 @@ export default function PreviewPrintLabel({
 }) {
   const [labelLokasi, setLabelLokasi] = useState(false);
   const [labelItem, setLabelItem] = useState(false);
+
+  const saveRefs = useRef([]);
 
   useEffect(() => {
     if (option === 'Semua Label') {
@@ -32,6 +46,56 @@ export default function PreviewPrintLabel({
       setLabelLokasi(false);
     }
   }, [option]);
+
+  const requestStoragePermission = async () => {
+    if (Platform.OS === 'android' && Platform.Version < 33) {
+      const granted = await PermissionsAndroid.request(
+        PermissionsAndroid.PERMISSIONS.WRITE_EXTERNAL_STORAGE,
+        {
+          title: 'Storage Permission',
+          message: 'App needs access to your storage to save images.',
+          buttonNeutral: 'Ask Me Later',
+          buttonNegative: 'Cancel',
+          buttonPositive: 'OK',
+        },
+      );
+      return granted === PermissionsAndroid.RESULTS.GRANTED;
+    }
+    return true;
+  };
+
+  const captureAndSave = useCallback(async (ref, index) => {
+    if (!ref) {
+      Alert.alert('Error', 'Gagal menangkap gambar. Ref tidak ditemukan.');
+      return;
+    }
+
+    try {
+      const hasPermission = await requestStoragePermission();
+      if (!hasPermission) {
+        Alert.alert(
+          'Permission Denied',
+          'Storage permission is required to save images.',
+        );
+        return;
+      }
+
+      const filePath = `${RNFS.DocumentDirectoryPath}/tempImage.png`;
+      const fileName = `Label_${index + 1}`;
+      await CameraRoll.save(filePath, {
+        type: 'photo',
+        name: fileName,
+      });
+
+      Toast.show({
+        type: 'success',
+        text1: 'Gambar berhasil disimpan ke galeri.',
+      });
+    } catch (error) {
+      console.error('Error saving image:', error);
+      Toast.show({type: 'error', text1: 'Gagal menyimpan gambar.'});
+    }
+  }, []);
 
   return (
     <ScrollView showsVerticalScrollIndicator={false}>
@@ -69,128 +133,136 @@ export default function PreviewPrintLabel({
                 {item.WarehouseCode} - {item.WarehouseName}
               </Text>
             </View>
-            <Icon name="download" size={hp(3)} color="black" />
+            <TouchableOpacity
+              onPress={() => captureAndSave(saveRefs.current[index], index)}>
+              <Icon name="download" size={hp(3)} color="black" />
+            </TouchableOpacity>
           </View>
 
-          {/* label Lokasi */}
-          {labelLokasi && (
-            <View style={{paddingHorizontal: wp(3)}}>
-              <ViewShot
-                ref={el => (lokasiRefs.current[index] = el)}
-                style={{
-                  backgroundColor: 'white',
-                  marginBottom: hp(1.5),
-                }}
-                options={{format: 'png', quality: 1}}>
-                <View
+          <ViewShot
+            ref={i => (saveRefs.current[index] = i)}
+            options={{format: 'png', quality: 1}}>
+            {/* label Lokasi */}
+            {labelLokasi && (
+              <View style={{paddingHorizontal: wp(3)}}>
+                <ViewShot
+                  ref={el => (lokasiRefs.current[index] = el)}
                   style={{
-                    borderWidth: wp(0.25),
-                    borderRadius: wp(2),
-                    width: wp(83),
-                    height: hp(18),
-                    alignItems: 'center',
-                    flexDirection: 'row',
-                    paddingLeft: wp(6),
-                  }}>
-                  <QRCode value={item.LocationCode} size={hp(10.5)} />
-                  <Text
-                    style={[
-                      Globalstyle.text32700,
-                      styles.textBlack,
-                      {
-                        marginLeft: wp(6),
-                        width: wp(47),
-                      },
-                    ]}>
-                    {item.LocationCode}
-                  </Text>
-                </View>
-              </ViewShot>
-            </View>
-          )}
-
-          {/* label Item */}
-          {labelItem && (
-            <View style={{paddingHorizontal: wp(3)}}>
-              <ViewShot
-                ref={el => (itemRefs.current[index] = el)}
-                style={{backgroundColor: 'white', marginBottom: hp(1.5)}}
-                options={{format: 'png', quality: 1}}>
-                <View
-                  style={{
-                    borderWidth: wp(0.25),
-                    borderRadius: wp(2),
-                    width: wp(83),
-                    // height: hp(18),
-                    paddingVertical: hp(1.5),
-                    flexDirection: 'row',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                  }}>
+                    backgroundColor: 'white',
+                    marginBottom: hp(1.5),
+                  }}
+                  options={{format: 'png', quality: 1}}>
                   <View
                     style={{
+                      borderWidth: wp(0.25),
+                      borderRadius: wp(2),
+                      width: wp(83),
+                      height: hp(18),
                       alignItems: 'center',
-                      justifyContent: 'center',
-                      marginHorizontal: wp(1),
+                      flexDirection: 'row',
+                      paddingLeft: wp(6),
                     }}>
+                    <QRCode value={item.LocationCode} size={hp(10.5)} />
                     <Text
                       style={[
-                        Globalstyle.text20700,
+                        Globalstyle.text32700,
                         styles.textBlack,
                         {
-                          marginBottom: hp(1),
-                          textAlign: 'center',
+                          marginLeft: wp(6),
+                          width: wp(47),
                         },
                       ]}>
-                      {item.ItemCode}
+                      {item.LocationCode}
                     </Text>
-                    <Text
-                      style={[
-                        Globalstyle.text16700,
-                        styles.textBlack,
-                        {marginBottom: hp(1), textAlign: 'center'},
-                      ]}>
-                      {item.ItemName}
-                    </Text>
+                  </View>
+                </ViewShot>
+              </View>
+            )}
+
+            {/* label Item */}
+            {labelItem && (
+              <View style={{paddingHorizontal: wp(3)}}>
+                <ViewShot
+                  ref={el => (itemRefs.current[index] = el)}
+                  style={{backgroundColor: 'white', marginBottom: hp(1.5)}}
+                  options={{format: 'png', quality: 1}}>
+                  <View
+                    style={{
+                      borderWidth: wp(0.25),
+                      borderRadius: wp(2),
+                      width: wp(83),
+                      // height: hp(18),
+                      paddingVertical: hp(1.5),
+                      flexDirection: 'row',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                    }}>
                     <View
                       style={{
-                        flexDirection: 'row',
-                        width: wp(80),
-                        alignSelf: 'center',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        marginHorizontal: wp(1),
                       }}>
+                      <Text
+                        style={[
+                          Globalstyle.text20700,
+                          styles.textBlack,
+                          {
+                            marginBottom: hp(1),
+                            textAlign: 'center',
+                          },
+                        ]}>
+                        {item.ItemCode}
+                      </Text>
+                      <Text
+                        style={[
+                          Globalstyle.text16700,
+                          styles.textBlack,
+                          {marginBottom: hp(1), textAlign: 'center'},
+                        ]}>
+                        {item.ItemName}
+                      </Text>
                       <View
                         style={{
-                          flex: 1,
-                          alignItems: 'center',
+                          flexDirection: 'row',
+                          width: wp(80),
+                          alignSelf: 'center',
                         }}>
-                        <Barcode
-                          value={`${item.ItemCode}`}
-                          height={hp(6)}
-                          maxWidth={wp(65)}
-                        />
-                      </View>
-                      <View
-                        style={{
-                          marginLeft: wp(2),
-                          width: wp(7),
-                          height: wp(7),
-                          borderRadius: hp(10),
-                          justifyContent: 'center',
-                          alignItems: 'center',
-                          borderWidth: wp(0.25),
-                          alignSelf: 'flex-end',
-                          borderColor: Globalstyle.borderColor,
-                        }}>
-                        <Text style={[Globalstyle.text16700, styles.textBlack]}>
-                          {item.MovingCode}
-                        </Text>
+                        <View
+                          style={{
+                            flex: 1,
+                            alignItems: 'center',
+                          }}>
+                          <Barcode
+                            value={`${item.ItemCode}`}
+                            height={hp(6)}
+                            maxWidth={wp(65)}
+                          />
+                        </View>
+                        <View
+                          style={{
+                            marginLeft: wp(2),
+                            width: wp(7),
+                            height: wp(7),
+                            borderRadius: hp(10),
+                            justifyContent: 'center',
+                            alignItems: 'center',
+                            borderWidth: wp(0.25),
+                            alignSelf: 'flex-end',
+                            borderColor: Globalstyle.borderColor,
+                          }}>
+                          <Text
+                            style={[Globalstyle.text16700, styles.textBlack]}>
+                            {item.MovingCode}
+                          </Text>
+                        </View>
                       </View>
                     </View>
                   </View>
-                </View>
-              </ViewShot>
-            </View>
-          )}
+                </ViewShot>
+              </View>
+            )}
+          </ViewShot>
         </View>
       ))}
       <Gap height={hp(15)} />

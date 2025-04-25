@@ -15,6 +15,8 @@ const Globalstyle = StyleSheet.create({
   blackColor: '#000000',
   lightGreyColor: '#D9D9D9',
   lightWhiteColor: '#F9F9F9',
+  yellowColor: '#FFF70F',
+  orangeColor: '#FF9B0F',
   borderColor: '#EFEFEF',
   placeholderTextColor: '#B1B1B1',
   dotBubbleBG: '#E0E0E0',

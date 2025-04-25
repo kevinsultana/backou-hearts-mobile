@@ -276,7 +276,7 @@ const styles = StyleSheet.create({
     fontFamily: 'Roboto',
   },
   buttonContainer: {
-    // marginVertical: hp(1),
+    paddingVertical: hp(1.5),
     paddingHorizontal: wp(4),
     alignItems: 'center',
     backgroundColor: Globalstyle.whiteColor,

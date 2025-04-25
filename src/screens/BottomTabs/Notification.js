@@ -1,15 +1,11 @@
 import {Image, SafeAreaView, StyleSheet, Text, View} from 'react-native';
-import React, {useEffect} from 'react';
+import React from 'react';
 import HeaderBar from '../../components/HeaderBar/HeaderBar';
 import {widthPercentageToDP as wp} from 'react-native-responsive-screen';
 import Gap from '../../components/Gap';
 import Globalstyle from '../../style/globalstyle';
 
 export default function Notification({navigation}) {
-  useEffect(() => {
-    console.log('Notification');
-  }, []);
-
   return (
     <SafeAreaView style={Globalstyle.safeAreaViewBackground}>
       <HeaderBar

@@ -1,0 +1,352 @@
+import {
+  Modal,
+  Pressable,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
+} from 'react-native';
+import React, {useEffect, useState} from 'react';
+import {
+  heightPercentageToDP as hp,
+  widthPercentageToDP as wp,
+} from 'react-native-responsive-screen';
+import Globalstyle from '../../style/globalstyle';
+import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
+import axios from 'axios';
+
+export default function ModalEditStockOpname({
+  visible,
+  data,
+  onRequestClose,
+  onPressSebelumnya,
+  onPressSimpanLanjut,
+  onPressSimpan,
+}) {
+  const [EXCWarehouse, setEXCWarehouse] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [foundQty, setFoundQty] = useState(0);
+  const [brokenQty, setBrokenQty] = useState(0);
+
+  const getDataExcWarehouse = async () => {
+    setLoading(true);
+    try {
+      const response = await axios.post(
+        'https://hdcs.hinodms.co.id/restapitest/frontend/web/index.php/stockopnameexclmainwhs/list',
+        {
+          CompanyCode: data?.CompanyCode,
+          StockOpnameNo: data?.StockOpnameDocNo,
+          ItemCode: data?.ItemCode,
+          WhsGroup: '',
+          WhsCode: data?.WhsCode,
+          WhsCodeStockOpname: '',
+          UserInfo: [
+            {
+              LoginID: 'MYHINO001',
+              Password: 'password123',
+            },
+          ],
+        },
+        {
+          headers: {
+            Id: 'hmsi',
+            Pwd: 'hmsi:hmsipassword123',
+            ProcFlag: 'GetStockOpnameExclMainWhs',
+            'Content-Type': 'application/json',
+          },
+        },
+      );
+      setEXCWarehouse(response.data.GetStockOpnameExclMainWhsResult);
+      setLoading(false);
+    } catch (error) {
+      setLoading(false);
+      console.log(error);
+    }
+  };
+
+  useEffect(() => {
+    getDataExcWarehouse();
+    setBrokenQty(0);
+    setFoundQty(0);
+  }, [data]);
+
+  return (
+    <Modal
+      visible={visible}
+      onRequestClose={onRequestClose}
+      animationType="fade"
+      transparent>
+      <Pressable onPress={onRequestClose} style={styles.modalOverlay} />
+      <View style={styles.centeredView}>
+        <View style={styles.modalView}>
+          <Text style={[Globalstyle.text16700, styles.textBlack]}>
+            Hitung Stock
+          </Text>
+
+          <View style={styles.row}>
+            <Text
+              style={[styles.textBlack, Globalstyle.text12400, styles.label]}>
+              Lokasi
+            </Text>
+            <Text
+              style={[
+                Globalstyle.text12700,
+                styles.textBlack,
+                styles.flexShrink,
+              ]}>
+              {data?.LocationCode}
+            </Text>
+          </View>
+
+          <View style={styles.row}>
+            <Text
+              style={[styles.textBlack, Globalstyle.text12400, styles.label]}>
+              Item Name
+            </Text>
+            <Text
+              style={[
+                Globalstyle.text12700,
+                styles.textBlack,
+                styles.flexShrink,
+              ]}>
+              {data?.ItemName}
+            </Text>
+          </View>
+
+          <View style={styles.row}>
+            <Text
+              style={[styles.textBlack, Globalstyle.text12400, styles.label]}>
+              Item Code
+            </Text>
+            <Text
+              style={[
+                Globalstyle.text12700,
+                styles.textBlack,
+                styles.flexShrink,
+              ]}>
+              {data?.ItemCode}
+            </Text>
+          </View>
+
+          <View style={styles.row}>
+            <Text
+              style={[styles.textBlack, Globalstyle.text12400, styles.label]}>
+              Temuan
+            </Text>
+            <View style={styles.qtyControl}>
+              <TouchableOpacity onPress={() => setFoundQty(foundQty - 1)}>
+                <Icon
+                  name="minus-circle-outline"
+                  size={wp(5)}
+                  color={Globalstyle.blackColor}
+                />
+              </TouchableOpacity>
+              <TextInput
+                value={foundQty.toString()}
+                onChangeText={val => {
+                  const formatted = val.replace(/[^0-9.]/g, '');
+                  const parts = formatted.split('.');
+                  if (parts.length <= 2 && (parts[1]?.length || 0) <= 2) {
+                    const cleaned =
+                      parts[0].replace(/^0+(?!$)/, '') +
+                      (parts[1] ? '.' + parts[1] : '');
+                    setFoundQty(cleaned);
+                  }
+                }}
+                keyboardType="decimal-pad"
+                style={styles.inputQty}
+              />
+              <TouchableOpacity onPress={() => setFoundQty(foundQty + 1)}>
+                <Icon
+                  name="plus-circle-outline"
+                  size={wp(5)}
+                  color={Globalstyle.blackColor}
+                />
+              </TouchableOpacity>
+            </View>
+          </View>
+
+          <View style={styles.row}>
+            <Text
+              style={[styles.textBlack, Globalstyle.text12400, styles.label]}>
+              Rusak
+            </Text>
+            <View style={styles.qtyControl}>
+              <TouchableOpacity onPress={() => setBrokenQty(brokenQty - 1)}>
+                <Icon
+                  name="minus-circle-outline"
+                  size={wp(5)}
+                  color={Globalstyle.blackColor}
+                />
+              </TouchableOpacity>
+              <TextInput
+                value={brokenQty.toString()}
+                onChangeText={val => {
+                  const formatted = val.replace(/[^0-9.]/g, '');
+                  const parts = formatted.split('.');
+                  if (parts.length <= 2 && (parts[1]?.length || 0) <= 2) {
+                    const cleaned =
+                      parts[0].replace(/^0+(?!$)/, '') +
+                      (parts[1] ? '.' + parts[1] : '');
+                    setBrokenQty(cleaned);
+                  }
+                }}
+                keyboardType="decimal-pad"
+                style={styles.inputQty}
+              />
+              <TouchableOpacity onPress={() => setBrokenQty(brokenQty + 1)}>
+                <Icon
+                  name="plus-circle-outline"
+                  size={wp(5)}
+                  color={Globalstyle.blackColor}
+                />
+              </TouchableOpacity>
+            </View>
+          </View>
+
+          <View style={styles.row}>
+            <Text
+              style={[styles.textBlack, Globalstyle.text12400, styles.label]}>
+              item ada di Wh lain
+            </Text>
+            <Text
+              style={[
+                Globalstyle.text12700,
+                styles.textBlack,
+                styles.flexShrink,
+              ]}>
+              {loading
+                ? 'loading...'
+                : EXCWarehouse?.length > 0
+                ? 'Ya'
+                : 'Tidak'}
+            </Text>
+          </View>
+
+          <TouchableOpacity
+            disabled={loading}
+            onPress={() =>
+              onPressSimpanLanjut(
+                data.LocationCode,
+                data.ItemCode,
+                foundQty.toString(),
+                brokenQty.toString(),
+              )
+            }
+            style={styles.btnPrimary}>
+            <Text style={[Globalstyle.text14700, styles.textwhite]}>
+              Simpan Lanjutkan
+            </Text>
+          </TouchableOpacity>
+
+          <View style={styles.btnRow}>
+            <TouchableOpacity
+              disabled={loading}
+              onPress={onPressSebelumnya}
+              style={styles.btnOutline}>
+              <Text style={[Globalstyle.text14400, styles.textRed]}>
+                Sebelumnya
+              </Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              disabled={loading}
+              onPress={() =>
+                onPressSimpan(
+                  data.LocationCode,
+                  data.ItemCode,
+                  foundQty.toString(),
+                  brokenQty.toString(),
+                )
+              }
+              style={styles.btnOutline}>
+              <Text style={[Globalstyle.text14400, styles.textRed]}>
+                Simpan
+              </Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </View>
+    </Modal>
+  );
+}
+
+const styles = StyleSheet.create({
+  textRed: {
+    color: Globalstyle.redColor,
+  },
+  textwhite: {
+    color: Globalstyle.whiteColor,
+  },
+  textBlack: {
+    color: Globalstyle.blackColor,
+  },
+  modalOverlay: {
+    width: '100%',
+    height: '100%',
+    position: 'absolute',
+    backgroundColor: '#00000085',
+  },
+  centeredView: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  modalView: {
+    backgroundColor: 'white',
+    width: '80%',
+    borderRadius: wp(2.5),
+    padding: wp(3),
+    paddingTop: hp(2),
+  },
+  row: {
+    marginTop: hp(2),
+    flexDirection: 'row',
+  },
+  label: {
+    width: wp(30),
+  },
+  flexShrink: {
+    flexShrink: 1,
+  },
+  qtyControl: {
+    flexDirection: 'row',
+    flex: 1,
+    justifyContent: 'space-between',
+    maxWidth: wp(25),
+    alignItems: 'center',
+  },
+  inputQty: {
+    borderWidth: 1,
+    borderColor: '#ccc',
+    width: wp(12),
+    height: wp(6),
+    fontSize: wp(3.5),
+    textAlign: 'center',
+    paddingVertical: 0,
+    paddingHorizontal: 0,
+    marginHorizontal: wp(2),
+    borderRadius: wp(1),
+  },
+  btnPrimary: {
+    marginTop: hp(3),
+    alignItems: 'center',
+    backgroundColor: Globalstyle.redColor,
+    paddingVertical: hp(1.5),
+    borderRadius: wp(2),
+  },
+  btnRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginTop: hp(2),
+    gap: wp(3),
+  },
+  btnOutline: {
+    alignItems: 'center',
+    borderColor: Globalstyle.redColor,
+    borderWidth: wp(0.25),
+    paddingVertical: hp(1.5),
+    borderRadius: wp(2),
+    flex: 1,
+  },
+});

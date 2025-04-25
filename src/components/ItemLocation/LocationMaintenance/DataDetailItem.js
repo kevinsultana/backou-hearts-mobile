@@ -56,7 +56,7 @@ export default function DataDetailItem({data}) {
                 Globalstyle.text12400,
                 {color: Globalstyle.placeholderTextColor},
               ]}>
-              (Tidak Tersedia)
+              -
             </Text>
           )}
         </Text>
@@ -67,14 +67,14 @@ export default function DataDetailItem({data}) {
         <Text style={[styles.properties, styles.textBlack]}>Qty</Text>
         <Text style={[styles.value, styles.textBlack]}>
           {data.ItemName ? (
-            data.QtyOnHand
+            Number(data.QtyOnHand).toFixed(2)
           ) : (
             <Text
               style={[
                 Globalstyle.text12400,
                 {color: Globalstyle.placeholderTextColor},
               ]}>
-              (Tidak Tersedia)
+              -
             </Text>
           )}
         </Text>
@@ -92,7 +92,7 @@ export default function DataDetailItem({data}) {
                 Globalstyle.text12400,
                 {color: Globalstyle.placeholderTextColor},
               ]}>
-              (Tidak Tersedia)
+              -
             </Text>
           )}
         </Text>
@@ -110,7 +110,7 @@ export default function DataDetailItem({data}) {
                 Globalstyle.text12400,
                 {color: Globalstyle.placeholderTextColor},
               ]}>
-              (Tidak Tersedia)
+              -
             </Text>
           )}
         </Text>

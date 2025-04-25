@@ -1,5 +1,5 @@
 import {Alert, Image, SafeAreaView, View} from 'react-native';
-import React, {useRef, useState} from 'react';
+import React, {useCallback, useRef, useState} from 'react';
 import HeaderBar from '../../../components/HeaderBar/HeaderBar';
 import Globalstyle from '../../../style/globalstyle';
 import BottomActionPrint from '../../../components/ItemLocation/LocationMaintenance/BottomActionPrint';
@@ -15,8 +15,24 @@ export default function PreviewPrinter({navigation, route}) {
   const {selectedOption, selectedData} = route.params;
   const lokasiRefs = useRef([]);
   const itemRefs = useRef([]);
+  const saveRefs = useRef([]);
   const [modalPrinter, setModalPrinter] = useState(false);
   // console.log(selectedOption);
+
+  const captureAndSave = useCallback(() => {
+    saveRefs.current
+      .capture()
+      .then(uri => {
+        const filePath = `${RNFS.DocumentDirectoryPath}/LabelImage.png`;
+        RNFS.moveFile(uri, filePath);
+        setImagePath(filePath);
+        Alert.alert('Sukses', 'Gambar berhasil disimpan.');
+      })
+      .catch(error => {
+        console.error('Error capturing view as image:', error);
+        Alert.alert('Error', 'Gagal menyimpan gambar.');
+      });
+  });
 
   const captureAndPrint = async () => {
     try {
@@ -39,7 +55,6 @@ export default function PreviewPrinter({navigation, route}) {
         }
       }
 
-      // ✅ Alert hanya muncul sekali setelah semua pencetakan selesai
       Toast.show({type: 'success', text1: 'Semua label berhasil dicetak.'});
     } catch (error) {
       console.error('Error capturing image:', error);
@@ -88,6 +103,8 @@ export default function PreviewPrinter({navigation, route}) {
           option={selectedOption}
           lokasiRefs={lokasiRefs}
           itemRefs={itemRefs}
+          // onDownload={captureAndSave}
+          // saveRefs={saveRefs}
         />
       </View>
 

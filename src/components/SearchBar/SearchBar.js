@@ -35,14 +35,14 @@ export default function SearchBar({value, onChangeText, editable = true}) {
           color={Globalstyle.placeholderTextColor}
         />
         <TextInput
-          placeholder="Search"
+          placeholder="Cari Data"
           editable={editable}
           placeholderTextColor={Globalstyle.placeholderTextColor}
           style={{flex: 1, marginRight: wp(1), color: 'black', fontSize: wp(3)}}
           value={value}
           onChangeText={onChangeText}
         />
-        {value.length > 0 && (
+        {value?.length > 0 && (
           <TouchableOpacity onPress={() => onChangeText('')}>
             <Icon
               name="close"
