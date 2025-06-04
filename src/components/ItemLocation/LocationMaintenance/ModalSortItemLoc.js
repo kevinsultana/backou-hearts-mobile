@@ -49,8 +49,8 @@ export default function ModalSortItemLoc({
           <Text style={styles.modalTitle}>Urutkan</Text>
           <TouchableOpacity
             onPress={() => {
-              setSelectedSortOption('A-Z');
-              setSelectedSortField(`${sortDataList[0].name}`);
+              setSortOption('A-Z');
+              setSortField(`${sortDataList[0].name}`);
             }}>
             <Text style={styles.resetText}>Reset Filter</Text>
           </TouchableOpacity>
@@ -60,18 +60,16 @@ export default function ModalSortItemLoc({
         <View style={styles.sectionContainer}>
           <View style={styles.radioGroup}>
             <TouchableOpacity
-              onPress={() => setSelectedSortOption('A-Z')}
+              onPress={() => setSortOption('A-Z')}
               style={
-                selectedSortOption === 'A-Z'
-                  ? styles.sortBtnSelected
-                  : styles.sortBtn
+                sortOption === 'A-Z' ? styles.sortBtnSelected : styles.sortBtn
               }>
               <View style={{transform: [{rotate: '90deg'}]}}>
                 <Icon
                   name="arrow-switch"
                   size={hp(3)}
                   color={
-                    selectedSortOption === 'A-Z'
+                    sortOption === 'A-Z'
                       ? Globalstyle.redColor
                       : Globalstyle.greyColor
                   }
@@ -80,9 +78,7 @@ export default function ModalSortItemLoc({
               <Gap width={hp(1)} />
               <Text
                 style={
-                  selectedSortOption === 'A-Z'
-                    ? styles.textBtnSelected
-                    : styles.textBtn
+                  sortOption === 'A-Z' ? styles.textBtnSelected : styles.textBtn
                 }>
                 Ascending Sort
               </Text>
@@ -91,18 +87,16 @@ export default function ModalSortItemLoc({
             <Gap width={wp(3)} />
 
             <TouchableOpacity
-              onPress={() => setSelectedSortOption('Z-A')}
+              onPress={() => setSortOption('Z-A')}
               style={
-                selectedSortOption === 'Z-A'
-                  ? styles.sortBtnSelected
-                  : styles.sortBtn
+                sortOption === 'Z-A' ? styles.sortBtnSelected : styles.sortBtn
               }>
               <View style={{transform: [{rotate: '90deg'}]}}>
                 <Icon
                   name="arrow-switch"
                   size={24}
                   color={
-                    selectedSortOption === 'Z-A'
+                    sortOption === 'Z-A'
                       ? Globalstyle.redColor
                       : Globalstyle.greyColor
                   }
@@ -111,9 +105,7 @@ export default function ModalSortItemLoc({
               <Gap width={hp(1)} />
               <Text
                 style={
-                  selectedSortOption === 'Z-A'
-                    ? styles.textBtnSelected
-                    : styles.textBtn
+                  sortOption === 'Z-A' ? styles.textBtnSelected : styles.textBtn
                 }>
                 Descending Sort
               </Text>
@@ -126,17 +118,17 @@ export default function ModalSortItemLoc({
           {sortDataList.map((item, index) => (
             <TouchableOpacity
               key={index}
-              onPress={() => setSelectedSortField(item.name)}
+              onPress={() => setSortField(item.name)}
               style={{marginVertical: hp(1)}}>
               <View style={styles.viewTextSort}>
                 <Text style={styles.textSort}>{item.name}</Text>
                 <View
                   style={
-                    selectedSortField === item.name
+                    sortField === item.name
                       ? styles.radioBtnSelected
                       : styles.radioBtn
                   }>
-                  {selectedSortField === item.name && (
+                  {sortField === item.name && (
                     <View style={styles.radioBtnDotSelected} />
                   )}
                 </View>
@@ -150,7 +142,7 @@ export default function ModalSortItemLoc({
           <TouchableOpacity
             style={styles.addButton}
             onPress={() => {
-              // onSelectFilter(sortOption, sortField);
+              onSelectFilter(sortOption, sortField);
               onPressVisible();
             }}>
             <Text style={styles.addButtonText}>Terapkan</Text>

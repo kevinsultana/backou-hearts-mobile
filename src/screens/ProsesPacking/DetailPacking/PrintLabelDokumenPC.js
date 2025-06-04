@@ -98,6 +98,27 @@ export default function PrintLabelDokumenPC({navigation, route}) {
   const privilegePacking = userPrivilege?.menus.find(
     menu => menu.menu_name === 'Packing',
   );
+  const handleSubmitTimeStampPrint = async () => {
+    try {
+      const token = await EncryptedStorage.getItem('token');
+      const userToken = JSON.parse(token);
+      const response = await BaseApi.post(
+        '/packing-list-histories/action',
+        {
+          Sequence: dataItems[0].SeqNo,
+          PackingListDocNo: dataItems[0].PackListDocNo,
+          SalesOrderNo: dataItems[0].SoDocNo,
+          Action: 'printed',
+        },
+        {
+          headers: {Authorization: `bearer ${userToken.accessToken}`},
+        },
+      );
+      // console.log(response.data);
+    } catch (error) {
+      console.error(error);
+    }
+  };
 
   return (
     <SafeAreaView style={Globalstyle.safeAreaViewBackground}>
@@ -112,6 +133,7 @@ export default function PrintLabelDokumenPC({navigation, route}) {
           dataItems={dataItems}
           dataTransaction={dataTransaction}
           loading={loading}
+          saveImage
         />
       </View>
       {privilegePacking.allow_print === false ? null : (
@@ -127,6 +149,7 @@ export default function PrintLabelDokumenPC({navigation, route}) {
         modalVisible={modalPrinterSelect}
         onPressVisible={() => setModalPrinterSelect(false)}
         onPress={() => {
+          handleSubmitTimeStampPrint();
           printAllLabel();
           setModalPrinterSelect(false);
         }}

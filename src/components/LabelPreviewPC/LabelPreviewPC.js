@@ -15,6 +15,8 @@ import Barcode from 'react-native-barcode-svg';
 import Icon from 'react-native-vector-icons/Feather';
 import ViewShot from 'react-native-view-shot';
 import SkeletonLoaderTransactionName from '../SkeletonLoader/SkeletonLoaderTransactionName';
+import BaseApi, {QrUri} from '../../API/BaseApi';
+import EncryptedStorage from 'react-native-encrypted-storage';
 
 export default function LabelPreviewPC({
   data,
@@ -73,6 +75,31 @@ export default function LabelPreviewPC({
   useEffect(() => {
     captureAllViews();
   }, []);
+
+  const timeStamp = dataItems[0];
+
+  const handleSubmitTimeStampDownload = async () => {
+    try {
+      const token = await EncryptedStorage.getItem('token');
+      const userToken = JSON.parse(token);
+      const response = await BaseApi.post(
+        '/packing-list-histories/action',
+        {
+          Sequence: timeStamp.SeqNo,
+          PackingListDocNo: timeStamp.PackListDocNo,
+          SalesOrderNo: timeStamp.SoDocNo,
+          Action: 'downloaded',
+        },
+        {
+          headers: {Authorization: `bearer ${userToken.accessToken}`},
+        },
+      );
+      // console.log(response.data);
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
   const renderItem = ({item, index}) => {
     const tanggal = new Date(item.PackListDate);
     const options = {year: 'numeric', month: 'long', day: 'numeric'};
@@ -108,6 +135,7 @@ export default function LabelPreviewPC({
           {saveImage && (
             <TouchableOpacity
               onPress={async () => {
+                handleSubmitTimeStampDownload();
                 const ref = viewRef.current[index];
                 if (ref) {
                   const base64 = await ref.capture({
@@ -256,10 +284,7 @@ export default function LabelPreviewPC({
                   </Text>
                   <View style={{marginVertical: wp(2)}}>
                     <QRCode
-                      // value={`https://grading.unotek.co.id/form-code-document/${encodeURIComponent(
-                      //   item.PackListDocNo,
-                      // )}/${item.CompanyCode}/${item.DealerRepCode}`}
-                      value={`https://hearts-dev.hinodms.co.id/form-code-document/${encodeURIComponent(
+                      value={`${QrUri}/form-code-document/${encodeURIComponent(
                         item.PackListDocNo,
                       )}/${item.CompanyCode}/${item.DealerRepCode}`}
                       size={wp(18)}

@@ -234,7 +234,7 @@ export default function ModalPrinterSelect({
 
   const unPair = address => {
     setLoading(true);
-    BluetoothManager.unPair(address).then(
+    BluetoothManager.connect(address).then(
       s => {
         setLoading(false);
         setBoundAddress('');
@@ -280,16 +280,13 @@ export default function ModalPrinterSelect({
       onRequestClose={onPressVisible}>
       <SafeAreaView style={{flex: 1}}>
         <HeaderBar onPress={() => onPressVisible()} />
-        <ScrollView
-          style={{flex: 1, paddingTop: wp(5), paddingHorizontal: wp(4)}}>
+        <View style={{flex: 1, paddingTop: wp(5), paddingHorizontal: wp(4)}}>
           <Text style={[styles.textHeader, {fontSize: wp(4)}]}>Bluetooth</Text>
           <View
             style={{
-              flex: 1,
               flexDirection: 'row',
               alignItems: 'center',
               paddingVertical: wp(3),
-              marginTop: wp(4),
             }}>
             <Icon name="bluetooth" size={wp(6)} color="#5DADEC" />
             <Gap width={wp(2.5)} />
@@ -363,7 +360,9 @@ export default function ModalPrinterSelect({
             </View>
           ) : null}
 
-          <View style={{flex: 1}}>
+          <ScrollView
+            style={{marginTop: hp(2)}}
+            showsVerticalScrollIndicator={false}>
             {pairedDevices.map((item, index) => {
               return (
                 <PrinterItemList
@@ -390,24 +389,24 @@ export default function ModalPrinterSelect({
                 />
               );
             })}
-          </View>
-          <Gap height={hp(5)} />
-        </ScrollView>
+            <Gap height={hp(2)} />
+          </ScrollView>
+        </View>
+        <View
+          style={{
+            marginHorizontal: wp(4),
+            marginVertical: wp(3.5),
+          }}>
+          <BottomAction
+            backBtn={true}
+            backBtnTitle="Batal"
+            textAction={'Print QR Label'}
+            onPressBackBtn={onPressVisible}
+            disabled={boundAddress.length < 1}
+            onPress={onPress}
+          />
+        </View>
       </SafeAreaView>
-      <View
-        style={{
-          marginHorizontal: wp(4),
-          marginVertical: wp(3.5),
-        }}>
-        <BottomAction
-          backBtn={true}
-          backBtnTitle="Batal"
-          textAction={'Print QR Label'}
-          onPressBackBtn={onPressVisible}
-          disabled={boundAddress.length < 1}
-          onPress={onPress}
-        />
-      </View>
     </Modal>
   );
 }

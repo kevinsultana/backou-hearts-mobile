@@ -76,15 +76,26 @@ export default function UbahDataStockOpname({route, navigation}) {
     setFilteredData(listData);
   }, [listData]);
 
+  // console.log(JSON.stringify(listData, null, 2));
+
   const originalData = listData;
   const data1 = listData.length;
-  const data2 = originalData.filter(item => item.isInputted != '1').length;
+  const data2 = originalData.filter(item => item.IsInputted === '1').length;
   const dataAvg = (data2 / data1) * 100;
+  // console.log(data2);
 
   const openModalStockOpname = index => {
     setModalVisibleStockOpname(true);
     setIndexStockOpname(index);
   };
+
+  // jac90
+  // 041001002
+  // 00755
+  // 003hb
+  // 8ev010
+  // 421003
+  // 87039
 
   const updateData = async (LocationCode, ItemCode, FoundQty, BrokenQty) => {
     try {

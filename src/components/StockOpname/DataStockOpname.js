@@ -19,6 +19,7 @@ export default function DataStockOpname({
   onPressLihat,
   onPressUbah,
   disableUbah,
+  onRefresh,
 }) {
   const formatTanggal = dateString => {
     const date = new Date(dateString);
@@ -28,6 +29,8 @@ export default function DataStockOpname({
       year: date.getFullYear(),
     };
   };
+
+  // console.log(JSON.stringify(data, null, 2));
 
   const renderItem = item => {
     const from = formatTanggal(item.item.ExecutionDateFrom);
@@ -57,30 +60,33 @@ export default function DataStockOpname({
           <Text
             style={[
               Globalstyle.text12400,
-              item.item.Status === '02'
+              item.item.Status === '15' || item.item.Status === '20'
                 ? {
-                    color: '#C7540D',
-                    backgroundColor: '#FFECE0',
-                    paddingHorizontal: wp(2),
-                    paddingVertical: hp(0.5),
-                  }
-                : item.item.Status === '20'
-                ? {
+                    //selesai
                     color: '#1CC70D',
                     backgroundColor: '#E9FFE8',
                     paddingHorizontal: wp(2),
                     paddingVertical: hp(0.5),
                   }
+                : item.item.Status === '02' && totalInput > 0
+                ? {
+                    // dalam proses
+                    color: '#C7540D',
+                    backgroundColor: '#FFECE0',
+                    paddingHorizontal: wp(2),
+                    paddingVertical: hp(0.5),
+                  }
                 : {
-                    color: '#D72557',
-                    backgroundColor: '#FFECF1',
+                    // menunggu
+                    color: '#18B4F6',
+                    backgroundColor: '#EBF9FF',
                     paddingHorizontal: wp(2),
                     paddingVertical: hp(0.5),
                   },
             ]}>
-            {item.item.Status === '20'
+            {item.item.Status === '15' || item.item.Status === '20'
               ? 'Selesai'
-              : item.item.Status === '02'
+              : item.item.Status === '02' && totalInput > 0
               ? 'Dalam Proses'
               : 'Menunggu'}
           </Text>
@@ -113,7 +119,9 @@ export default function DataStockOpname({
         <View style={styles.action1}>
           <TouchableOpacity onPress={() => onPressLihat(item)}>
             <Text style={[styles.textRed, Globalstyle.text12400]}>
-              {item.item.Status === '20' ? 'Lihat' : 'Ubah'}
+              {item.item.Status === '15' || item.item.Status === '20'
+                ? 'Lihat'
+                : 'Ubah'}
             </Text>
           </TouchableOpacity>
         </View>
@@ -143,6 +151,8 @@ export default function DataStockOpname({
       ListEmptyComponent={ListEmptyComponent}
       ListFooterComponent={() => <Gap height={hp(20)} />}
       showsVerticalScrollIndicator={false}
+      onRefresh={onRefresh}
+      refreshing={false}
     />
   );
 }

@@ -330,128 +330,6 @@ export default function DataPacking({
                 </Text>
               </View>
             </View>
-            <View
-              style={{
-                marginBottom: wp(4),
-                flexDirection: 'row',
-                justifyContent: 'space-between',
-              }}>
-              <View style={{flex: 2}}>
-                <View style={{flexDirection: 'row'}}>
-                  <Text style={styles.textItemForm}>Metode Pengiriman</Text>
-                  <Text
-                    style={[
-                      styles.textItemForm,
-                      {color: Globalstyle.redColor},
-                    ]}>
-                    {' '}
-                    *
-                  </Text>
-                </View>
-                <Dropdown
-                  style={{
-                    backgroundColor: Globalstyle.lightWhiteColor,
-                    paddingVertical: wp(2.5),
-                    paddingHorizontal: wp(2),
-                    borderRadius: wp(2),
-                    width: wp(32.5),
-                  }}
-                  placeholder="Pilih Pengiriman"
-                  placeholderStyle={{
-                    color: 'black',
-                    fontSize: wp(3),
-                    fontWeight: '400',
-                    fontFamily: 'Roboto',
-                  }}
-                  itemTextStyle={{
-                    color: 'black',
-                    fontSize: wp(3),
-                    fontWeight: '400',
-                    fontFamily: 'Roboto',
-                  }}
-                  selectedTextStyle={{
-                    color: 'black',
-                    fontSize: wp(3),
-                    fontWeight: '400',
-                    fontFamily: 'Roboto',
-                  }}
-                  data={metodePengiriman}
-                  labelField="label"
-                  valueField="value"
-                  value={inputData.MetodePengiriman}
-                  onChange={item => {
-                    handleInputChange(index, 'MetodePengiriman', item.value);
-                  }}
-                />
-              </View>
-              {inputData.MetodePengiriman === 'Delivery' && (
-                <View style={{flex: 1.3}}>
-                  <View style={{flexDirection: 'row'}}>
-                    <Text style={styles.textItemForm}>Ekspedisi</Text>
-                    <Text
-                      style={[
-                        styles.textItemForm,
-                        {color: Globalstyle.redColor},
-                      ]}>
-                      {' '}
-                      *
-                    </Text>
-                  </View>
-                  <Dropdown
-                    style={{
-                      backgroundColor: Globalstyle.lightWhiteColor,
-                      paddingVertical: wp(2.5),
-                      paddingHorizontal: wp(2),
-                      borderRadius: wp(2),
-                    }}
-                    itemTextStyle={{
-                      color: 'black',
-                      fontSize: wp(3),
-                      fontWeight: '400',
-                      fontFamily: 'Roboto',
-                    }}
-                    selectedTextStyle={{
-                      color: 'black',
-                      fontSize: wp(3),
-                      fontWeight: '400',
-                      fontFamily: 'Roboto',
-                    }}
-                    placeholder={
-                      expedisi.length === 0 ? 'Loading...' : 'Pilih Ekspedisi'
-                    }
-                    placeholderStyle={{
-                      color: 'black',
-                      fontSize: wp(3),
-                      fontWeight: '400',
-                      fontFamily: 'Roboto',
-                    }}
-                    data={expedisi.map(item => ({
-                      label: item.ExpeditionName,
-                      value: item.ExpeditionCode,
-                    }))}
-                    search
-                    searchPlaceholder="Pilih Ekspedisi"
-                    searchPlaceholderTextColor={
-                      Globalstyle.placeholderTextColor
-                    }
-                    inputSearchStyle={{
-                      backgroundColor: Globalstyle.lightWhiteColor,
-                      color: 'black',
-                      fontSize: wp(3),
-                    }}
-                    labelField="label"
-                    valueField="value"
-                    value={inputData.ExpedisiCode}
-                    onChange={item => {
-                      handleInputChange(index, 'Expedisi', item.label);
-                      setTimeout(() => {
-                        handleInputChange(index, 'ExpedisiCode', item.value);
-                      }, 10);
-                    }}
-                  />
-                </View>
-              )}
-            </View>
             <View style={{marginBottom: 16}}>
               <FormInputPacking
                 title="Nama Kontak"
@@ -529,6 +407,120 @@ export default function DataPacking({
                 onConfirm={handleDateConfirm}
                 onCancel={handleCancel}
               />
+            </View>
+            <View
+              style={{
+                marginBottom: wp(4),
+                flexDirection: 'column',
+                gap: hp(1),
+              }}>
+              <View>
+                <View style={{flexDirection: 'row'}}>
+                  <Text style={styles.textItemForm}>Metode Pengiriman</Text>
+                  <Text
+                    style={{color: Globalstyle.redColor, marginLeft: wp(1)}}>
+                    *
+                  </Text>
+                </View>
+                <Dropdown
+                  style={{
+                    backgroundColor: Globalstyle.lightGreyColor,
+                    paddingVertical: wp(2.5),
+                    paddingHorizontal: wp(2),
+                    borderRadius: wp(2),
+                    width: wp(85),
+                  }}
+                  placeholder="Pilih Pengiriman"
+                  placeholderStyle={{
+                    color: 'black',
+                    fontSize: wp(3),
+                    fontWeight: '400',
+                    fontFamily: 'Roboto',
+                  }}
+                  itemTextStyle={{
+                    color: 'black',
+                    fontSize: wp(3),
+                    fontWeight: '400',
+                    fontFamily: 'Roboto',
+                  }}
+                  selectedTextStyle={{
+                    color: 'black',
+                    fontSize: wp(3),
+                    fontWeight: '400',
+                    fontFamily: 'Roboto',
+                  }}
+                  data={metodePengiriman}
+                  labelField="label"
+                  valueField="value"
+                  value={inputData.MetodePengiriman}
+                  onChange={item => {
+                    handleInputChange(index, 'MetodePengiriman', item.value);
+                  }}
+                />
+              </View>
+              {inputData.MetodePengiriman === 'Delivery' && (
+                <View style={{marginTop: wp(2)}}>
+                  <View style={{flexDirection: 'row'}}>
+                    <Text style={styles.textItemForm}>Ekspedisi</Text>
+                    <Text
+                      style={{color: Globalstyle.redColor, marginLeft: wp(1)}}>
+                      *
+                    </Text>
+                  </View>
+                  <Dropdown
+                    style={{
+                      backgroundColor: Globalstyle.lightGreyColor,
+                      paddingVertical: wp(2.5),
+                      paddingHorizontal: wp(2),
+                      borderRadius: wp(2),
+                    }}
+                    itemTextStyle={{
+                      color: 'black',
+                      fontSize: wp(3),
+                      fontWeight: '400',
+                      fontFamily: 'Roboto',
+                    }}
+                    selectedTextStyle={{
+                      color: 'black',
+                      fontSize: wp(3),
+                      fontWeight: '400',
+                      fontFamily: 'Roboto',
+                    }}
+                    placeholder={
+                      expedisi.length === 0 ? 'Loading...' : 'Pilih Ekspedisi'
+                    }
+                    placeholderStyle={{
+                      color: 'black',
+                      fontSize: wp(3),
+                      fontWeight: '400',
+                      fontFamily: 'Roboto',
+                    }}
+                    data={expedisi.map(item => ({
+                      label: item.ExpeditionName,
+                      value: item.ExpeditionCode,
+                    }))}
+                    search
+                    searchPlaceholder="Pilih Ekspedisi"
+                    searchPlaceholderTextColor={
+                      Globalstyle.placeholderTextColor
+                    }
+                    inputSearchStyle={{
+                      backgroundColor: Globalstyle.lightWhiteColor,
+                      color: 'black',
+                      fontSize: wp(3),
+                    }}
+                    labelField="label"
+                    valueField="value"
+                    value={inputData.ExpedisiCode}
+                    onChange={item => {
+                      handleInputChange(index, 'Expedisi', item.label);
+                      setTimeout(() => {
+                        handleInputChange(index, 'ExpedisiCode', item.value);
+                      }, 10);
+                    }}
+                  />
+                </View>
+              )}
             </View>
             <View style={{marginBottom: wp(4)}}>
               <FormInputPacking

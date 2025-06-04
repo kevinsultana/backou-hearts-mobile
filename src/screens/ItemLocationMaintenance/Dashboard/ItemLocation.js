@@ -16,6 +16,8 @@ import SkeletonLoaderItemLoc from '../../../components/ItemLocation/LocationMain
 import Gap from '../../../components/Gap';
 import ModalSortItemLoc from '../../../components/ItemLocation/Dashboard/ModalSortItemLoc';
 import ModalFilterStatusMC from '../../../components/ItemLocation/Dashboard/ModalFilterStatusMC';
+import EncryptedStorage from 'react-native-encrypted-storage';
+import BaseApi from '../../../API/BaseApi';
 
 export default function ItemLocation({navigation}) {
   const {selectedDashboardData, selectedTileDasboard, warehouseAuth} =
@@ -41,8 +43,37 @@ export default function ItemLocation({navigation}) {
   const getDataLocationItem = async () => {
     setloading(true);
     try {
-      const response = await axios.post(
-        'https://hdcs.hinodms.co.id/restapitest/frontend/web/index.php/warehouselocationitem/list',
+      // const response = await axios.post(
+      //   'https://hdcs.hinodms.co.id/restapitest/frontend/web/index.php/warehouselocationitem/list',
+      //   {
+      //     CompanyCode: `${selectedDashboardData[0].CompanyCode}`,
+      //     WarehouseGroup: `${selectedDashboardData[0].WarehouseGroup}`,
+      //     WarehouseCode: `${selectedDashboardData[0].WarehouseCode}`,
+      //     LocationCode: '',
+      //     MovingCode: '',
+      //     ItemCode: '',
+      //     QtyOnHand: '',
+      //     IsAvailable: '',
+      //     UserInfo: [
+      //       {
+      //         LoginID: 'MYHINO001',
+      //         Password: 'password123',
+      //       },
+      //     ],
+      //   },
+      //   {
+      //     headers: {
+      //       Id: 'hmsi',
+      //       Pwd: 'hmsi:hmsipassword123',
+      //       ProcFlag: 'GetWarehouseLocationItem',
+      //       'Content-Type': 'application/json',
+      //     },
+      //   },
+      // );
+      const token = await EncryptedStorage.getItem('token');
+      const userToken = JSON.parse(token);
+      const response = await BaseApi.post(
+        '/warehouse-location-item',
         {
           CompanyCode: `${selectedDashboardData[0].CompanyCode}`,
           WarehouseGroup: `${selectedDashboardData[0].WarehouseGroup}`,
@@ -52,22 +83,15 @@ export default function ItemLocation({navigation}) {
           ItemCode: '',
           QtyOnHand: '',
           IsAvailable: '',
-          UserInfo: [
-            {
-              LoginID: 'MYHINO001',
-              Password: 'password123',
-            },
-          ],
+          UserInfo: [{}],
         },
         {
           headers: {
-            Id: 'hmsi',
-            Pwd: 'hmsi:hmsipassword123',
-            ProcFlag: 'GetWarehouseLocationItem',
-            'Content-Type': 'application/json',
+            Authorization: `Bearer ${userToken.accessToken}`,
           },
         },
       );
+
       const data = response.data.GetWarehouseLocationItemResult;
       setdataItemLocation(data);
     } catch (error) {
@@ -89,21 +113,21 @@ export default function ItemLocation({navigation}) {
       } else if (selectedTileDasboard === 'Zero Quantity') {
         return item.QtyOnHand === '.00' && item.IsAvailable === '0';
       } else if (selectedTileDasboard === 'Lokasi MC 0') {
-        return item.MovingCode === '0' && item.QtyOnHand === '.00';
+        return item.MovingCode === '0' && item.QtyOnHand !== '.00';
       } else if (selectedTileDasboard === 'Lokasi MC 1 - MC 2') {
         return (
           (item.MovingCode === '1' || item.MovingCode === '2') &&
-          item.QtyOnHand === '.00'
+          item.QtyOnHand !== '.00'
         );
       } else if (selectedTileDasboard === 'Lokasi MC 3') {
-        return item.MovingCode === '3' && item.QtyOnHand === '.00';
+        return item.MovingCode === '3' && item.QtyOnHand !== '.00';
       } else if (selectedTileDasboard === 'Lokasi MC 4') {
-        return item.MovingCode === '4' && item.QtyOnHand === '.00';
+        return item.MovingCode === '4' && item.QtyOnHand !== '.00';
       } else if (selectedTileDasboard === 'Lokasi MC 5 - MC 12') {
         return (
           ['5', '6', '7', '8', '9', '10', '11', '12'].includes(
             item.MovingCode,
-          ) && item.QtyOnHand === '.00'
+          ) && item.QtyOnHand !== '.00'
         );
       }
       return true;
@@ -151,6 +175,8 @@ export default function ItemLocation({navigation}) {
     setFilteredData(sorted);
   };
 
+  // console.log(JSON.stringify(filteredData[0], null, 2));
+
   const handleFilter = (sortFieldStatus, sortFieldMC) => {
     if (
       (!sortFieldStatus || sortFieldStatus.length === 0) &&
@@ -165,13 +191,13 @@ export default function ItemLocation({navigation}) {
         sortFieldStatus && sortFieldStatus.length > 0
           ? sortFieldStatus.some(status => {
               if (status === 'Label Tercetak') {
-                return item.ItemCode !== '';
+                return item.Status === 'Label Tercetak';
               }
               if (status === 'Label Belum Dicetak') {
-                return item.QtyOnHand === '.00';
+                return item.Status === 'Label Belum Dicetak';
               }
               if (status === 'Belum Ada Item') {
-                return item.ItemName === '';
+                return item.Status === 'Belum Ada Item';
               }
               return false;
             })
@@ -261,6 +287,7 @@ export default function ItemLocation({navigation}) {
             onPressLihat={handleLihatBtn}
             onPressUbah={handleUbahBtn}
             disableUbah={isWarehouseAuthorized()}
+            onRefresh={() => getDataLocationItem()}
           />
         )}
       </View>

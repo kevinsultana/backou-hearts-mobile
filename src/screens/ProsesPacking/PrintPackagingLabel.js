@@ -1,5 +1,6 @@
 import {
   BackHandler,
+  Button,
   Modal,
   SafeAreaView,
   StyleSheet,
@@ -22,6 +23,8 @@ import RNFS from 'react-native-fs';
 import {BluetoothTscPrinter} from 'react-native-bluetooth-escpos-printer';
 import {GlobalContext} from '../../context/GlobalContext';
 import {useFocusEffect} from '@react-navigation/native';
+import EncryptedStorage from 'react-native-encrypted-storage';
+import BaseApi from '../../API/BaseApi';
 
 export default function PrintPackagingLabel({navigation, route}) {
   const {
@@ -33,25 +36,17 @@ export default function PrintPackagingLabel({navigation, route}) {
     completedData,
   } = route.params || {};
 
-  //   console.log('print lsbrl', JSON.stringify(dataItems.data, null, 2));
-  // console.log(
-  //   'picking summary data',
-  //   JSON.stringify(pickingSummaryData, null, 2),
-  // );
-
   const [modalPrinterSelect, setModalPrinterSelect] = useState(false);
   const [modalProsesPrint, setModalProsesPrint] = useState(false);
 
   const [labelPrint, setLabelPrint] = useState('');
-  // console.log('labelPrint', labelPrint);
   const [exitModalVisible, setExitModalVisible] = useState(false);
 
   useFocusEffect(
     useCallback(() => {
       const onBackPress = () => {
-        // Jika ada data yang telah diproses, tampilkan modal konfirmasi
         setExitModalVisible(true);
-        return true; // Mencegah back secara default
+        return true;
       };
 
       BackHandler.addEventListener('hardwareBackPress', onBackPress);
@@ -62,11 +57,7 @@ export default function PrintPackagingLabel({navigation, route}) {
 
   const handleDataImagePrint = data => {
     setLabelPrint(data); // Simpan data dari child
-    // console.log('Base64 Image:', data); // Lihat data Base64
   };
-
-  // console.log('labelPrint', labelPrint);
-  //  ["file:///data/user/0/com.hinoapps/cache/ReactNative-snapshot-image5500822238113053443.png"]
 
   const printAllLabel = async () => {
     if (!labelPrint || labelPrint.length === 0) {
@@ -108,9 +99,39 @@ export default function PrintPackagingLabel({navigation, route}) {
     }
   };
 
+  const handleTimeStampPrint = async () => {
+    try {
+      const token = await EncryptedStorage.getItem('token');
+      const userToken = JSON.parse(token);
+      const responses = await Promise.all(
+        dataTimeStamp.map(async item => {
+          const response = await BaseApi.post(
+            '/packing-list-histories/action',
+            {
+              Sequence: item.Sequence,
+              PackingListDocNo: item.PackingListDocNo,
+              SalesOrderNo: item.SalesOrderNo,
+              Action: 'printed',
+            },
+            {
+              headers: {Authorization: `bearer ${userToken.accessToken}`},
+            },
+          );
+          return response;
+        }),
+      );
+      const combinedResults = responses.flat().map(item => item.data);
+      console.log(combinedResults);
+    } catch (error) {
+      console.log(error);
+    }
+  };
+
   // console.log('packingSummaryData', packingSummaryData);
   const responApiInsert = useContext(GlobalContext);
 
+  const dataTimeStamp = responApiInsert.responApiInsert.Data;
+  // console.log(JSON.stringify(dataTimeStamp, null, 2));
   const newPackListDocNo = responApiInsert.responApiInsert.Data?.map(item => {
     return item.PackingListDocNo;
   });
@@ -153,6 +174,7 @@ export default function PrintPackagingLabel({navigation, route}) {
           onPress={() => {
             setModalPrinterSelect(false);
             setModalProsesPrint(true);
+            handleTimeStampPrint();
             printAllLabel();
             // console.log('printqrcode', labelPrint);
           }}

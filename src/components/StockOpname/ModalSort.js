@@ -17,12 +17,7 @@ import {
 import Gap from '../Gap';
 import Globalstyle from '../../style/globalstyle';
 
-export default function ModalSort({
-  visible,
-  onPressVisible,
-  onSelectFilter,
-  resetTrigger,
-}) {
+export default function ModalSort({visible, onPressVisible, onSelectFilter}) {
   const [sortOption, setSortOption] = useState('Z-A');
   const [sortField, setSortField] = useState('ExecutionDateFrom');
 
@@ -39,8 +34,8 @@ export default function ModalSort({
           <Text style={styles.modalTitle}>Urutkan</Text>
           <TouchableOpacity
             onPress={() => {
-              setSortOption('A-Z');
-              setSortField('StockOpnameDocNo');
+              setSortOption('Z-A');
+              setSortField('ExecutionDateFrom');
             }}>
             <Text style={styles.resetText}>Reset Filter</Text>
           </TouchableOpacity>

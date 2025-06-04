@@ -91,6 +91,15 @@ export default function PrinterSelection({navigation}) {
     }
   };
 
+  useEffect(() => {
+    if (selectedOption === 'Semua Label' || selectedOption === 'Label Item') {
+      const data = dataLocation.filter(item => item.ItemCode !== '');
+      setDataLocation(data);
+    } else if (selectedOption === 'Label Lokasi') {
+      setDataLocation(originalDataLocation);
+    }
+  }, [selectedOption]);
+
   const handleChecked = locationCode => {
     setCheckedItems(prev => {
       const newCheckedItems = {

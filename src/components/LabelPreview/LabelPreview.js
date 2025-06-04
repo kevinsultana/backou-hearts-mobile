@@ -25,6 +25,9 @@ import {CameraRoll} from '@react-native-camera-roll/camera-roll';
 import ImageResizer from 'react-native-image-resizer';
 import {GlobalContext} from '../../context/GlobalContext';
 import Toast from 'react-native-toast-message';
+import BaseApi, {QrUri} from '../../API/BaseApi';
+import axios from 'axios';
+import EncryptedStorage from 'react-native-encrypted-storage';
 
 export default function LabelPreview({
   processPackingData,
@@ -158,6 +161,29 @@ export default function LabelPreview({
     return granted === PermissionsAndroid.RESULTS.GRANTED;
   };
 
+  const responApiInsert = useContext(GlobalContext);
+  const dataTimeStamp = responApiInsert?.responApiInsert?.Data;
+
+  const handleSubmitTimeStampDownload = async index => {
+    const dataSubmit = dataTimeStamp[index];
+    try {
+      const token = await EncryptedStorage.getItem('token');
+      const userToken = JSON.parse(token);
+      const response = await BaseApi.post(
+        '/packing-list-histories/action',
+        {
+          Sequence: dataSubmit.Sequence,
+          PackingListDocNo: dataSubmit.PackingListDocNo,
+          SalesOrderNo: dataSubmit.SalesOrderNo,
+          Action: 'downloaded',
+        },
+        {headers: {Authorization: `Bearer ${userToken.accessToken}`}},
+      );
+      // console.log(response.data);
+    } catch (error) {
+      console.error(error);
+    }
+  };
   // const responApiInsert = useContext(GlobalContext);
   // console.log(responApiInsert.packingListSummary[0].PackListDocNo);
   // const newPackListDocNo = responApiInsert.packingListSummary[0].PackListDocNo;
@@ -213,6 +239,7 @@ export default function LabelPreview({
               {saveImage && (
                 <TouchableOpacity
                   onPress={async () => {
+                    handleSubmitTimeStampDownload(index);
                     setimagecache(imagecache + 1);
                     try {
                       const ref = viewRef.current[index];
@@ -375,12 +402,7 @@ export default function LabelPreview({
                   </Text>
                   <View style={{marginVertical: wp(2)}}>
                     <QRCode
-                      // value={`https://grading.unotek.co.id/form-code-document/${encodeURIComponent(
-                      //   newPackListDocNo[index],
-                      // )}/${userProfile[0]?.CompanyCode}/${
-                      //   userProfile[0].CostCenter
-                      // }`}
-                      value={`https://hearts-dev.hinodms.co.id/form-code-document/${encodeURIComponent(
+                      value={`${QrUri}/form-code-document/${encodeURIComponent(
                         newPackListDocNo[index],
                       )}/${userProfile[0]?.CompanyCode}/${
                         userProfile[0].CostCenter

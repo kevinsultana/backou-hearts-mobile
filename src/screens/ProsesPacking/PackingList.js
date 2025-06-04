@@ -1,4 +1,4 @@
-import {SafeAreaView, StyleSheet, View} from 'react-native';
+import {SafeAreaView, StyleSheet, Text, View} from 'react-native';
 import React, {useCallback, useContext, useEffect, useState} from 'react';
 import HeaderBar from '../../components/HeaderBar/HeaderBar';
 import SearchBar from '../../components/SearchBar/SearchBar';
@@ -18,6 +18,7 @@ import SkeletonLoaderPacking from '../../components/SkeletonLoader/SkeletonLoade
 import BaseApi from '../../API/BaseApi';
 import EncryptedStorage from 'react-native-encrypted-storage';
 import {useFocusEffect} from '@react-navigation/native';
+import ModalPacker from '../../components/ModalPacker/ModalPacker';
 
 export default function PackingList({navigation}) {
   const [modalFilter, setModalFilter] = useState(false);
@@ -27,6 +28,11 @@ export default function PackingList({navigation}) {
 
   const [filterOption, setFilterOption] = useState(null);
   const [filterField, setFilterField] = useState(null);
+
+  const [showModalPacker, setShowModalPacker] = useState(true);
+  const [userPacker, setUserPacker] = useState(null);
+
+  const {setTimeStampCreate} = useContext(GlobalContext);
 
   const handleSelectFilter = (sortOption, sortField) => {
     setFilterOption(sortOption);
@@ -169,6 +175,25 @@ export default function PackingList({navigation}) {
   );
 
   // console.log(JSON.stringify(privilegePacking, null, 2));
+  // function getFormattedTimestamp() {
+  //   const now = new Date();
+
+  //   const year = now.getFullYear();
+  //   const month = String(now.getMonth() + 1).padStart(2, '0'); // bulan 0-11
+  //   const day = String(now.getDate()).padStart(2, '0');
+
+  //   const hours = String(now.getHours()).padStart(2, '0');
+  //   const minutes = String(now.getMinutes()).padStart(2, '0');
+  //   const seconds = String(now.getSeconds()).padStart(2, '0');
+
+  //   return `${year}-${month}-${day} ${hours}:${minutes}:${seconds}`;
+  // }
+
+  const handleBtnAction = async () => {
+    const time = new Date();
+    await setTimeStampCreate(time);
+    navigation.navigate('PickingList');
+  };
 
   return (
     <SafeAreaView style={styles.screen}>
@@ -201,18 +226,6 @@ export default function PackingList({navigation}) {
         </View>
       </View>
 
-      {/* modal filter */}
-      <View>
-        <ModalFilter
-          noPickinglist={false}
-          onSelectFilter={handleSelectFilter}
-          onPressVisible={() => setModalFilter(false)}
-          visible={modalFilter}
-          resetTrigger={resetTrigger}
-          pickListDate={false}
-        />
-      </View>
-
       {/* packing list */}
       <View style={styles.viewPackingList}>
         {loading && <SkeletonLoaderPacking />}
@@ -238,9 +251,24 @@ export default function PackingList({navigation}) {
       {/* footer action */}
       {privilegePacking.allow_create === false ? null : (
         <View style={styles.btnAction}>
-          <PackingBtn onPress={() => navigation.navigate('PickingList')} />
+          <PackingBtn
+            onPress={() => {
+              handleBtnAction();
+            }}
+          />
         </View>
       )}
+      {/* modal filter */}
+      <View>
+        <ModalFilter
+          noPickinglist={false}
+          onSelectFilter={handleSelectFilter}
+          onPressVisible={() => setModalFilter(false)}
+          visible={modalFilter}
+          resetTrigger={resetTrigger}
+          pickListDate={false}
+        />
+      </View>
     </SafeAreaView>
   );
 }

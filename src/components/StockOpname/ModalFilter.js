@@ -30,7 +30,7 @@ export default function ModalFilter({visible, onPressAction, onPressVisible}) {
     {id: '02', name: 'Menunggu'},
   ];
 
-  const [sortFieldGudang, setSortFieldGudang] = useState('');
+  const [sortFieldGudang, setSortFieldGudang] = useState('RP000');
   const [sortFieldStatus, setSortFieldStatus] = useState([]);
 
   const handleSelectStatus = item => {
@@ -57,7 +57,7 @@ export default function ModalFilter({visible, onPressAction, onPressVisible}) {
             <TouchableOpacity
               onPress={() => {
                 setSortFieldStatus([]);
-                setSortFieldGudang('');
+                setSortFieldGudang('RP000');
               }}>
               <Text style={styles.resetText}>Reset Filter</Text>
             </TouchableOpacity>
@@ -68,11 +68,13 @@ export default function ModalFilter({visible, onPressAction, onPressVisible}) {
             {dataStatus?.map((item, index) => (
               <TouchableOpacity
                 key={index}
-                onPress={() => handleSelectStatus(item.id)}
+                onPress={() => handleSelectStatus(item.name)}
                 style={{
                   paddingVertical: hp(1),
                   paddingHorizontal: wp(1),
-                  borderWidth: sortFieldStatus.includes(item.id) ? wp(0.25) : 0,
+                  borderWidth: sortFieldStatus.includes(item.name)
+                    ? wp(0.25)
+                    : 0,
                   borderColor: Globalstyle.redColor,
                   borderRadius: wp(2),
                 }}>
@@ -80,11 +82,11 @@ export default function ModalFilter({visible, onPressAction, onPressVisible}) {
                   <Text style={styles.textSort}>{item.name}</Text>
                   <View
                     style={
-                      sortFieldStatus.includes(item.id)
+                      sortFieldStatus.includes(item.name)
                         ? styles.radioBtnSelected
                         : styles.radioBtn
                     }>
-                    {sortFieldStatus.includes(item.id) && (
+                    {sortFieldStatus.includes(item.name) && (
                       <View style={styles.radioBtnDotSelected} />
                     )}
                   </View>

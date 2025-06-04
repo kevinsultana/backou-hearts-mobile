@@ -40,9 +40,7 @@ export default function ModalFilterStatusGudangMC({
     {id: 12, name: 'MC 11', value: '11', desc: 'non MOVING'},
     {id: 13, name: 'MC 12', value: '12', desc: 'non MOVING'},
   ];
-  const [sortFieldGudang, setSortFieldGudang] = useState(
-    `${dataGudang[0]?.WHCode}`,
-  );
+  const [sortFieldGudang, setSortFieldGudang] = useState(`RP000`);
   const [sortFieldStatus, setSortFieldStatus] = useState([]);
   const [sortFieldMC, setSortFieldMC] = useState([]);
 

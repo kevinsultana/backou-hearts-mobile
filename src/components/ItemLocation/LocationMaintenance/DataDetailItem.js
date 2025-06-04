@@ -64,10 +64,27 @@ export default function DataDetailItem({data}) {
 
       {/* 5 */}
       <View style={styles.container}>
-        <Text style={[styles.properties, styles.textBlack]}>Qty</Text>
+        <Text style={[styles.properties, styles.textBlack]}>Qty on Hand</Text>
         <Text style={[styles.value, styles.textBlack]}>
           {data.ItemName ? (
             Number(data.QtyOnHand).toFixed(2)
+          ) : (
+            <Text
+              style={[
+                Globalstyle.text12400,
+                {color: Globalstyle.placeholderTextColor},
+              ]}>
+              -
+            </Text>
+          )}
+        </Text>
+      </View>
+
+      <View style={styles.container}>
+        <Text style={[styles.properties, styles.textBlack]}>Qty Available</Text>
+        <Text style={[styles.value, styles.textBlack]}>
+          {data.ItemName ? (
+            Number(data.QtyAvailable).toFixed(2)
           ) : (
             <Text
               style={[
@@ -85,7 +102,7 @@ export default function DataDetailItem({data}) {
         <Text style={[styles.properties, styles.textBlack]}>Moving Code</Text>
         <Text style={[styles.value, styles.textBlack]}>
           {data.ItemName ? (
-            data.MovingCodeDesc
+            <Text>MC {data.MovingCode}</Text>
           ) : (
             <Text
               style={[

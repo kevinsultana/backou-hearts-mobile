@@ -13,6 +13,7 @@ import {GlobalContext} from '../../context/GlobalContext';
 import SkeletonLoaderLabelPacking from '../../components/SkeletonLoader/SkeletonLoaderLabelPacking';
 import EncryptedStorage from 'react-native-encrypted-storage';
 import BaseApi from '../../API/BaseApi';
+import jestConfig from '../../../jest.config';
 
 export default function PreviewQRCode({navigation, route}) {
   const {
@@ -33,12 +34,34 @@ export default function PreviewQRCode({navigation, route}) {
   const [modalSubmit, setModalSubmit] = useState(null);
   const [modalSukses, setModalSukses] = useState(false);
 
-  const {setResponApiInsert} = useContext(GlobalContext);
+  // const [timeStampSubmit, setTimeStampSubmit] = useState('');
+
+  const {setResponApiInsert, userProfile, timeStampCreate} =
+    useContext(GlobalContext);
+
+  // console.log(JSON.stringify(userProfile[0].EmployeeName, null, 2));
+
   // console.log(todaysDate);
   // const num = Math.floor(Math.random() * 100) + 1;
   // console.log(num);
   // console.log('completedData', JSON.stringify(completedData, null, 2));
   // console.log(JSON.stringify(userProfile, null, 2));
+
+  // function getFormattedTimestamp() {
+  //   const now = new Date();
+
+  //   const year = now.getFullYear();
+  //   const month = String(now.getMonth() + 1).padStart(2, '0'); // bulan 0-11
+  //   const day = String(now.getDate()).padStart(2, '0');
+
+  //   const hours = String(now.getHours()).padStart(2, '0');
+  //   const minutes = String(now.getMinutes()).padStart(2, '0');
+  //   const seconds = String(now.getSeconds()).padStart(2, '0');
+
+  //   return `${year}-${month}-${day}T${hours}:${minutes}:${seconds}`;
+  // }
+
+  const timeStampSubmit = new Date();
 
   const paramApiUnotek = completedData.map((item, index) => {
     return {
@@ -61,6 +84,9 @@ export default function PreviewQRCode({navigation, route}) {
       SalesOrderNo: pickingSummaryData[0].SoDocNo,
       SenderAddress: item.AlamatPengirim,
       Weight: item.Berat,
+      ChangeUserName: userProfile[0].EmployeeName,
+      CreatedAt: timeStampCreate,
+      SubmitedAt: timeStampSubmit,
     };
   });
 

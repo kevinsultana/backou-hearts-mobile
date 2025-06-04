@@ -10,6 +10,9 @@ import ModalPrinterSelect from '../../../components/ModalPrinterSelect/ModalPrin
 import RNFS from 'react-native-fs';
 import {BluetoothEscposPrinter} from 'react-native-bluetooth-escpos-printer';
 import Toast from 'react-native-toast-message';
+import EncryptedStorage from 'react-native-encrypted-storage';
+import BaseApi from '../../../API/BaseApi';
+import {isAxiosError} from 'axios';
 
 export default function PreviewPrinter({navigation, route}) {
   const {selectedOption, selectedData} = route.params;
@@ -17,7 +20,7 @@ export default function PreviewPrinter({navigation, route}) {
   const itemRefs = useRef([]);
   const saveRefs = useRef([]);
   const [modalPrinter, setModalPrinter] = useState(false);
-  // console.log(selectedOption);
+  // console.log(JSON.stringify(selectedData, null, 2));
 
   const captureAndSave = useCallback(() => {
     saveRefs.current
@@ -75,7 +78,7 @@ export default function PreviewPrinter({navigation, route}) {
       );
       await BluetoothEscposPrinter.setWidth(800);
       await BluetoothEscposPrinter.printPic(base64Image, {width: 575});
-      await BluetoothEscposPrinter.printText('\n\r', {});
+      // await BluetoothEscposPrinter.printText('\n\r', {}); // skip gap antar gambar
 
       // Alert hanya muncul jika diminta
       if (showAlert) {
@@ -88,6 +91,30 @@ export default function PreviewPrinter({navigation, route}) {
           type: 'error',
           text1: 'Gagal Mencetak Label, silahkn coba lagi',
         });
+      }
+    }
+  };
+
+  const dataAPIPrint = {
+    wh_code: `${selectedData[0].WarehouseCode}`,
+    location_code: `${selectedData[0].LocationCode}`,
+    item_code: `${selectedData[0].ItemCode}`,
+  };
+
+  const postPrintStatus = async () => {
+    try {
+      const token = await EncryptedStorage.getItem('token');
+      const userToken = JSON.parse(token);
+
+      const response = await BaseApi.put('/print-item-location', dataAPIPrint, {
+        headers: {
+          Authorization: `Bearer ${userToken.accessToken}`,
+        },
+      });
+      // console.log(response.data);
+    } catch (error) {
+      if (isAxiosError(error)) {
+        console.log(error.response.data);
       }
     }
   };
@@ -111,7 +138,9 @@ export default function PreviewPrinter({navigation, route}) {
       {/* bottom action */}
       <View style={{position: 'absolute', bottom: 0, width: '100%'}}>
         <BottomActionPrint
-          onPressAction={() => setModalPrinter(true)}
+          onPressAction={() => {
+            setModalPrinter(true);
+          }}
           printDisabled={selectedData.length > 0}
           actionTitle="Print"
           backTitle="Kembali"
@@ -125,6 +154,7 @@ export default function PreviewPrinter({navigation, route}) {
           onPress={() => {
             setModalPrinter(false);
             captureAndPrint();
+            postPrintStatus();
           }}
         />
       </View>

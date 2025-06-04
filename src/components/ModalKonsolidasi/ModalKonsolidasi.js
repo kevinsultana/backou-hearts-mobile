@@ -199,6 +199,7 @@ export default function ModalKonsolidasi({
                 styles.btnContinue,
                 continueDisabled && {
                   backgroundColor: Globalstyle.lightGreyColor,
+                  borderColor: Globalstyle.lightGreyColor,
                 },
               ]}
               disabled={continueDisabled}>
@@ -206,7 +207,10 @@ export default function ModalKonsolidasi({
             </TouchableOpacity>
             <TouchableOpacity
               onPress={handleSave}
-              style={[styles.btnContinue, {backgroundColor: 'white'}]}
+              style={[
+                styles.btnSave,
+                isSaveDisabled && {borderColor: Globalstyle.lightWhiteColor},
+              ]}
               disabled={isSaveDisabled}>
               <Text
                 style={[
@@ -214,8 +218,8 @@ export default function ModalKonsolidasi({
                   {
                     color: isSaveDisabled
                       ? Globalstyle.placeholderTextColor
-                      : 'black',
-                    fontWeight: '400',
+                      : Globalstyle.blackColor,
+                    fontWeight: isSaveDisabled ? '400' : '600',
                   },
                 ]}>
                 Simpan
@@ -297,6 +301,15 @@ const styles = StyleSheet.create({
     fontWeight: '400',
     color: Globalstyle.placeholderTextColor,
   },
+  btnSave: {
+    alignItems: 'center',
+    paddingVertical: wp(3),
+    paddingHorizontal: wp(2.5),
+    borderRadius: wp(2),
+    marginBottom: wp(3),
+    borderWidth: wp(0.25),
+    borderColor: Globalstyle.greyColor,
+  },
   btnContinue: {
     backgroundColor: Globalstyle.redColor,
     alignItems: 'center',
@@ -304,6 +317,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: wp(2.5),
     borderRadius: wp(2),
     marginBottom: wp(3),
+    borderWidth: wp(0.25),
+    borderColor: Globalstyle.redColor,
   },
   textContinue: {
     color: 'white',

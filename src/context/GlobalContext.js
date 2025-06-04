@@ -15,6 +15,7 @@ export const GlobalProvider = ({children}) => {
   const [userPrivilege, setUserPrivilege] = useState(null);
   const [selectedDashboardData, setSelectedDashboardData] = useState([]);
   const [selectedTileDasboard, setSelectedTileDasboard] = useState('');
+  const [timeStampCreate, setTimeStampCreate] = useState('');
 
   return (
     <GlobalContext.Provider
@@ -43,6 +44,8 @@ export const GlobalProvider = ({children}) => {
         setSelectedDashboardData,
         selectedTileDasboard,
         setSelectedTileDasboard,
+        timeStampCreate,
+        setTimeStampCreate,
       }}>
       {children}
     </GlobalContext.Provider>

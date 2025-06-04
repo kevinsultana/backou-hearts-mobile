@@ -299,7 +299,7 @@ export default function PickingList({navigation}) {
   const handleRefresh = () => setResetTrigger(prev => prev + 1);
 
   return (
-    <SafeAreaView style={{backgroundColor: 'white', flex: 1}}>
+    <SafeAreaView style={Globalstyle.safeAreaViewBackground}>
       <HeaderBar
         onPress={() => {
           if (checkedItems.length > 0) {

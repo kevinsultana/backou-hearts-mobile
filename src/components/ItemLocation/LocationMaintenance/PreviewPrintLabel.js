@@ -80,7 +80,14 @@ export default function PreviewPrintLabel({
         return;
       }
 
-      const filePath = `${RNFS.DocumentDirectoryPath}/tempImage.png`;
+      // const filePath = `${RNFS.DocumentDirectoryPath}/tempImage.png`;
+      // const fileName = `Label_${index + 1}`;
+      const uri = await ref.capture();
+      if (!uri) {
+        Alert.alert('Error', 'Gagal menangkap gambar.');
+        return;
+      }
+      const filePath = uri;
       const fileName = `Label_${index + 1}`;
       await CameraRoll.save(filePath, {
         type: 'photo',

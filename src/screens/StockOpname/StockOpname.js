@@ -15,27 +15,24 @@ import {GlobalContext} from '../../context/GlobalContext';
 import {useFocusEffect} from '@react-navigation/native';
 import ModalSort from '../../components/StockOpname/ModalSort';
 import ModalFilter from '../../components/StockOpname/ModalFilter';
+import SkeletonLoaderItemLoc from '../../components/ItemLocation/LocationMaintenance/SkeletonLoaderItemLoc';
 
 export default function StockOpname({navigation}) {
+  const {userProfile} = useContext(GlobalContext);
   const [searchQuery, setSearchQuery] = useState('');
   const [modalSort, setModalSort] = useState(false);
   const [modalFilter, setModalFilter] = useState(false);
+
   const [data, setdata] = useState([]);
   const [originalData, setOriginalData] = useState([]);
+  const [selectedGudang, setSelectedGudang] = useState('RP000');
 
-  const {userProfile} = useContext(GlobalContext);
+  const [loading, setLoading] = useState(false);
 
-  const filteredData = data.filter(item => {
-    const searchLower = searchQuery.toLowerCase();
-    return (
-      item.StockOpnameDocNo?.toLowerCase().includes(searchLower) ||
-      item.ExecutionDateFrom?.toLowerCase().includes(searchLower) ||
-      item.WhsCode?.toLowerCase().includes(searchLower) ||
-      item.WhsDesc?.toLowerCase().includes(searchLower)
-    );
-  });
-
-  const getDataStockOpname = async () => {
+  const getDataStockOpname = async whCode => {
+    setLoading(true);
+    setdata([]);
+    setOriginalData([]);
     try {
       const response = await axios.post(
         'https://hdcs.hinodms.co.id/restapitest/frontend/web/index.php/stockopnamesummary/list',
@@ -46,7 +43,7 @@ export default function StockOpname({navigation}) {
           LastUpdateDate: '2015-01-01',
           StockOpnameNo: '',
           WhsGroup: '',
-          WhsCode: '',
+          WhsCode: `${whCode}`,
           Stat: '',
           EmployeeNo: '',
           UserInfo: [
@@ -75,14 +72,26 @@ export default function StockOpname({navigation}) {
 
       setdata(sortdate);
       setOriginalData(sortdate);
+      setLoading(false);
     } catch (error) {
+      setLoading(false);
       console.log(error);
     }
   };
 
+  const filteredData = data.filter(item => {
+    const searchLower = searchQuery.toLowerCase();
+    return (
+      item.StockOpnameDocNo?.toLowerCase().includes(searchLower) ||
+      item.ExecutionDateFrom?.toLowerCase().includes(searchLower) ||
+      item.WhsCode?.toLowerCase().includes(searchLower) ||
+      item.WhsDesc?.toLowerCase().includes(searchLower)
+    );
+  });
+
   useFocusEffect(
     React.useCallback(() => {
-      getDataStockOpname();
+      getDataStockOpname(selectedGudang);
     }, []),
   );
 
@@ -101,15 +110,30 @@ export default function StockOpname({navigation}) {
     setdata(sortedData);
   };
 
-  const handleFilter = (sortFieldGudang, sortFieldStatus) => {
+  const handleFilter = async (sortFieldGudang, sortFieldStatus) => {
     let filtered = originalData;
 
-    if (sortFieldGudang) {
-      filtered = filtered.filter(item => item.WhsCode === sortFieldGudang);
+    if (sortFieldGudang !== selectedGudang) {
+      setSelectedGudang(sortFieldGudang);
+      await getDataStockOpname(sortFieldGudang);
+      return;
     }
 
-    if (sortFieldStatus.length > 0) {
-      filtered = filtered.filter(item => sortFieldStatus.includes(item.Status));
+    if (sortFieldStatus?.length > 0) {
+      filtered = filtered.filter(item => {
+        const status = item.Status;
+        const totalInput = parseFloat(item.TotalIsInputted);
+
+        const isSelesai = status === '15' || status === '20';
+        const isDalamProses = status === '02' && totalInput > 0;
+        const isMenunggu = !isSelesai && !isDalamProses;
+
+        return (
+          (sortFieldStatus.includes('Selesai') && isSelesai) ||
+          (sortFieldStatus.includes('Dalam Proses') && isDalamProses) ||
+          (sortFieldStatus.includes('Menunggu') && isMenunggu)
+        );
+      });
     }
 
     setdata(filtered);
@@ -139,19 +163,24 @@ export default function StockOpname({navigation}) {
       </View>
 
       <View style={{marginHorizontal: wp(4)}}>
-        <DataStockOpname
-          data={filteredData}
-          onPressLihat={
-            item => {
-              if (item.item.Status === '20') {
-                navigation.navigate('LihatDataStockOpname', {item: item});
-              } else {
-                navigation.navigate('UbahDataStockOpname', {item: item});
+        {loading ? (
+          <SkeletonLoaderItemLoc />
+        ) : (
+          <DataStockOpname
+            onRefresh={() => getDataStockOpname(selectedGudang)}
+            data={filteredData}
+            onPressLihat={
+              item => {
+                if (item.item.Status === '15' || item.item.Status === '20') {
+                  navigation.navigate('LihatDataStockOpname', {item: item});
+                } else {
+                  navigation.navigate('UbahDataStockOpname', {item: item});
+                }
               }
+              // navigation.navigate('LihatDataStockOpname', {item: item})
             }
-            // navigation.navigate('LihatDataStockOpname', {item: item})
-          }
-        />
+          />
+        )}
       </View>
 
       <ModalSort

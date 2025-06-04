@@ -17,6 +17,7 @@ export default function ItemLocationMaintenance({navigation}) {
   );
   const [showModalKonfirmasi, setShowModalKonfirmasi] = useState(false);
   const [dataUbah, setDataUbah] = useState({});
+  // console.log(JSON.stringify(dataUbah[0], null, 2));
 
   const handleLihatAction = item => {
     // console.log(item.item);

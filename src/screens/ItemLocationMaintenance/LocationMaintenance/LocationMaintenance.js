@@ -1,5 +1,5 @@
 import {StyleSheet, View} from 'react-native';
-import React, {useContext, useEffect, useState} from 'react';
+import React, {useCallback, useContext, useEffect, useState} from 'react';
 import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
@@ -14,6 +14,9 @@ import SkeletonLoaderItemLoc from '../../../components/ItemLocation/LocationMain
 import Gap from '../../../components/Gap';
 import ModalSortItemLoc from '../../../components/ItemLocation/LocationMaintenance/ModalSortItemLoc';
 import {GlobalContext} from '../../../context/GlobalContext';
+import {useFocusEffect} from '@react-navigation/native';
+import EncryptedStorage from 'react-native-encrypted-storage';
+import BaseApi from '../../../API/BaseApi';
 
 export default function LocationMaintenance({
   onPressLihatAction,
@@ -30,6 +33,7 @@ export default function LocationMaintenance({
 
   const [selectedSortOption, setSelectedSortOption] = useState('A-Z');
   const [selectedSortField, setSelectedSortField] = useState('Lokasi');
+  const [selectedGudang, setSelectedGudang] = useState('RP000');
 
   const [loading, setLoading] = useState(false);
 
@@ -44,15 +48,15 @@ export default function LocationMaintenance({
     };
   });
 
-  const [selectedGudang, setSelectedGudang] = useState('');
-
   const getData = async whCode => {
     setLoading(true);
     try {
-      const response = await axios.post(
-        'https://hdcs.hinodms.co.id/restapitest/frontend/web/index.php/warehouselocationitem/list',
+      const token = await EncryptedStorage.getItem('token');
+      const userToken = JSON.parse(token);
+      const response = await BaseApi.post(
+        '/warehouse-location-item',
         {
-          CompanyCode: `${userProfile[0].CompanyCode}`,
+          CompanyCode: '',
           WarehouseGroup: '',
           WarehouseCode: whCode,
           LocationCode: '',
@@ -60,25 +64,47 @@ export default function LocationMaintenance({
           ItemCode: '',
           QtyOnHand: '',
           IsAvailable: '',
-          UserInfo: [
-            {
-              LoginID: 'MYHINO001',
-              Password: 'password123',
-            },
-          ],
+          UserInfo: [{}],
         },
         {
           headers: {
-            Id: 'hmsi',
-            Pwd: 'hmsi:hmsipassword123',
-            ProcFlag: 'GetWarehouseLocationItem',
-            'Content-Type': 'application/json',
+            Authorization: `Bearer ${userToken.accessToken}`,
           },
         },
       );
+      // const response = await axios.post(
+      //   'https://hdcs.hinodms.co.id/restapitest/frontend/web/index.php/warehouselocationitem/list',
+      //   {
+      //     CompanyCode: `${userProfile[0].CompanyCode}`,
+      //     WarehouseGroup: '',
+      //     WarehouseCode: whCode,
+      //     LocationCode: '',
+      //     MovingCode: '',
+      //     ItemCode: '',
+      //     QtyOnHand: '',
+      //     IsAvailable: '',
+      //     UserInfo: [
+      //       {
+      //         LoginID: 'MYHINO001',
+      //         Password: 'password123',
+      //       },
+      //     ],
+      //   },
+      //   {
+      //     headers: {
+      //       Id: 'hmsi',
+      //       Pwd: 'hmsi:hmsipassword123',
+      //       ProcFlag: 'GetWarehouseLocationItem',
+      //       'Content-Type': 'application/json',
+      //     },
+      //   },
+      // );
       const data = response.data.GetWarehouseLocationItemResult;
+      // console.log(data.length);
+      const filterStockOpname = data.filter(item => item.IsStockOpname === '0');
+      // console.log(filterStockOpname.length);
       const sortedData = handleSort(
-        data,
+        filterStockOpname,
         selectedSortOption,
         selectedSortField,
       );
@@ -109,13 +135,14 @@ export default function LocationMaintenance({
         sortFieldStatus.length > 0
           ? sortFieldStatus.some(status => {
               if (status === 'Label Tercetak') {
-                return item.ItemCode && item.ItemCode.trim() !== '';
+                // return item.ItemCode && item.ItemCode.trim() !== '';
+                return item.Status === 'Label Tercetak';
               }
               if (status === 'Label Belum Dicetak') {
-                return item.QtyOnHand && item.QtyOnHand.trim() === '.00';
+                return item.Status === 'Label Belum Dicetak';
               }
               if (status === 'Belum Ada Item') {
-                return !item.ItemName || item.ItemName.trim() === '';
+                return item.Status === 'Belum Ada Item';
               }
               return false;
             })
@@ -200,6 +227,36 @@ export default function LocationMaintenance({
     }
   }, []);
 
+  useFocusEffect(
+    useCallback(() => {
+      getData(selectedGudang);
+      // console.log('useFocusEffect', selectedGudang);
+    }, []),
+  );
+
+  const handleSortData = (sortOption, sortField) => {
+    setSelectedSortOption(sortOption);
+    setSelectedSortField(sortField);
+
+    const fieldMap = {
+      Lokasi: 'LocationCode',
+      Item: 'ItemCode',
+      'Moving Code': 'MovingCode',
+      Kuantiti: 'QtyOnHand',
+    };
+
+    const key = fieldMap[sortField] || 'LocationCode';
+
+    const sorted = [...filteredData].sort((a, b) => {
+      const aValue = a[key] ?? '';
+      const bValue = b[key] ?? '';
+      if (sortOption === 'A-Z') return aValue.localeCompare(bValue);
+      else return bValue.localeCompare(aValue);
+    });
+
+    setDisplayedData(sorted);
+  };
+
   return (
     <View style={styles.container}>
       <View
@@ -226,6 +283,7 @@ export default function LocationMaintenance({
           data={displayedData}
           onPressUbah={onPressUbahAction}
           onPressLihat={onPressLihatAction}
+          onRefresh={() => getData(selectedGudang)}
         />
       )}
       <ModalFilterStatusGudangMC
@@ -239,11 +297,11 @@ export default function LocationMaintenance({
       <ModalSortItemLoc
         visible={modalSort}
         onPressVisible={() => setModalSort(false)}
-        onSelectFilter={() => setModalSort(false)}
-        selectedSortField={selectedSortField}
-        selectedSortOption={selectedSortOption}
-        setSelectedSortField={setSelectedSortField}
-        setSelectedSortOption={setSelectedSortOption}
+        onSelectFilter={handleSortData}
+        // selectedSortField={selectedSortField}
+        // selectedSortOption={selectedSortOption}
+        // setSelectedSortField={setSelectedSortField}
+        // setSelectedSortOption={setSelectedSortOption}
       />
     </View>
   );

@@ -2,10 +2,11 @@ import {
   SafeAreaView,
   StyleSheet,
   Text,
+  TextInput,
   TouchableOpacity,
   View,
 } from 'react-native';
-import React, {useEffect, useState} from 'react';
+import React, {useContext, useEffect, useState} from 'react';
 import Globalstyle from '../../../style/globalstyle';
 import HeaderBar from '../../../components/HeaderBar/HeaderBar';
 import {
@@ -18,6 +19,9 @@ import BottomActionScan from '../../../components/ItemLocation/LocationMaintenan
 import axios from 'axios';
 import ModalCameraItemLocation from '../../../components/ItemLocation/ModalCameraItemLocation';
 import Toast from 'react-native-toast-message';
+import {GlobalContext} from '../../../context/GlobalContext';
+import BaseApi from '../../../API/BaseApi';
+import EncryptedStorage from 'react-native-encrypted-storage';
 
 export default function UbahPindahItem({navigation, route}) {
   const {item} = route.params;
@@ -25,10 +29,14 @@ export default function UbahPindahItem({navigation, route}) {
   const [RawDataLocation, setRawDataLocation] = useState([]);
   const [modalCamera, setModalCamera] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [qtyToTransfer, setQtyToTransfer] = useState(0);
+
+  const {userProfile} = useContext(GlobalContext);
   // console.log(JSON.stringify(RawDataLocation, null, 2));
 
   const getDataLocationEmpty = async () => {
     setLoading(true);
+    setRawDataLocation([]);
     try {
       const response = await axios.post(
         'https://hdcs.hinodms.co.id/restapitest/frontend/web/index.php/warehouselocationitem/list',
@@ -39,8 +47,9 @@ export default function UbahPindahItem({navigation, route}) {
           LocationCode: '',
           MovingCode: '',
           ItemCode: '',
-          QtyOnHand: '.00',
-          IsAvailable: '1',
+          QtyOnHand: '',
+          IsAvailable: '',
+          // IsStockOpname:'0',
           UserInfo: [
             {
               LoginID: 'MYHINO001',
@@ -75,13 +84,152 @@ export default function UbahPindahItem({navigation, route}) {
     value: item.LocationCode,
   }));
 
-  // console.log('Data Location:', dataLocation);
+  // console.log(
+  //   'Data Location:',
+  //   dataLocation.find(item => item.value === 'A01-AA2'),
+  // );
 
   const onPressScan = () => {
     setModalCamera(true);
   };
+
+  const handleIncrease = () => {
+    const currentQty = parseFloat(qtyToTransfer);
+    const maxQty = parseFloat(item.QtyAvailable);
+
+    if (currentQty + 1 <= maxQty) {
+      setQtyToTransfer(currentQty + 1);
+    }
+  };
+
+  const handleDecrease = () => {
+    if (qtyToTransfer > 0) {
+      setQtyToTransfer(Number(qtyToTransfer) - 1);
+    }
+  };
+
+  // console.log(JSON.stringify(item, null, 2));
+  // console.log(JSON.stringify(userProfile, null, 2));
+  // console.log(dropdownValue);
+
+  const formatDate = new Date(Date.now() + 7 * 60 * 60 * 1000)
+    .toISOString()
+    .replace('T', ' ')
+    .split('.')[0];
+
+  const apiData = {
+    CompanyCode: `${item.CompanyCode}`,
+    ItemCode: `${item.ItemCode}`,
+    WhGroup: `${item.WarehouseGroup}`,
+    WhCode: `${item.WarehouseCode}`,
+    FromLocationCode: `${item.LocationCode}`,
+    ToLocationCode: `${dropdownValue}`,
+    CreationUserId: `${userProfile[0].EmployeeNo}`,
+    ModifiedUserId: `${userProfile[0].EmployeeNo}`,
+    Flag: `${qtyToTransfer === 0 ? '0' : '1'}`,
+    TransferDate: `${qtyToTransfer === 0 ? '' : formatDate}`,
+    Qty: `${qtyToTransfer === 0 ? '' : Number(qtyToTransfer).toFixed(2)}`,
+    Purpose: `${qtyToTransfer === 0 ? '' : 'Transfer Qty'}`,
+    ApprovalUserId: `${qtyToTransfer === 0 ? '' : userProfile[0].EmployeeNo}`,
+    UserInfo: [
+      {
+        LoginID: 'MYHINO001',
+        Password: 'password123',
+      },
+    ],
+  };
+
+  // console.log(JSON.stringify(apiData, null, 2));
+
+  const handleSubmit = async () => {
+    try {
+      // const response = await axios.post(
+      //   'https://apitest.hinodms.co.id/Request.ashx',
+      //   apiData,
+      //   {
+      //     headers: {
+      //       Id: 'hmsi',
+      //       Pwd: 'hmsi:hmsipassword123',
+      //       ProcFlag: 'ItemWarehouseLocation',
+      //       'Content-Type': 'application/json',
+      //     },
+      //   },
+      // );
+      // console.log(
+      //   JSON.stringify(response.data.GetItemWarehouseLocationResult, null, 2),
+      // );
+      // const status = response.data.GetItemWarehouseLocationResult.StatusCode;
+      // if (status == '422') {
+      //   Toast.show({
+      //     type: 'error',
+      //     text1: 'Pindah Item Gagal',
+      //     text2: 'Item sudah berada di 2 lokasi',
+      //   });
+      //   return;
+      // }
+      const token = await EncryptedStorage.getItem('token');
+      const userToken = JSON.parse(token);
+
+      const response = await BaseApi.post('/item-warehouse-location', apiData, {
+        headers: {
+          Authorization: `Bearer ${userToken.accessToken}`,
+        },
+      });
+      const data = response.data.GetItemWarehouseLocationResult;
+      // console.log(JSON.stringify(data, null, 2));
+
+      if (data.StatusCode === '422') {
+        Toast.show({
+          type: 'error',
+          text1: 'Pindah Item Gagal',
+          text2: `${data.Message}`,
+        });
+        return;
+      }
+
+      const pindahHistory = await BaseApi.post(
+        '/item-location-histories',
+        {
+          whs_code: `${item.WarehouseCode}`,
+          whs_name: `${item.WarehouseName}`,
+          location_code: `${item.LocationCode}`,
+          item_code: `${item.ItemCode}`,
+          item_name: `${item.ItemName}`,
+          quantity: `${apiData?.Qty}`,
+          moving_code: `${item.MovingCode}`,
+          moving_code_description: `${item.MovingCodeDesc}`,
+          final_grading: `${item.FinalGrading}`,
+          segmentation_class: `${item.SegmentationClass}`,
+          Action: 'pindah lokasi',
+        },
+        {
+          headers: {
+            Authorization: `Bearer ${userToken.accessToken}`,
+          },
+        },
+      );
+      // console.log(
+      //   'history pindah',
+      //   JSON.stringify(pindahHistory.data, null, 2),
+      // );
+
+      Toast.show({
+        type: 'success',
+        text1: 'Pindah Item Berhasil',
+        text2: `Berhasil Memindahkan ${item.ItemCode} ke ${apiData.ToLocationCode} `,
+      });
+      navigation.goBack();
+    } catch (error) {
+      console.log(error);
+    }
+  };
+
   const onPressSimpan = () => {
-    Toast.show({type: 'error', text1: 'Belum ada API nya'});
+    if (dropdownValue === null) {
+      Toast.show({type: 'error', text1: 'Isi Kode Lokasi Tujuan'});
+    } else {
+      handleSubmit();
+    }
   };
 
   const scannedData = data => {
@@ -242,19 +390,44 @@ export default function UbahPindahItem({navigation, route}) {
                   alignItems: 'center',
                   justifyContent: 'space-between',
                   width: wp(26),
-                  // backgroundColor: 'red',
                 }}>
-                <TouchableOpacity>
+                <TouchableOpacity onPress={handleDecrease}>
                   <Icon
                     name="minus-circle-outline"
                     size={wp(5)}
                     color="black"
                   />
                 </TouchableOpacity>
-                <Text style={[Globalstyle.text12700, styles.textBlack]}>
-                  {Number(item.QtyOnHand)}
-                </Text>
-                <TouchableOpacity>
+                <TextInput
+                  style={{
+                    borderWidth: wp(0.25),
+                    borderColor: Globalstyle.borderColor,
+                    borderRadius: 5,
+                    paddingHorizontal: 10,
+                    paddingVertical: 1,
+                    // width: wp(30),
+                    height: hp(3),
+                    color: '#000',
+                    fontSize: wp(3.5),
+                  }}
+                  value={qtyToTransfer.toString()}
+                  onChangeText={text => {
+                    const cleaned = text.replace(',', '.');
+                    const regex = /^\d*\.?\d{0,2}$/;
+
+                    1;
+                    if (regex.test(cleaned) || cleaned === '') {
+                      setQtyToTransfer(cleaned); // Tetap simpan sebagai string
+                    }
+                    setTimeout(() => {
+                      if (cleaned > Number(item.QtyAvailable)) {
+                        setQtyToTransfer(Number(item.QtyAvailable));
+                      }
+                    }, 1000);
+                  }}
+                  keyboardType="decimal-pad"
+                />
+                <TouchableOpacity onPress={handleIncrease}>
                   <Icon name="plus-circle-outline" size={wp(5)} color="black" />
                 </TouchableOpacity>
               </View>
@@ -345,7 +518,7 @@ export default function UbahPindahItem({navigation, route}) {
                   styles.textBlack,
                   {width: wp(55)},
                 ]}>
-                {item.MovingCodeDesc}
+                MC {item.MovingCode}
               </Text>
             </View>
 
@@ -370,14 +543,14 @@ export default function UbahPindahItem({navigation, route}) {
             </View>
 
             {/* qty */}
-            <View style={{flexDirection: 'row'}}>
+            <View style={{flexDirection: 'row', marginBottom: hp(2)}}>
               <Text
                 style={[
                   Globalstyle.text12400,
                   styles.textBlack,
                   {width: wp(30)},
                 ]}>
-                Qty
+                Qty On Hand
               </Text>
               <Text
                 style={[
@@ -386,6 +559,25 @@ export default function UbahPindahItem({navigation, route}) {
                   {width: wp(55)},
                 ]}>
                 {Number(item.QtyOnHand)}
+              </Text>
+            </View>
+
+            <View style={{flexDirection: 'row'}}>
+              <Text
+                style={[
+                  Globalstyle.text12400,
+                  styles.textBlack,
+                  {width: wp(30)},
+                ]}>
+                Qty Available
+              </Text>
+              <Text
+                style={[
+                  Globalstyle.text12700,
+                  styles.textBlack,
+                  {width: wp(55)},
+                ]}>
+                {Number(item.QtyAvailable)}
               </Text>
             </View>
           </View>

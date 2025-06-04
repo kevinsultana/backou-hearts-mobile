@@ -6,6 +6,7 @@ import {
   Text,
   TouchableOpacity,
   View,
+  Image,
 } from 'react-native';
 import React, {useState} from 'react';
 import Gap from '../Gap';
@@ -16,7 +17,6 @@ import {
   widthPercentageToDP as wp,
 } from 'react-native-responsive-screen';
 import Toast from 'react-native-toast-message';
-import {Image} from 'react-native-svg';
 
 export default function PickingListItem({
   data,

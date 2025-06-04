@@ -19,8 +19,10 @@ export default function DataItemLocation({
   onPressLihat,
   onPressUbah,
   disableUbah,
+  onRefresh,
 }) {
-  const modifiedData = data.map(item => ({...item, Printed: false}));
+  // const modifiedData = data.map(item => ({...item, Printed: false}));
+  // console.log(JSON.stringify(data[0], null, 2));
 
   const renderItem = item => (
     <View style={styles.container}>
@@ -31,14 +33,14 @@ export default function DataItemLocation({
         <Text
           style={[
             Globalstyle.text12400,
-            item.item.ItemName === ''
+            item.item.Status === 'Belum Ada Item'
               ? {
                   color: '#D72557',
                   backgroundColor: '#FFECF1',
                   paddingHorizontal: wp(2),
                   paddingVertical: hp(0.5),
                 }
-              : item.item.Printed === true
+              : item.item.Status === 'Label Tercetak '
               ? {
                   color: '#1CC70D',
                   backgroundColor: '#E9FFE8',
@@ -52,11 +54,12 @@ export default function DataItemLocation({
                   paddingVertical: hp(0.5),
                 },
           ]}>
-          {item.item.ItemName === ''
+          {/* {item.item.ItemName === ''
             ? 'Belum Ada Item'
             : item.item.Printed === true
             ? 'Label Tercetak'
-            : 'Label Belum Dicetak'}
+            : 'Label Belum Dicetak'} */}
+          {item.item.Status}
         </Text>
       </View>
       <View style={[styles.listData, {marginBottom: wp(2)}]}>
@@ -107,10 +110,12 @@ export default function DataItemLocation({
 
   return (
     <FlatList
-      data={modifiedData}
+      data={data}
       renderItem={renderItem}
       ListEmptyComponent={ListEmptyComponent}
       ListFooterComponent={() => <Gap height={hp(20)} />}
+      refreshing={false}
+      onRefresh={onRefresh}
       //   showsVerticalScrollIndicator={false}
     />
   );

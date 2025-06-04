@@ -14,8 +14,14 @@ import {
 import Globalstyle from '../../../style/globalstyle';
 import Gap from '../../Gap';
 
-export default function DataItemLocation({data, onPressLihat, onPressUbah}) {
-  const newData = data.map(item => ({...item, Printed: false}));
+export default function DataItemLocation({
+  data,
+  onPressLihat,
+  onPressUbah,
+  onRefresh,
+}) {
+  // const newData = data.map(item => ({...item, Printed: false}));
+  // console.log(JSON.stringify(data[0], null, 2));
 
   const renderItem = item => {
     return (
@@ -27,14 +33,14 @@ export default function DataItemLocation({data, onPressLihat, onPressUbah}) {
           <Text
             style={[
               Globalstyle.text12400,
-              item.item.ItemName === ''
+              item.item.Status === 'Belum Ada Item'
                 ? {
                     color: '#D72557',
                     backgroundColor: '#FFECF1',
                     paddingHorizontal: wp(2),
                     paddingVertical: hp(0.5),
                   }
-                : item.item.Printed === true
+                : item.item.Status === 'Label Tercetak'
                 ? {
                     color: '#1CC70D',
                     backgroundColor: '#E9FFE8',
@@ -48,11 +54,12 @@ export default function DataItemLocation({data, onPressLihat, onPressUbah}) {
                     paddingVertical: hp(0.5),
                   },
             ]}>
-            {item.item.ItemName === ''
+            {/* {item.item.ItemName === ''
               ? 'Belum Ada Item'
               : item.item.Printed === true
               ? 'Label Tercetak'
-              : 'Label Belum Dicetak'}
+              : 'Label Belum Dicetak'} */}
+            {item.item.Status}
           </Text>
         </View>
         <View style={[styles.listData, {marginBottom: hp(1)}]}>
@@ -60,7 +67,7 @@ export default function DataItemLocation({data, onPressLihat, onPressUbah}) {
             {item.item.ItemCode} - {item.item.ItemName}
           </Text>
           <Text style={[styles.textBlack, Globalstyle.text12400]}>
-            MC {item.item.MovingCode}
+            {item.item.ItemName === '' ? '' : `MC ${item.item.MovingCode}`}
           </Text>
         </View>
         <View style={styles.listData}>
@@ -68,7 +75,9 @@ export default function DataItemLocation({data, onPressLihat, onPressUbah}) {
             {item.item.WarehouseCode} - {item.item.WarehouseName}
           </Text>
           <Text style={[styles.textBlack, Globalstyle.text12400]}>
-            {Number(item.item.QtyOnHand)} Qty
+            {item.item.ItemName === ''
+              ? ''
+              : `${Number(item.item.QtyAvailable)} Qty`}
           </Text>
         </View>
         <View style={styles.action}>
@@ -100,11 +109,13 @@ export default function DataItemLocation({data, onPressLihat, onPressUbah}) {
 
   return (
     <FlatList
-      data={newData}
+      data={data}
       renderItem={renderItem}
       ListEmptyComponent={ListEmptyComponent}
       showsVerticalScrollIndicator={false}
       ListFooterComponent={() => <Gap height={hp(10)} />}
+      refreshing={false}
+      onRefresh={onRefresh}
     />
   );
 }

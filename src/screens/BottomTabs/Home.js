@@ -101,6 +101,7 @@ export default function Home({navigation}) {
           <MenuNavigation
             onPress={() => {
               navigation.navigate('ItemLocationMaintenance');
+              // navigation.navigate('PrintLabelStock');
             }}
             title={'Item Location'}
             icon={'truck'}
@@ -109,6 +110,7 @@ export default function Home({navigation}) {
           <MenuNavigation
             onPress={() => {
               navigation.navigate('StockOpname');
+              // navigation.navigate('PrintLabelStock');
             }}
             title={'Stock Counting'}
             icon={'calculator'}
