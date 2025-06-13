@@ -56,13 +56,16 @@ export default function KonfirmasiItem({navigation, route}) {
         ...item,
         ConfirmItemQty: Number(item.SupplyQty) - Number(item.PackingQty),
       }));
-      const filterPRData = combinedResults.filter(item => item.PR !== 'True');
-      const filterSupplyZero = filterPRData.filter(
-        item => Number(item.SupplyQty) !== 0,
-      );
-      const filterConfirmQty = filterSupplyZero.filter(
+      const filterConfirmQty = combinedResults.filter(
         item => item.ConfirmItemQty !== 0,
       );
+      // const filterPRData = combinedResults.filter(item => item.PR !== 'True');
+      // const filterSupplyZero = filterPRData.filter(
+      //   item => Number(item.SupplyQty) !== 0,
+      // );
+      // const filterConfirmQty = filterSupplyZero.filter(
+      //   item => item.ConfirmItemQty !== 0,
+      // );
 
       setPickingData(filterConfirmQty);
       setOriginalData(filterConfirmQty);

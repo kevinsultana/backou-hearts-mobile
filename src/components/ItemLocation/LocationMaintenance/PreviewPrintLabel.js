@@ -28,6 +28,7 @@ export default function PreviewPrintLabel({
   option,
   lokasiRefs,
   itemRefs,
+  onDownload,
 }) {
   const [labelLokasi, setLabelLokasi] = useState(false);
   const [labelItem, setLabelItem] = useState(false);
@@ -141,7 +142,10 @@ export default function PreviewPrintLabel({
               </Text>
             </View>
             <TouchableOpacity
-              onPress={() => captureAndSave(saveRefs.current[index], index)}>
+              onPress={() => {
+                captureAndSave(saveRefs.current[index], index),
+                  onDownload(item);
+              }}>
               <Icon name="download" size={hp(3)} color="black" />
             </TouchableOpacity>
           </View>
@@ -161,8 +165,9 @@ export default function PreviewPrintLabel({
                   options={{format: 'png', quality: 1}}>
                   <View
                     style={{
-                      borderWidth: wp(0.25),
+                      borderWidth: wp(0.5),
                       borderRadius: wp(2),
+                      borderColor: Globalstyle.blackColor,
                       width: wp(83),
                       height: hp(18),
                       alignItems: 'center',
@@ -195,8 +200,9 @@ export default function PreviewPrintLabel({
                   options={{format: 'png', quality: 1}}>
                   <View
                     style={{
-                      borderWidth: wp(0.25),
+                      borderWidth: wp(0.5),
                       borderRadius: wp(2),
+                      borderColor: Globalstyle.blackColor,
                       width: wp(83),
                       // height: hp(18),
                       paddingVertical: hp(1.5),
@@ -254,9 +260,9 @@ export default function PreviewPrintLabel({
                             borderRadius: hp(10),
                             justifyContent: 'center',
                             alignItems: 'center',
-                            borderWidth: wp(0.25),
+                            borderWidth: wp(0.5),
                             alignSelf: 'flex-end',
-                            borderColor: Globalstyle.borderColor,
+                            borderColor: Globalstyle.blackColor,
                           }}>
                           <Text
                             style={[Globalstyle.text16700, styles.textBlack]}>

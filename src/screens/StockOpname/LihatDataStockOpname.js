@@ -17,6 +17,7 @@ import SkeletonLoaderStockOpnameData from '../../components/SkeletonLoader/Skele
 import ProgressBar from '../../components/ProgressBar/ProgressBar';
 import ModalLihatStockOpname from '../../components/StockOpname/ModalLihatStockOpname';
 import ModalCamera from '../../components/ItemLocation/ModalCameraItemLocation';
+import ModalSortSO from '../../components/StockOpname/ModalSortSO';
 
 export default function LihatDataStockOpname({route, navigation}) {
   const data = route.params.item.item;
@@ -28,6 +29,11 @@ export default function LihatDataStockOpname({route, navigation}) {
   const [modalVisibleStockOpname, setModalVisibleStockOpname] = useState(false);
   const [indexStockOpname, setIndexStockOpname] = useState(null);
   const [modalCamera, setModalCamera] = useState(false);
+  const [modalSort, setModalSort] = useState(false);
+  const [sortOption, setSortOption] = useState({
+    field: 'ItemCode',
+    order: 'A-Z',
+  });
 
   const getDataRegisterStock = async () => {
     setLoading(true);
@@ -86,14 +92,16 @@ export default function LihatDataStockOpname({route, navigation}) {
 
   const handleSearch = text => {
     setSearchKeyword(text);
+    const normalize = str => str.toLowerCase().replace(/[^a-z0-9]/g, '');
+
     if (text === '') {
       setFilteredData(listData);
     } else {
-      const filtered = listData.filter(
-        item =>
-          item.LocationCode?.toLowerCase().includes(text.toLowerCase()) ||
-          item.ItemCode?.toLowerCase().includes(text.toLowerCase()) ||
-          item.ItemName?.toLowerCase().includes(text.toLowerCase()),
+      const normalizedText = normalize(text);
+      const filtered = listData.filter(item =>
+        normalize(
+          `${item.ItemCode} ${item.ItemDesc} ${item.LocationCode}`,
+        ).includes(normalizedText),
       );
       setFilteredData(filtered);
     }
@@ -119,6 +127,28 @@ export default function LihatDataStockOpname({route, navigation}) {
   } else {
     fromToTanggal = `${from.day} ${from.month} ${from.year} - ${to.day} ${to.month} ${to.year}`;
   }
+
+  const handleSort = (sortField, sortOrder) => {
+    const sortedData = [...listData].sort((a, b) => {
+      const aValue = a[sortField];
+      const bValue = b[sortField];
+      if (sortOrder === 'A-Z') {
+        return aValue < bValue ? -1 : aValue > bValue ? 1 : 0;
+      } else {
+        return aValue > bValue ? -1 : aValue < bValue ? 1 : 0;
+      }
+    });
+    setFilteredData(sortedData);
+  };
+
+  useEffect(() => {
+    handleSort(sortOption.field, sortOption.order);
+  }, [listData]);
+
+  const onSelectFilter = (sortOption, sortField) => {
+    setSortOption({field: sortField, order: sortOption});
+    handleSort(sortField, sortOption);
+  };
 
   return (
     <SafeAreaView style={Globalstyle.safeAreaViewBackground}>
@@ -165,6 +195,15 @@ export default function LihatDataStockOpname({route, navigation}) {
         visible={modalVisibleStockOpname}
         data={filteredData[indexStockOpname]}
         onRequestClose={() => setModalVisibleStockOpname(false)}
+      />
+
+      <ModalSortSO
+        visible={modalSort}
+        onPressVisible={() => setModalSort(false)}
+        onSelectFilter={(sortOption, sortField) => {
+          onSelectFilter(sortOption, sortField);
+          setModalSort(false);
+        }}
       />
 
       <ModalCamera

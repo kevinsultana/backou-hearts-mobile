@@ -61,7 +61,15 @@ export default function ListDataStockOpname({
               color={Globalstyle.redColor}
             />
           ) : (
-            <Icon name="pencil" size={hp(2.5)} color={Globalstyle.redColor} />
+            <Icon
+              name={
+                item.item.IsInputted === '0'
+                  ? 'pencil'
+                  : 'checkmark-circle-outline'
+              }
+              size={hp(2.5)}
+              color={Globalstyle.redColor}
+            />
           )}
         </TouchableOpacity>
       </View>

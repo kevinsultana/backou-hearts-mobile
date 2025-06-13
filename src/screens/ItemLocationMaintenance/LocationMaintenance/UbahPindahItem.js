@@ -32,7 +32,7 @@ export default function UbahPindahItem({navigation, route}) {
   const [qtyToTransfer, setQtyToTransfer] = useState(0);
 
   const {userProfile} = useContext(GlobalContext);
-  // console.log(JSON.stringify(RawDataLocation, null, 2));
+  // console.log(JSON.stringify(item, null, 2));
 
   const getDataLocationEmpty = async () => {
     setLoading(true);
@@ -129,7 +129,7 @@ export default function UbahPindahItem({navigation, route}) {
     Flag: `${qtyToTransfer === 0 ? '0' : '1'}`,
     TransferDate: `${qtyToTransfer === 0 ? '' : formatDate}`,
     Qty: `${qtyToTransfer === 0 ? '' : Number(qtyToTransfer).toFixed(2)}`,
-    Purpose: `${qtyToTransfer === 0 ? '' : 'Transfer Qty'}`,
+    Purpose: `${qtyToTransfer === 0 ? '' : 'Maintance Lokasi Via Mobile Apps'}`,
     ApprovalUserId: `${qtyToTransfer === 0 ? '' : userProfile[0].EmployeeNo}`,
     UserInfo: [
       {
@@ -141,32 +141,18 @@ export default function UbahPindahItem({navigation, route}) {
 
   // console.log(JSON.stringify(apiData, null, 2));
 
+  const updateDataItemToPrint = {
+    CompanyCode: item?.CompanyCode,
+    WarehouseCode: item?.WarehouseCode,
+    WarehouseName: item?.WarehouseName,
+    ItemCode: item?.ItemCode,
+    ItemName: item?.ItemName,
+    MovingCode: item?.MovingCode,
+    LocationCode: apiData?.ToLocationCode,
+  };
+
   const handleSubmit = async () => {
     try {
-      // const response = await axios.post(
-      //   'https://apitest.hinodms.co.id/Request.ashx',
-      //   apiData,
-      //   {
-      //     headers: {
-      //       Id: 'hmsi',
-      //       Pwd: 'hmsi:hmsipassword123',
-      //       ProcFlag: 'ItemWarehouseLocation',
-      //       'Content-Type': 'application/json',
-      //     },
-      //   },
-      // );
-      // console.log(
-      //   JSON.stringify(response.data.GetItemWarehouseLocationResult, null, 2),
-      // );
-      // const status = response.data.GetItemWarehouseLocationResult.StatusCode;
-      // if (status == '422') {
-      //   Toast.show({
-      //     type: 'error',
-      //     text1: 'Pindah Item Gagal',
-      //     text2: 'Item sudah berada di 2 lokasi',
-      //   });
-      //   return;
-      // }
       const token = await EncryptedStorage.getItem('token');
       const userToken = JSON.parse(token);
 
@@ -218,7 +204,10 @@ export default function UbahPindahItem({navigation, route}) {
         text1: 'Pindah Item Berhasil',
         text2: `Berhasil Memindahkan ${item.ItemCode} ke ${apiData.ToLocationCode} `,
       });
-      navigation.goBack();
+      navigation.replace('PreviewPrinter', {
+        selectedOption: 'Semua Label',
+        selectedData: [updateDataItemToPrint],
+      });
     } catch (error) {
       console.log(error);
     }
@@ -242,6 +231,16 @@ export default function UbahPindahItem({navigation, route}) {
       Toast.show({type: 'error', text1: `Lokasi tidak ditemukan ${data}`});
     }
   };
+
+  const isQtyAvailable = () => {
+    const qtyAvail = parseFloat(item.QtyAvailable);
+    if (qtyAvail > 0) {
+      return true;
+    } else {
+      return false;
+    }
+  };
+  const isTrue = isQtyAvailable();
 
   return (
     <SafeAreaView style={Globalstyle.safeAreaViewBackground}>
@@ -370,68 +369,75 @@ export default function UbahPindahItem({navigation, route}) {
                 selectedTextStyle={[Globalstyle.text12700, styles.textBlack]}
                 itemTextStyle={[Globalstyle.text12400, styles.textBlack]}
                 search={true}
-                searchPlaceholder="Pilih Lokasi"
+                searchPlaceholder="Cari Lokasi"
+                inputSearchStyle={[Globalstyle.text12400, styles.textBlack]}
               />
             </View>
 
             {/* QTY */}
-            <View style={{flexDirection: 'row', marginBottom: hp(2)}}>
-              <Text
-                style={[
-                  Globalstyle.text12400,
-                  styles.textBlack,
-                  {width: wp(30)},
-                ]}>
-                Qty Dipindahkan
-              </Text>
-              <View
-                style={{
-                  flexDirection: 'row',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  width: wp(26),
-                }}>
-                <TouchableOpacity onPress={handleDecrease}>
-                  <Icon
-                    name="minus-circle-outline"
-                    size={wp(5)}
-                    color="black"
-                  />
-                </TouchableOpacity>
-                <TextInput
+            {isTrue && (
+              <View style={{flexDirection: 'row', marginBottom: hp(2)}}>
+                <Text
+                  style={[
+                    Globalstyle.text12400,
+                    styles.textBlack,
+                    {width: wp(30)},
+                  ]}>
+                  Qty Dipindahkan
+                </Text>
+                <View
                   style={{
-                    borderWidth: wp(0.25),
-                    borderColor: Globalstyle.borderColor,
-                    borderRadius: 5,
-                    paddingHorizontal: 10,
-                    paddingVertical: 1,
-                    // width: wp(30),
-                    height: hp(3),
-                    color: '#000',
-                    fontSize: wp(3.5),
-                  }}
-                  value={qtyToTransfer.toString()}
-                  onChangeText={text => {
-                    const cleaned = text.replace(',', '.');
-                    const regex = /^\d*\.?\d{0,2}$/;
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    width: wp(26),
+                  }}>
+                  <TouchableOpacity onPress={handleDecrease}>
+                    <Icon
+                      name="minus-circle-outline"
+                      size={wp(5)}
+                      color="black"
+                    />
+                  </TouchableOpacity>
+                  <TextInput
+                    style={{
+                      borderWidth: wp(0.25),
+                      borderColor: Globalstyle.borderColor,
+                      borderRadius: 5,
+                      paddingHorizontal: 10,
+                      paddingVertical: 1,
+                      // width: wp(30),
+                      height: hp(3),
+                      color: '#000',
+                      fontSize: wp(3.5),
+                    }}
+                    value={qtyToTransfer.toString()}
+                    onChangeText={text => {
+                      const cleaned = text.replace(',', '.');
+                      const regex = /^\d*\.?\d{0,2}$/;
 
-                    1;
-                    if (regex.test(cleaned) || cleaned === '') {
-                      setQtyToTransfer(cleaned); // Tetap simpan sebagai string
-                    }
-                    setTimeout(() => {
-                      if (cleaned > Number(item.QtyAvailable)) {
-                        setQtyToTransfer(Number(item.QtyAvailable));
+                      1;
+                      if (regex.test(cleaned) || cleaned === '') {
+                        setQtyToTransfer(cleaned); // Tetap simpan sebagai string
                       }
-                    }, 1000);
-                  }}
-                  keyboardType="decimal-pad"
-                />
-                <TouchableOpacity onPress={handleIncrease}>
-                  <Icon name="plus-circle-outline" size={wp(5)} color="black" />
-                </TouchableOpacity>
+                      setTimeout(() => {
+                        if (cleaned > Number(item.QtyAvailable)) {
+                          setQtyToTransfer(Number(item.QtyAvailable));
+                        }
+                      }, 1000);
+                    }}
+                    keyboardType="decimal-pad"
+                  />
+                  <TouchableOpacity onPress={handleIncrease}>
+                    <Icon
+                      name="plus-circle-outline"
+                      size={wp(5)}
+                      color="black"
+                    />
+                  </TouchableOpacity>
+                </View>
               </View>
-            </View>
+            )}
           </View>
         </View>
 
@@ -588,7 +594,13 @@ export default function UbahPindahItem({navigation, route}) {
       <BottomActionScan
         data={item}
         onPressScan={onPressScan}
-        onPressSimpan={onPressSimpan}
+        onPressSimpan={
+          () => onPressSimpan()
+          // navigation.navigate('PreviewPrinter', {
+          //   selectedOption: 'Semua Label',
+          //   selectedData: [updateDataItemToPrint],
+          // })
+        }
         loading={dataLocation.length === 0}
       />
 

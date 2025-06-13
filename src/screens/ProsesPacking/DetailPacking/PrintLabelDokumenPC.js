@@ -11,6 +11,7 @@ import LabelPreviewPC from '../../../components/LabelPreviewPC/LabelPreviewPC';
 import {GlobalContext} from '../../../context/GlobalContext';
 import BaseApi from '../../../API/BaseApi';
 import EncryptedStorage from 'react-native-encrypted-storage';
+import ModalKonfirmasiSukses from '../../../components/ModalKonfirmasiSukses/ModalKonfirmasiSukses';
 
 export default function PrintLabelDokumenPC({navigation, route}) {
   const {data, dataItems} = route.params;
@@ -144,6 +145,22 @@ export default function PrintLabelDokumenPC({navigation, route}) {
           />
         </View>
       )}
+
+      <ModalKonfirmasiSukses
+        title={'Proses Print'}
+        visible={false}
+        //  onPressVisible={() => setModalProsesPrint(false)}
+        actionBtnTitle={'Kembali Ke Home'}
+        actionBtnTitle2={'Print Ulang'}
+        onPressConfirm={() => navigation.popTo('PackingList')}
+        //  onPressBackBtn={() => setModalProsesPrint(false)}
+        message={
+          'Proses Print QR Code Sedang Berjalan Harap Menunggu Sampai Selesai...'
+        }
+        message2={
+          'Jika Proses Print Tidak Berjalan Maka Harap klik kembali... cek koneksi printer dan coba print ulang'
+        }
+      />
 
       <ModalPrinterSelect
         modalVisible={modalPrinterSelect}

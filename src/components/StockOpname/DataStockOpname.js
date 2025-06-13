@@ -140,7 +140,9 @@ export default function DataStockOpname({
         source={require('../../assets/empty.png')}
         style={{width: wp(40), height: wp(40), resizeMode: 'contain'}}
       />
-      <Text style={Globalstyle.text12400}>Data Belum Tersedia</Text>
+      <Text style={[Globalstyle.text12400, styles.textBlack]}>
+        Data Belum Tersedia
+      </Text>
     </View>
   );
 

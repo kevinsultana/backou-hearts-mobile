@@ -24,6 +24,14 @@ export default function ModalFilter({visible, onPressAction, onPressVisible}) {
     };
   });
 
+  const targetIndex = datagudang.findIndex(item => item.WHCode === 'RP000');
+
+  if (targetIndex !== -1) {
+    const [targetItem] = datagudang.splice(targetIndex, 1);
+
+    datagudang.unshift(targetItem);
+  }
+
   const dataStatus = [
     {id: '20', name: 'Selesai'},
     {id: '15', name: 'Dalam Proses'},

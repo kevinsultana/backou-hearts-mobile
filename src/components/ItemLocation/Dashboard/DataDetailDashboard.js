@@ -1,4 +1,4 @@
-import {StyleSheet, Text, TouchableOpacity, View} from 'react-native';
+import {Image, StyleSheet, Text, TouchableOpacity, View} from 'react-native';
 import React, {useContext} from 'react';
 import {
   widthPercentageToDP as wp,
@@ -7,7 +7,9 @@ import {
 import Globalstyle from '../../../style/globalstyle';
 import Gap from '../../Gap';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
+import FA6 from 'react-native-vector-icons/FontAwesome6';
 import {GlobalContext} from '../../../context/GlobalContext';
+import Svg, {Path} from 'react-native-svg';
 
 export default function DataDetailDashboard({data, onPressTitle}) {
   const {
@@ -16,6 +18,8 @@ export default function DataDetailDashboard({data, onPressTitle}) {
     selectedTileDasboard,
     setSelectedTileDasboard,
   } = useContext(GlobalContext);
+
+  // console.log(JSON.stringify(data, null, 2));
 
   const locTerpakai = Math.round(
     ((Number(data[0]?.TotalItemNonZeroQty) +
@@ -90,11 +94,9 @@ export default function DataDetailDashboard({data, onPressTitle}) {
                 Tersedia
               </Text>
             </View>
-            <Icon
-              name="format-list-bulleted"
-              size={wp(6)}
-              color={Globalstyle.blackColor}
-            />
+            <Svg width={wp(7)} height={wp(7)} viewBox="0 0 24 24">
+              <Path d="M16.434 3a2 2 0 0 1 1.626.836l.089.135 2.424 4.04a3 3 0 0 1 .418 1.31l.009.233V19a2 2 0 0 1-1.85 1.995L19 21H5a2 2 0 0 1-1.995-1.85L3 19V9.554a3 3 0 0 1 .316-1.34l.112-.204L5.85 3.971a2 2 0 0 1 1.554-.965L7.566 3zm0 2H13v4h5.834zM11 5H7.566l-2.4 4H11z" />
+            </Svg>
           </View>
         </TouchableOpacity>
         <TouchableOpacity
@@ -113,11 +115,8 @@ export default function DataDetailDashboard({data, onPressTitle}) {
                 Terpakai
               </Text>
             </View>
-            <Icon
-              name="format-list-bulleted"
-              size={wp(6)}
-              color={Globalstyle.blackColor}
-            />
+
+            <FA6 name="box-open" size={wp(6)} color={Globalstyle.blackColor} />
           </View>
         </TouchableOpacity>
       </View>
@@ -145,11 +144,9 @@ export default function DataDetailDashboard({data, onPressTitle}) {
                 Zero Quantity
               </Text>
             </View>
-            <Icon
-              name="format-list-bulleted"
-              size={wp(6)}
-              color={Globalstyle.blackColor}
-            />
+            <Svg width={wp(7)} height={wp(7)} viewBox="0 0 24 24">
+              <Path d="M12.916 3.244a3 3 0 0 0-1.832 0L4.55 5.34a.998.998 0 0 0-.556.45L1.757 9.654a1 1 0 0 0 .56 1.453l7.14 2.292a1 1 0 0 0 1.171-.451l.372-.642v2.317a1 1 0 0 1-1.306.952l-5.838-1.873v3.278a2 2 0 0 0 1.388 1.905l5.84 1.872a3 3 0 0 0 1.832 0l5.84-1.872a2 2 0 0 0 1.389-1.905l-.002-3.278-5.837 1.873A1 1 0 0 1 13 14.622v-2.317l.371.642a1 1 0 0 0 1.171.45l7.141-2.29a1 1 0 0 0 .56-1.454L20.006 5.79a.998.998 0 0 0-.556-.45V5.34zm2.953 3.048L12 7.533 8.13 6.292l3.564-1.144a1 1 0 0 1 .611 0z" />
+            </Svg>
           </View>
         </TouchableOpacity>
         <TouchableOpacity

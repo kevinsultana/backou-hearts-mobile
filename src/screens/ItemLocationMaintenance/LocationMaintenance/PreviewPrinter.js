@@ -37,6 +37,26 @@ export default function PreviewPrinter({navigation, route}) {
       });
   });
 
+  const dateNow = new Date();
+
+  const datePart = dateNow
+    .toLocaleDateString('id-ID', {
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric',
+    })
+    .replace(/\./g, '')
+    .toLowerCase();
+
+  const timePart = dateNow.toLocaleTimeString('id-ID', {
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+  });
+
+  const formattedDate = `${datePart}, ${timePart}`;
+  // console.log(formattedDate);
+
   const captureAndPrint = async () => {
     try {
       for (let i = 0; i < selectedData.length; i++) {
@@ -73,11 +93,15 @@ export default function PreviewPrinter({navigation, route}) {
 
     try {
       const base64Image = await RNFS.readFile(imageUri, 'base64');
-      await BluetoothEscposPrinter.printerAlign(
-        BluetoothEscposPrinter.ALIGN.LEFT,
-      );
+      // await BluetoothEscposPrinter.printerAlign(
+      //   BluetoothEscposPrinter.ALIGN.LEFT,
+      // );
       await BluetoothEscposPrinter.setWidth(800);
       await BluetoothEscposPrinter.printPic(base64Image, {width: 575});
+      await BluetoothEscposPrinter.printerAlign(
+        BluetoothEscposPrinter.ALIGN.RIGHT,
+      );
+      await BluetoothEscposPrinter.printText(`${formattedDate}`, {});
       // await BluetoothEscposPrinter.printText('\n\r', {}); // skip gap antar gambar
 
       // Alert hanya muncul jika diminta
@@ -119,6 +143,32 @@ export default function PreviewPrinter({navigation, route}) {
     }
   };
 
+  const postLabelDownload = async item => {
+    try {
+      const token = await EncryptedStorage.getItem('token');
+      const userToken = JSON.parse(token);
+
+      const response = await BaseApi.put(
+        '/download-item-location',
+        {
+          wh_code: `${item.WarehouseCode}`,
+          location_code: `${item.LocationCode}`,
+          item_code: `${item.ItemCode}`,
+        },
+        {
+          headers: {
+            Authorization: `Bearer ${userToken.accessToken}`,
+          },
+        },
+      );
+      // console.log(response.data);
+    } catch (error) {
+      if (isAxiosError(error)) {
+        console.log(error.response.data);
+      }
+    }
+  };
+
   return (
     <SafeAreaView style={Globalstyle.safeAreaViewBackground}>
       <HeaderBar onPress={() => navigation.goBack()} title="Preview Printer" />
@@ -130,7 +180,7 @@ export default function PreviewPrinter({navigation, route}) {
           option={selectedOption}
           lokasiRefs={lokasiRefs}
           itemRefs={itemRefs}
-          // onDownload={captureAndSave}
+          onDownload={item => postLabelDownload(item)}
           // saveRefs={saveRefs}
         />
       </View>

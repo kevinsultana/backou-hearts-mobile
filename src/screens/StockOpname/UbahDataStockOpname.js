@@ -17,6 +17,8 @@ import ModalEditStockOpname from '../../components/ModalEditStockOpname/ModalEdi
 import SkeletonLoaderStockOpnameData from '../../components/SkeletonLoader/SkeletonLoaderStockOpnameData';
 import ProgressBar from '../../components/ProgressBar/ProgressBar';
 import ModalCamera from '../../components/ItemLocation/ModalCameraItemLocation';
+import ModalSort from '../../components/StockOpname/ModalSortSO';
+import ModalSortSO from '../../components/StockOpname/ModalSortSO';
 
 export default function UbahDataStockOpname({route, navigation}) {
   const data = route.params.item.item;
@@ -28,9 +30,16 @@ export default function UbahDataStockOpname({route, navigation}) {
   const [modalCamera, setModalCamera] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [filteredData, setFilteredData] = useState([]);
+  const [modalSort, setModalSort] = useState(false);
+  const [sortOption, setSortOption] = useState({
+    field: 'ItemCode',
+    order: 'A-Z',
+  });
 
-  const getDataRegisterStock = async () => {
-    setLoading(true);
+  const getDataRegisterStock = async loading => {
+    {
+      loading && setLoading(true);
+    }
     try {
       const response = await axios.post(
         'https://hdcs.hinodms.co.id/restapitest/frontend/web/index.php/stockopname/list',
@@ -43,7 +52,7 @@ export default function UbahDataStockOpname({route, navigation}) {
           WhsGroup: '',
           WhsCode: `${data.WhsCode}`,
           Stat: '',
-          EmployeeNo: '',
+          EmployeeNo: `${userProfile[0]?.EmployeeNo}`,
           UserInfo: [
             {
               LoginID: 'MYHINO001',
@@ -64,12 +73,14 @@ export default function UbahDataStockOpname({route, navigation}) {
     } catch (error) {
       console.log(error);
     } finally {
-      setLoading(false);
+      {
+        loading && setLoading(false);
+      }
     }
   };
 
   useEffect(() => {
-    getDataRegisterStock();
+    getDataRegisterStock(true);
   }, []);
 
   useEffect(() => {
@@ -89,13 +100,7 @@ export default function UbahDataStockOpname({route, navigation}) {
     setIndexStockOpname(index);
   };
 
-  // jac90
-  // 041001002
-  // 00755
-  // 003hb
-  // 8ev010
-  // 421003
-  // 87039
+  // console.log(JSON.stringify(userProfile, null, 2));
 
   const updateData = async (LocationCode, ItemCode, FoundQty, BrokenQty) => {
     try {
@@ -108,7 +113,7 @@ export default function UbahDataStockOpname({route, navigation}) {
           LocationCode: `${LocationCode}`,
           FoundQty: `${FoundQty}`,
           BrokenQty: `${BrokenQty}`,
-          ModifiedUserId: `${userProfile[0].ChangeUserId}`,
+          ModifiedUserId: `${userProfile[0].EmployeeNo}`,
           UserInfo: [
             {
               LoginID: 'MYHINO001',
@@ -141,6 +146,7 @@ export default function UbahDataStockOpname({route, navigation}) {
       );
       if (response.StatusCode == '200') {
         setModalVisibleStockOpname(false);
+        getDataRegisterStock(false);
       }
     } catch (error) {
       console.log(error);
@@ -184,18 +190,24 @@ export default function UbahDataStockOpname({route, navigation}) {
 
   const handleSearch = text => {
     setSearchQuery(text);
+    const normalize = str => str.toLowerCase().replace(/[^a-z0-9]/g, '');
+
     if (text.trim() === '') {
       setFilteredData(listData);
-      return;
+    } else {
+      const normalizedText = normalize(text);
+      const filtered = listData.filter(item =>
+        normalize(
+          `${item.ItemCode} ${item.ItemDesc} ${item.LocationCode}`,
+        ).includes(normalizedText),
+      );
+      setFilteredData(filtered);
     }
-
-    const filtered = listData.filter(item =>
-      `${item.ItemCode} ${item.ItemDesc} ${item.LocationCode}`
-        .toLowerCase()
-        .includes(text.toLowerCase()),
-    );
-    setFilteredData(filtered);
   };
+
+  useEffect(() => {
+    handleSearch(searchQuery);
+  }, [searchQuery]);
 
   const formatTanggal = dateString => {
     const date = new Date(dateString);
@@ -217,6 +229,28 @@ export default function UbahDataStockOpname({route, navigation}) {
   } else {
     fromToTanggal = `${from.day} ${from.month} ${from.year} - ${to.day} ${to.month} ${to.year}`;
   }
+
+  const handleSort = (sortField, sortOrder) => {
+    const sortedData = [...listData].sort((a, b) => {
+      const aValue = a[sortField];
+      const bValue = b[sortField];
+      if (sortOrder === 'A-Z') {
+        return aValue < bValue ? -1 : aValue > bValue ? 1 : 0;
+      } else {
+        return aValue > bValue ? -1 : aValue < bValue ? 1 : 0;
+      }
+    });
+    setFilteredData(sortedData);
+  };
+
+  useEffect(() => {
+    handleSort(sortOption.field, sortOption.order);
+  }, [listData]);
+
+  const onSelectFilter = (sortOption, sortField) => {
+    setSortOption({field: sortField, order: sortOption});
+    handleSort(sortField, sortOption);
+  };
 
   return (
     <SafeAreaView style={Globalstyle.safeAreaViewBackground}>
@@ -243,7 +277,7 @@ export default function UbahDataStockOpname({route, navigation}) {
           />
         </View>
         <View style={styles.iconMargin}>
-          <IconFilter disabled={Loading} />
+          <IconFilter onPress={() => setModalSort(true)} disabled={Loading} />
         </View>
         <View>
           <IconCamera disabled={Loading} onPress={() => setModalCamera(true)} />
@@ -266,6 +300,15 @@ export default function UbahDataStockOpname({route, navigation}) {
         onPressSebelumnya={handleSebelumnya}
         onPressSimpanLanjut={handleSimpanLanjut}
         onPressSimpan={handleSimpan}
+      />
+
+      <ModalSortSO
+        visible={modalSort}
+        onPressVisible={() => setModalSort(false)}
+        onSelectFilter={(sortOption, sortField) => {
+          onSelectFilter(sortOption, sortField);
+          setModalSort(false);
+        }}
       />
 
       <ModalCamera

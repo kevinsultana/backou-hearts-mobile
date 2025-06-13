@@ -38,6 +38,17 @@ export default function UbahTambahanItem({navigation, route}) {
   const periodMonth = month.toString().padStart(2, '0');
   // console.log(periodMonth);
 
+  const dataItem = RawDataItem?.find(item => item.ItemNo === dropdownValue);
+
+  const updateDataItemToPrint = {
+    ...item,
+    ItemCode: dataItem?.ItemNo,
+    ItemName: dataItem?.ItemName,
+    MovingCode: dataItem?.MovingCode,
+    MovingCodeDesc: dataItem?.MovingCodeDescription,
+  };
+  // console.log(JSON.stringify(updateDataItemToPrint, null, 2));
+
   const getDataLocationEmpty = async () => {
     setLoading(true);
     try {
@@ -84,7 +95,7 @@ export default function UbahTambahanItem({navigation, route}) {
     setQtyToTransfer(0);
   }, [dropdownValue]);
 
-  // console.log(RawDataItem.length);
+  // console.log(JSON.stringify(RawDataItem, null, 2));
 
   const dataItemCode = RawDataItem?.map(item => ({
     name: `${item.ItemName} - ${item.ItemNo}`,
@@ -100,7 +111,6 @@ export default function UbahTambahanItem({navigation, route}) {
       return;
     }
     handleSubmitAddItem();
-    // Toast.show({type: 'error', text1: 'testing'});
   };
 
   const scannedData = data => {
@@ -113,8 +123,6 @@ export default function UbahTambahanItem({navigation, route}) {
       Toast.show({type: 'error', text1: 'Item tidak ditemukan'});
     }
   };
-
-  const dataItem = RawDataItem?.find(item => item.ItemNo === dropdownValue);
 
   // console.log('dataItem', JSON.stringify(dataItem, null, 2));
   const formatDate = new Date(Date.now() + 7 * 60 * 60 * 1000)
@@ -219,7 +227,10 @@ export default function UbahTambahanItem({navigation, route}) {
         text1: 'Penambahan Item Berhasil',
         text2: `Berhasil menambahkan ${dataApi.ItemCode} ke lokasi ${dataApi.ToLocationCode}`,
       });
-      navigation.goBack();
+      navigation.replace('PreviewPrinter', {
+        selectedOption: 'Semua Label',
+        selectedData: [updateDataItemToPrint],
+      });
     } catch (error) {
       console.log(error);
     }
@@ -340,7 +351,7 @@ export default function UbahTambahanItem({navigation, route}) {
                 selectedTextStyle={[Globalstyle.text12700, styles.textBlack]}
                 itemTextStyle={[Globalstyle.text12400, styles.textBlack]}
                 search={true}
-                searchPlaceholder="Pilih Item"
+                searchPlaceholder="Cari Item"
                 inputSearchStyle={[Globalstyle.text12400, styles.textBlack]}
               />
             </View>

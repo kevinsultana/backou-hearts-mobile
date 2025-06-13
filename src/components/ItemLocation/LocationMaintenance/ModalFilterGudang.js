@@ -19,10 +19,17 @@ export default function ModalFilterGudang({
   onPressAction,
   onPressVisible,
   dataGudang,
+  selectedWhCode,
 }) {
-  const [selectedWarehouse, setSelectedWarehouse] = useState(
-    dataGudang[0].WHCode,
-  );
+  const [selectedWarehouse, setSelectedWarehouse] = useState(selectedWhCode);
+
+  const targetIndex = dataGudang.findIndex(item => item.WHCode === 'RP000');
+
+  if (targetIndex !== -1) {
+    const [targetItem] = dataGudang.splice(targetIndex, 1);
+
+    dataGudang.unshift(targetItem);
+  }
 
   return (
     <Modal

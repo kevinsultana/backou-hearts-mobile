@@ -50,7 +50,17 @@ export default function FormInputPacking({
           textAlignVertical={textAlignVertical}
           style={[
             styles.input,
-            {width: width, style, borderColor: borderColor},
+            {
+              width: width,
+              style,
+              borderColor: borderColor,
+              borderWidth: 1,
+              borderRadius: 5,
+              backgroundColor: Globalstyle.bgColorCard,
+              paddingHorizontal: wp(2),
+              paddingVertical: wp(1.25),
+              fontWeight: '800',
+            },
           ]}
           keyboardType={keyboardType}
           // keyboardType='number-pad'

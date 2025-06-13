@@ -45,7 +45,7 @@ export default function StockOpname({navigation}) {
           WhsGroup: '',
           WhsCode: `${whCode}`,
           Stat: '',
-          EmployeeNo: '',
+          EmployeeNo: `${userProfile[0].EmployeeNo}`,
           UserInfo: [
             {
               LoginID: 'MYHINO001',
@@ -80,9 +80,14 @@ export default function StockOpname({navigation}) {
   };
 
   const filteredData = data.filter(item => {
+    const normalize = str => str.toLowerCase().replace(/[^a-z0-9]/g, '');
     const searchLower = searchQuery.toLowerCase();
+    const normalizedSearch = normalize(searchQuery);
+
+    const normalizedDocNo = normalize(item.StockOpnameDocNo || '');
+
     return (
-      item.StockOpnameDocNo?.toLowerCase().includes(searchLower) ||
+      normalizedDocNo.includes(normalizedSearch) || // untuk StockOpnameDocNo
       item.ExecutionDateFrom?.toLowerCase().includes(searchLower) ||
       item.WhsCode?.toLowerCase().includes(searchLower) ||
       item.WhsDesc?.toLowerCase().includes(searchLower)

@@ -24,11 +24,15 @@ export default function ModalPilihGudang({
   stateActive,
 }) {
   const [sortField, setSortField] = useState(stateActive);
-  const sortedDataGudang = dataGudang.sort((a, b) =>
-    a.WarehouseCode === 'RP000' ? -1 : b.WarehouseCode === 'RP000' ? 1 : 0,
-  );
 
-  // console.log(dataGudang.length);
+  dataGudang.sort((a, b) => {
+    if (a.WarehouseCode === 'RP000' && b.WarehouseCode !== 'RP000') {
+      return -1;
+    }
+    if (a.WarehouseCode !== 'RP000' && b.WarehouseCode === 'RP000') {
+      return 1;
+    }
+  });
 
   return (
     <Modal

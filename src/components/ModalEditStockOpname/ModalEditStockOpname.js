@@ -15,6 +15,7 @@ import {
 import Globalstyle from '../../style/globalstyle';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import axios from 'axios';
+import Gap from '../Gap';
 
 export default function ModalEditStockOpname({
   visible,
@@ -28,6 +29,9 @@ export default function ModalEditStockOpname({
   const [loading, setLoading] = useState(false);
   const [foundQty, setFoundQty] = useState(0);
   const [brokenQty, setBrokenQty] = useState(0);
+  const [showDataEXC, setShowDataEXC] = useState(false);
+
+  // console.log(JSON.stringify(data, null, 2));
 
   const getDataExcWarehouse = async () => {
     setLoading(true);
@@ -39,7 +43,8 @@ export default function ModalEditStockOpname({
           StockOpnameNo: data?.StockOpnameDocNo,
           ItemCode: data?.ItemCode,
           WhsGroup: '',
-          WhsCode: data?.WhsCode,
+          // WhsCode: data?.WhsCode,
+          WhsCode: '',
           WhsCodeStockOpname: '',
           UserInfo: [
             {
@@ -210,19 +215,123 @@ export default function ModalEditStockOpname({
               style={[styles.textBlack, Globalstyle.text12400, styles.label]}>
               item ada di Wh lain
             </Text>
-            <Text
-              style={[
-                Globalstyle.text12700,
-                styles.textBlack,
-                styles.flexShrink,
-              ]}>
-              {loading
-                ? 'loading...'
-                : EXCWarehouse?.length > 0
-                ? 'Ya'
-                : 'Tidak'}
-            </Text>
+            <View
+              style={{flexDirection: 'row', alignItems: 'center', gap: wp(2)}}>
+              <Text
+                style={[
+                  Globalstyle.text12700,
+                  styles.textBlack,
+                  styles.flexShrink,
+                ]}>
+                {loading
+                  ? 'loading...'
+                  : EXCWarehouse?.length > 0
+                  ? 'Ya'
+                  : 'Tidak'}
+              </Text>
+              {loading ? null : EXCWarehouse?.length === 0 ? null : (
+                <TouchableOpacity onPress={() => setShowDataEXC(!showDataEXC)}>
+                  <Icon
+                    name={
+                      showDataEXC
+                        ? 'chevron-up-circle-outline'
+                        : 'chevron-down-circle-outline'
+                    }
+                    size={wp(4)}
+                    color={Globalstyle.blackColor}
+                  />
+                </TouchableOpacity>
+              )}
+            </View>
           </View>
+
+          {showDataEXC && EXCWarehouse?.length > 0 && (
+            <View
+              style={{
+                borderWidth: wp(0.25),
+                borderRadius: wp(2),
+                marginTop: wp(2),
+                padding: wp(2),
+              }}>
+              <View style={{flexDirection: 'row', alignItems: 'center'}}>
+                <Text
+                  style={[
+                    styles.textBlack,
+                    Globalstyle.text12400,
+                    styles.label,
+                  ]}>
+                  Whs Code
+                </Text>
+                <View
+                  style={{
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    gap: wp(2),
+                  }}>
+                  <Text
+                    style={[
+                      Globalstyle.text12700,
+                      styles.textBlack,
+                      styles.flexShrink,
+                    ]}>
+                    {EXCWarehouse[0]?.WhsCode}
+                  </Text>
+                </View>
+              </View>
+              <Gap height={wp(2)} />
+              <View style={{flexDirection: 'row', alignItems: 'center'}}>
+                <Text
+                  style={[
+                    styles.textBlack,
+                    Globalstyle.text12400,
+                    styles.label,
+                  ]}>
+                  Location Code
+                </Text>
+                <View
+                  style={{
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    gap: wp(2),
+                  }}>
+                  <Text
+                    style={[
+                      Globalstyle.text12700,
+                      styles.textBlack,
+                      styles.flexShrink,
+                    ]}>
+                    {EXCWarehouse[0]?.LocationCode}
+                  </Text>
+                </View>
+              </View>
+              <Gap height={wp(2)} />
+              <View style={{flexDirection: 'row', alignItems: 'center'}}>
+                <Text
+                  style={[
+                    styles.textBlack,
+                    Globalstyle.text12400,
+                    styles.label,
+                  ]}>
+                  Available Qty
+                </Text>
+                <View
+                  style={{
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    gap: wp(2),
+                  }}>
+                  <Text
+                    style={[
+                      Globalstyle.text12700,
+                      styles.textBlack,
+                      styles.flexShrink,
+                    ]}>
+                    {EXCWarehouse[0]?.AvailableQty}
+                  </Text>
+                </View>
+              </View>
+            </View>
+          )}
 
           <TouchableOpacity
             disabled={loading}
@@ -327,6 +436,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 0,
     marginHorizontal: wp(2),
     borderRadius: wp(1),
+    color: Globalstyle.blackColor,
   },
   btnPrimary: {
     marginTop: hp(3),

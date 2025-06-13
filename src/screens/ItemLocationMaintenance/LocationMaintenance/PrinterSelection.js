@@ -35,6 +35,7 @@ export default function PrinterSelection({navigation}) {
   const [searchQuery, setSearchQuery] = useState('');
   const [originalDataLocation, setOriginalDataLocation] = useState([]);
   const [checkedItems, setCheckedItems] = useState({});
+  const [selectedWhCode, setSelectedWhCode] = useState('RP000');
 
   const {warehouseAuth, userProfile} = useContext(GlobalContext);
 
@@ -90,6 +91,10 @@ export default function PrinterSelection({navigation}) {
       return [];
     }
   };
+
+  useEffect(() => {
+    getData(selectedWhCode);
+  }, []);
 
   useEffect(() => {
     if (selectedOption === 'Semua Label' || selectedOption === 'Label Item') {
@@ -155,6 +160,9 @@ export default function PrinterSelection({navigation}) {
 
   const handleSearch = query => {
     setSearchQuery(query);
+    const normalize = str => str.toLowerCase().replace(/[^a-z0-9]/g, '');
+
+    const normalizedQuery = normalize(query);
 
     if (query.trim() === '') {
       setDataLocation(
@@ -165,20 +173,28 @@ export default function PrinterSelection({navigation}) {
       );
     } else {
       const filteredData = originalDataLocation
-        .filter(
-          item =>
-            item.LocationCode.toLowerCase().includes(query.toLowerCase()) ||
-            (item.ItemCode &&
-              item.ItemCode.toLowerCase().includes(query.toLowerCase())),
-        )
+        .filter(item => {
+          const normalizedLocationCode = normalize(item.LocationCode);
+          const normalizedItemCode = item.ItemCode
+            ? normalize(item.ItemCode)
+            : '';
+          return (
+            normalizedLocationCode.includes(normalizedQuery) ||
+            normalizedItemCode.includes(normalizedQuery)
+          );
+        })
         .map(item => ({
           ...item,
-          checked: checkedItems[item.LocationCode] || false, // Pastikan checked tetap ada
+          checked: checkedItems[item.LocationCode] || false,
         }));
 
       setDataLocation(filteredData);
     }
   };
+
+  useEffect(() => {
+    handleSearch(searchQuery);
+  }, [searchQuery]);
 
   return (
     <SafeAreaView style={Globalstyle.safeAreaViewBackground}>
@@ -322,23 +338,27 @@ export default function PrinterSelection({navigation}) {
           setModalFilterVisible(false);
         }}
         dataGudang={warehouseAuth}
+        selectedWhCode={selectedWhCode}
         onPressAction={item => {
+          setSelectedWhCode(item);
           getData(`${item}`);
-          // console.log(item);
         }}
       />
 
       {/* data itemlocation */}
       <View style={{marginHorizontal: wp(4)}}>
-        {loading && <SkeletonLoaderPrintSelectedItemLocation />}
-        <DataLocationPrint
-          data={dataLocation.map(item => ({
-            ...item,
-            checked: checkedItems[item.LocationCode] || false,
-          }))}
-          onChecked={handleChecked}
-          selectAll={selectAll}
-        />
+        {loading ? (
+          <SkeletonLoaderPrintSelectedItemLocation />
+        ) : (
+          <DataLocationPrint
+            data={dataLocation.map(item => ({
+              ...item,
+              checked: checkedItems[item.LocationCode] || false,
+            }))}
+            onChecked={handleChecked}
+            selectAll={selectAll}
+          />
+        )}
       </View>
 
       {/* bottom action */}

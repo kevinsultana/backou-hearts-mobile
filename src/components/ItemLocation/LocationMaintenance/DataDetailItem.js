@@ -102,7 +102,9 @@ export default function DataDetailItem({data}) {
         <Text style={[styles.properties, styles.textBlack]}>Moving Code</Text>
         <Text style={[styles.value, styles.textBlack]}>
           {data.ItemName ? (
-            <Text>MC {data.MovingCode}</Text>
+            <Text>
+              MC {data.MovingCode} - {data.MovingCodeDesc}
+            </Text>
           ) : (
             <Text
               style={[
@@ -120,7 +122,11 @@ export default function DataDetailItem({data}) {
         <Text style={[styles.properties, styles.textBlack]}>Item Grading</Text>
         <Text style={[styles.value, styles.textBlack]}>
           {data.ItemName ? (
-            `${data.FinalGrading} - ${data.StockStrategyDesc}`
+            <Text>
+              {data.FinalGrading && data.StockStrategyDesc
+                ? `${data.FinalGrading} - ${data.StockStrategyDesc}`
+                : `Tidak Tersedia`}
+            </Text>
           ) : (
             <Text
               style={[

@@ -258,5 +258,6 @@ const styles = StyleSheet.create({
     fontSize: hp(1.6),
     fontFamily: 'Roboto',
     textAlign: 'center',
+    color: Globalstyle.blackColor,
   },
 });

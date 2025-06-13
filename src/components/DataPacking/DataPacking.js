@@ -415,7 +415,10 @@ export default function DataPacking({
                 gap: hp(1),
               }}>
               <View>
-                <View style={{flexDirection: 'row'}}>
+                <View
+                  style={{
+                    flexDirection: 'row',
+                  }}>
                   <Text style={styles.textItemForm}>Metode Pengiriman</Text>
                   <Text
                     style={{color: Globalstyle.redColor, marginLeft: wp(1)}}>
@@ -424,11 +427,13 @@ export default function DataPacking({
                 </View>
                 <Dropdown
                   style={{
-                    backgroundColor: Globalstyle.lightGreyColor,
+                    backgroundColor: Globalstyle.bgColorCard,
                     paddingVertical: wp(2.5),
                     paddingHorizontal: wp(2),
                     borderRadius: wp(2),
                     width: wp(85),
+                    borderWidth: wp(0.25),
+                    borderColor: Globalstyle.lightGreyColor,
                   }}
                   placeholder="Pilih Pengiriman"
                   placeholderStyle={{
@@ -440,13 +445,13 @@ export default function DataPacking({
                   itemTextStyle={{
                     color: 'black',
                     fontSize: wp(3),
-                    fontWeight: '400',
+                    fontWeight: '700',
                     fontFamily: 'Roboto',
                   }}
                   selectedTextStyle={{
                     color: 'black',
                     fontSize: wp(3),
-                    fontWeight: '400',
+                    fontWeight: '700',
                     fontFamily: 'Roboto',
                   }}
                   data={metodePengiriman}
@@ -469,21 +474,23 @@ export default function DataPacking({
                   </View>
                   <Dropdown
                     style={{
-                      backgroundColor: Globalstyle.lightGreyColor,
+                      backgroundColor: Globalstyle.bgColorCard,
                       paddingVertical: wp(2.5),
                       paddingHorizontal: wp(2),
                       borderRadius: wp(2),
+                      borderWidth: wp(0.25),
+                      borderColor: Globalstyle.lightGreyColor,
                     }}
                     itemTextStyle={{
                       color: 'black',
                       fontSize: wp(3),
-                      fontWeight: '400',
+                      fontWeight: '700',
                       fontFamily: 'Roboto',
                     }}
                     selectedTextStyle={{
                       color: 'black',
                       fontSize: wp(3),
-                      fontWeight: '400',
+                      fontWeight: '700',
                       fontFamily: 'Roboto',
                     }}
                     placeholder={

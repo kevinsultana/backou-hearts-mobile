@@ -83,6 +83,7 @@ export default function ItemLocation({navigation}) {
           ItemCode: '',
           QtyOnHand: '',
           IsAvailable: '',
+          IsStockOpname: '0',
           UserInfo: [{}],
         },
         {
@@ -103,6 +104,9 @@ export default function ItemLocation({navigation}) {
   useEffect(() => {
     getDataLocationItem();
   }, []);
+
+  // console.log(JSON.stringify(dataItemLocation[0], null, 2));
+  // console.log(JSON.stringify(selectedDashboardData, null, 2));
 
   useEffect(() => {
     let filtered = dataItemLocation.filter(item => {
@@ -133,14 +137,24 @@ export default function ItemLocation({navigation}) {
       return true;
     });
 
-    if (searchQuery) {
-      filtered = filtered.filter(
-        item =>
-          item.LocationCode.toLowerCase().includes(searchQuery.toLowerCase()) ||
-          item.ItemCode.toLowerCase().includes(searchQuery.toLowerCase()) ||
-          item.MovingCode.toLowerCase().includes(searchQuery.toLowerCase()) ||
-          item.ItemName.toLowerCase().includes(searchQuery.toLowerCase()),
-      );
+    const normalize = str => str.toLowerCase().replace(/[^a-z0-9]/g, '');
+
+    if (!searchQuery.trim()) {
+    } else {
+      const normalizedQuery = normalize(searchQuery);
+      const results = filtered.filter(item => {
+        const normalizedLocation = normalize(item.LocationCode);
+        const normalizedItem = normalize(item.ItemCode);
+        const normalizedMC = normalize(item.MovingCode);
+        const normalizedItemName = normalize(item.ItemName);
+        return (
+          normalizedLocation.includes(normalizedQuery) ||
+          normalizedItem.includes(normalizedQuery) ||
+          normalizedMC.includes(normalizedQuery) ||
+          normalizedItemName.includes(normalizedQuery)
+        );
+      });
+      filtered = results;
     }
 
     setBaseFilteredData(filtered);
@@ -267,12 +281,23 @@ export default function ItemLocation({navigation}) {
               justifyContent: 'space-between',
               marginVertical: hp(1.5),
             }}>
-            <Text style={[Globalstyle.text12400, styles.textBlack]}>
-              {selectedTileDasboard}
-            </Text>
-            <Text style={[Globalstyle.text12400, styles.textBlack]}>
-              {filteredData.length} dari {dataItemLocation.length}
-            </Text>
+            <View style={{gap: wp(2), maxWidth: wp(60)}}>
+              <Text style={[Globalstyle.text12400, styles.textBlack]}>
+                {selectedTileDasboard}
+              </Text>
+              <Text style={[Globalstyle.text12400, styles.textBlack]}>
+                {dataItemLocation[0]?.WarehouseCode}
+              </Text>
+            </View>
+            <View style={{justifyContent: 'flex-end'}}>
+              <Text style={[Globalstyle.text12400, styles.textBlack]}>
+                {filteredData.length} dari {dataItemLocation.length} {'('}
+                {Number(
+                  (filteredData.length / dataItemLocation.length) * 100,
+                ).toFixed(0)}
+                %{')'}
+              </Text>
+            </View>
           </View>
         )}
 

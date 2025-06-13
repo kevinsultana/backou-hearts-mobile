@@ -47,18 +47,20 @@ export default function DataItemLocation({
                     paddingHorizontal: wp(2),
                     paddingVertical: hp(0.5),
                   }
-                : {
+                : item.item.Status === 'Label Belum Dicetak'
+                ? {
                     color: '#C7540D',
                     backgroundColor: '#FFECE0',
                     paddingHorizontal: wp(2),
                     paddingVertical: hp(0.5),
+                  }
+                : {
+                    color: '#ffffff',
+                    backgroundColor: '#c399ff',
+                    paddingHorizontal: wp(2),
+                    paddingVertical: hp(0.5),
                   },
             ]}>
-            {/* {item.item.ItemName === ''
-              ? 'Belum Ada Item'
-              : item.item.Printed === true
-              ? 'Label Tercetak'
-              : 'Label Belum Dicetak'} */}
             {item.item.Status}
           </Text>
         </View>
@@ -103,7 +105,9 @@ export default function DataItemLocation({
         source={require('../../../assets/empty.png')}
         style={{width: wp(40), height: hp(20), resizeMode: 'contain'}}
       />
-      <Text style={Globalstyle.text12400}>Data Belum Tersedia</Text>
+      <Text style={[Globalstyle.text12400, styles.textBlack]}>
+        Data Belum Tersedia
+      </Text>
     </View>
   );
 

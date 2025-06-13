@@ -56,23 +56,32 @@ export default function TopTabNav({selectedMenuTab, onPress}) {
 
 const styles = StyleSheet.create({
   textActive: {
-    color: Globalstyle.whiteColor,
-  },
-  textInactive: {
     color: Globalstyle.blackColor,
   },
+  textInactive: {
+    color: Globalstyle.whiteColor,
+  },
   topTabPickInactive: {
-    backgroundColor: Globalstyle.whiteColor,
+    backgroundColor: Globalstyle.redColor,
     width: wp(50),
     height: hp(5),
     alignItems: 'center',
     justifyContent: 'center',
   },
   topTabPick: {
-    backgroundColor: Globalstyle.redColor,
+    backgroundColor: Globalstyle.whiteColor,
     width: wp(50),
     height: hp(5),
     alignItems: 'center',
     justifyContent: 'center',
+    borderRadius: wp(2),
+    shadowColor: '#000',
+    shadowOffset: {
+      width: 0,
+      height: 2,
+    },
+    shadowOpacity: 0.25,
+    shadowRadius: 3.84,
+    elevation: 5,
   },
 });
