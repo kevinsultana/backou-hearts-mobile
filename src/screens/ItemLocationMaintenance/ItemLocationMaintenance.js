@@ -20,8 +20,14 @@ export default function ItemLocationMaintenance({navigation}) {
   // console.log(JSON.stringify(dataUbah[0], null, 2));
 
   const handleLihatAction = item => {
-    // console.log(item.item);
-    navigation.navigate('LihatDetailItem', {item: item.item});
+    if (item.item.Status === 'Label Diunduh') {
+      navigation.navigate('PreviewPrinter', {
+        selectedOption: 'Semua Label',
+        selectedData: [item.item],
+      });
+    } else {
+      navigation.navigate('LihatDetailItem', {item: item.item});
+    }
   };
 
   const handleUbahAction = item => {

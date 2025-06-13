@@ -30,17 +30,18 @@ export default function LihatDetailItem({navigation, route}) {
   const [showModalPilihLabel, setShowModalPilihLabel] = useState(false);
 
   const handleCetakLabel = () => {
-    if (item.QtyOnHand === '.00') {
+    // if (item.QtyOnHand === '.00') {
+    //   navigation.navigate('PreviewPrinter', {
+    //     selectedOption: 'Label Lokasi',
+    //     selectedData: [item],
+    //   });
+    // } else
+    if (item.ItemCode === '') {
       navigation.navigate('PreviewPrinter', {
         selectedOption: 'Label Lokasi',
         selectedData: [item],
       });
-    } else if (item.ItemCode === '') {
-      navigation.navigate('PreviewPrinter', {
-        selectedOption: 'Label Lokasi',
-        selectedData: [item],
-      });
-    } else if (item.ItemCode !== '' && item.QtyOnHand !== '.00') {
+    } else {
       setShowModalPilihLabel(true);
     }
   };

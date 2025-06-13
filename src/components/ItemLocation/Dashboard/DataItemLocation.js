@@ -24,6 +24,8 @@ export default function DataItemLocation({
   // const modifiedData = data.map(item => ({...item, Printed: false}));
   // console.log(JSON.stringify(data[0], null, 2));
 
+  // console.log(isStatusDownload(data[0]?.item));
+
   const renderItem = item => (
     <View style={styles.container}>
       <View style={[styles.listData]}>
@@ -40,25 +42,27 @@ export default function DataItemLocation({
                   paddingHorizontal: wp(2),
                   paddingVertical: hp(0.5),
                 }
-              : item.item.Status === 'Label Tercetak '
+              : item.item.Status === 'Label Tercetak'
               ? {
                   color: '#1CC70D',
                   backgroundColor: '#E9FFE8',
                   paddingHorizontal: wp(2),
                   paddingVertical: hp(0.5),
                 }
-              : {
+              : item.item.Status === 'Label Belum Dicetak'
+              ? {
                   color: '#C7540D',
                   backgroundColor: '#FFECE0',
                   paddingHorizontal: wp(2),
                   paddingVertical: hp(0.5),
+                }
+              : {
+                  color: '#ffffff',
+                  backgroundColor: '#c399ff',
+                  paddingHorizontal: wp(2),
+                  paddingVertical: hp(0.5),
                 },
           ]}>
-          {/* {item.item.ItemName === ''
-            ? 'Belum Ada Item'
-            : item.item.Printed === true
-            ? 'Label Tercetak'
-            : 'Label Belum Dicetak'} */}
           {item.item.Status}
         </Text>
       </View>
@@ -80,8 +84,13 @@ export default function DataItemLocation({
           {Number(item.item.QtyAvailable)} Qty
         </Text>
       </View>
-      <View style={!disableUbah ? styles.action1 : styles.action}>
-        {!disableUbah ? null : (
+      <View
+        style={
+          !disableUbah || item.item.Status === 'Label Diunduh'
+            ? styles.action1
+            : styles.action
+        }>
+        {!disableUbah || item.item.Status === 'Label Diunduh' ? null : (
           <TouchableOpacity onPress={() => onPressUbah(item)}>
             <Text style={[styles.textRed, Globalstyle.text12400]}>Ubah</Text>
           </TouchableOpacity>

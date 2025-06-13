@@ -43,33 +43,6 @@ export default function ItemLocation({navigation}) {
   const getDataLocationItem = async () => {
     setloading(true);
     try {
-      // const response = await axios.post(
-      //   'https://hdcs.hinodms.co.id/restapitest/frontend/web/index.php/warehouselocationitem/list',
-      //   {
-      //     CompanyCode: `${selectedDashboardData[0].CompanyCode}`,
-      //     WarehouseGroup: `${selectedDashboardData[0].WarehouseGroup}`,
-      //     WarehouseCode: `${selectedDashboardData[0].WarehouseCode}`,
-      //     LocationCode: '',
-      //     MovingCode: '',
-      //     ItemCode: '',
-      //     QtyOnHand: '',
-      //     IsAvailable: '',
-      //     UserInfo: [
-      //       {
-      //         LoginID: 'MYHINO001',
-      //         Password: 'password123',
-      //       },
-      //     ],
-      //   },
-      //   {
-      //     headers: {
-      //       Id: 'hmsi',
-      //       Pwd: 'hmsi:hmsipassword123',
-      //       ProcFlag: 'GetWarehouseLocationItem',
-      //       'Content-Type': 'application/json',
-      //     },
-      //   },
-      // );
       const token = await EncryptedStorage.getItem('token');
       const userToken = JSON.parse(token);
       const response = await BaseApi.post(
@@ -213,6 +186,9 @@ export default function ItemLocation({navigation}) {
               if (status === 'Belum Ada Item') {
                 return item.Status === 'Belum Ada Item';
               }
+              if (status === 'Label Diunduh') {
+                return item.Status === 'Label Diunduh';
+              }
               return false;
             })
           : true;
@@ -229,7 +205,14 @@ export default function ItemLocation({navigation}) {
   };
 
   const handleLihatBtn = item => {
-    navigation.navigate('LihatDetailItem', {item: item.item});
+    if (item.item.Status === 'Label Diunduh') {
+      navigation.navigate('PreviewPrinter', {
+        selectedOption: 'Semua Label',
+        selectedData: [item.item],
+      });
+    } else {
+      navigation.navigate('LihatDetailItem', {item: item.item});
+    }
   };
 
   const handleUbahBtn = item => {

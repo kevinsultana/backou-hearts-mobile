@@ -23,7 +23,8 @@ export default function ModalFilterStatusGudangMC({
   const dataStatus = [
     {id: 1, name: 'Label Tercetak'},
     {id: 2, name: 'Label Belum Dicetak'},
-    {id: 3, name: 'Belum Ada Item'},
+    {id: 3, name: 'Label Diunduh'},
+    {id: 4, name: 'Belum Ada Item'},
   ];
   const dataMC = [
     {id: 1, name: 'MC 0', value: '0', desc: 'NEW ITEM'},

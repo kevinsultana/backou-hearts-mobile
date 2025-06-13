@@ -83,9 +83,12 @@ export default function DataItemLocation({
           </Text>
         </View>
         <View style={styles.action}>
-          <TouchableOpacity onPress={() => onPressUbah(item)}>
-            <Text style={[styles.textRed, Globalstyle.text12400]}>Ubah</Text>
-          </TouchableOpacity>
+          {item.item.Status !== 'Label Diunduh' && (
+            <TouchableOpacity onPress={() => onPressUbah(item)}>
+              <Text style={[styles.textRed, Globalstyle.text12400]}>Ubah</Text>
+            </TouchableOpacity>
+          )}
+          {item.item.Status === 'Label Diunduh' && <Gap width={wp(2)} />}
           <TouchableOpacity onPress={() => onPressLihat(item)}>
             <Text style={[styles.textRed, Globalstyle.text12400]}>Lihat</Text>
           </TouchableOpacity>

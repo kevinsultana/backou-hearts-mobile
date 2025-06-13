@@ -22,19 +22,23 @@ export default function ModalFilterStatusMC({
   const dataStatus = [
     {id: 1, name: 'Label Tercetak'},
     {id: 2, name: 'Label Belum Dicetak'},
-    {id: 3, name: 'Belum Ada Item'},
+    {id: 3, name: 'Label Diunduh'},
+    {id: 4, name: 'Belum Ada Item'},
   ];
   const dataMC = [
     {id: 1, name: 'MC 0', value: '0', desc: 'NEW ITEM'},
     {id: 2, name: 'MC 1', value: '1', desc: 'FAST MOVING'},
     {id: 3, name: 'MC 2', value: '2', desc: 'MEDIUM MOVING'},
     {id: 4, name: 'MC 3', value: '3', desc: 'SLOW MOVING'},
-    {id: 5, name: 'MC 4', value: '4', desc: 'non MOVING'},
-    {id: 6, name: 'MC 5', value: '5', desc: 'non MOVING'},
-    {id: 7, name: 'MC 6', value: '6', desc: 'non MOVING'},
-    {id: 8, name: 'MC 7', value: '7', desc: 'non MOVING'},
-    {id: 9, name: 'MC 8', value: '8', desc: 'non MOVING'},
-    {id: 10, name: 'MC 9', value: '9', desc: 'non MOVING'},
+    {id: 5, name: 'MC 4', value: '4', desc: 'INACTIVE MOVING'},
+    {id: 6, name: 'MC 5', value: '5', desc: 'NON MOVING'},
+    {id: 7, name: 'MC 6', value: '6', desc: 'NON MOVING Aging > 1 thn'},
+    {id: 8, name: 'MC 7', value: '7', desc: 'NON MOVING Aging > 2 thn'},
+    {id: 9, name: 'MC 8', value: '8', desc: 'NON MOVING Aging > 3 thn'},
+    {id: 10, name: 'MC 9', value: '9', desc: 'NON MOVING Aging > 4 thn'},
+    {id: 11, name: 'MC 10', value: '10', desc: 'NON MOVING Aging > 5 thn'},
+    {id: 12, name: 'MC 11', value: '11', desc: 'NON MOVING Aging > 6 thn'},
+    {id: 13, name: 'MC 12', value: '12', desc: 'NON MOVING Aging > 7 thn'},
   ];
 
   const [sortFieldStatus, setSortFieldStatus] = useState([]);
@@ -232,7 +236,7 @@ const styles = StyleSheet.create({
     fontFamily: 'Roboto',
   },
   buttonContainer: {
-    // marginVertical: hp(1),
+    paddingVertical: hp(1),
     paddingHorizontal: wp(4),
     alignItems: 'center',
     backgroundColor: Globalstyle.whiteColor,
