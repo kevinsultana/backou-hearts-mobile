@@ -21,6 +21,7 @@ import MenuNavigation from '../../components/BottomTabsNav/Home/MenuNavigation';
 import SkeletonLoaderMenuHome from '../../components/BottomTabsNav/Home/SkeletonLoaderMenuHome';
 import Globalstyle from '../../style/globalstyle';
 import {GlobalContext} from '../../context/GlobalContext';
+import Toast from 'react-native-toast-message';
 
 export default function Home({navigation}) {
   const [isLoading, setIsLoading] = useState(false);
@@ -50,6 +51,8 @@ export default function Home({navigation}) {
       setIsLoading(false);
     } catch (error) {
       setIsLoading(false);
+      console.log(error);
+      Toast.show({type: 'error', text1: 'Gagal Memuat Data Profil'});
       if (isAxiosError(error)) {
         console.error('Axios Error:', error.response?.data || error.message);
       } else {
@@ -100,8 +103,8 @@ export default function Home({navigation}) {
           />
           <MenuNavigation
             onPress={() => {
-              navigation.navigate('ItemLocationMaintenance');
-              // navigation.navigate('PrintLabelStock');
+              // navigation.navigate('ItemLocationMaintenance');
+              navigation.navigate('PrintLabelStock');
             }}
             title={'Item Location'}
             icon={'truck'}
@@ -109,8 +112,8 @@ export default function Home({navigation}) {
           />
           <MenuNavigation
             onPress={() => {
-              navigation.navigate('StockOpname');
-              // navigation.navigate('PrintLabelStock');
+              // navigation.navigate('StockOpname');
+              navigation.navigate('PrintLabelStock');
             }}
             title={'Stock Counting'}
             icon={'calculator'}

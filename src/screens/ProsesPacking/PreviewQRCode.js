@@ -14,6 +14,7 @@ import SkeletonLoaderLabelPacking from '../../components/SkeletonLoader/Skeleton
 import EncryptedStorage from 'react-native-encrypted-storage';
 import BaseApi from '../../API/BaseApi';
 import jestConfig from '../../../jest.config';
+import Toast from 'react-native-toast-message';
 
 export default function PreviewQRCode({navigation, route}) {
   const {
@@ -108,6 +109,7 @@ export default function PreviewQRCode({navigation, route}) {
       const fetchedData = response.data.InsertPackingListResult;
       // console.log('response', JSON.stringify(fetchedData, null, 2));
       if (fetchedData.Status !== '200') {
+        Toast.show({type: 'error', text1: 'Gagal mengirim data.'});
         throw new Error(fetchedData.Message);
       }
       setResponApiInsert(fetchedData);
@@ -117,6 +119,7 @@ export default function PreviewQRCode({navigation, route}) {
     } catch (error) {
       setLoadingAPI(false);
       console.error(error);
+      Toast.show({type: 'error', text1: 'Gagal mengirim data.'});
       if (isAxiosError(error)) {
         console.error(
           'error axios',

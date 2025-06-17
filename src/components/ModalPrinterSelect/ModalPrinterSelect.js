@@ -25,6 +25,7 @@ import {
 import Gap from '../Gap';
 import Globalstyle from '../../style/globalstyle';
 import BottomAction from '../BottomAction/BottomAction';
+import {useFocusEffect} from '@react-navigation/native';
 
 export default function ModalPrinterSelect({
   modalVisible,
@@ -53,6 +54,14 @@ export default function ModalPrinterSelect({
       connectionStatus(boundAddress.length > 0);
     }
   }, [boundAddress, connectionStatus]);
+
+  useFocusEffect(
+    useCallback(() => {
+      if (modalVisible) {
+        scanDevices();
+      }
+    }, [modalVisible]),
+  );
 
   useEffect(() => {
     BluetoothManager.isBluetoothEnabled().then(
@@ -126,6 +135,7 @@ export default function ModalPrinterSelect({
     pairedDevices,
     scan,
     bleOpend,
+    modalVisible,
   ]);
 
   const deviceAlreadPaired = useCallback(

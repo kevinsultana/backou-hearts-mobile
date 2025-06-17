@@ -232,6 +232,8 @@ export default function DataPacking({
 
     const totalItems = Object.values(groupedItems);
 
+    // console.log(JSON.stringify(inputData.MetodePengiriman, null, 2));
+
     return (
       <View
         key={index}
@@ -346,6 +348,11 @@ export default function DataPacking({
                   const limitedValue = onlyLetters.slice(0, 30);
                   handleInputChange(index, 'NamaKontak', limitedValue);
                 }}
+                borderColor={
+                  inputData.NamaKontak === ''
+                    ? Globalstyle.redColor
+                    : Globalstyle.lightGreyColor
+                }
               />
             </View>
             <View style={{marginBottom: wp(4)}}>
@@ -390,11 +397,18 @@ export default function DataPacking({
                   onChangeText={value =>
                     handleInputChange(index, 'TanggalPengiriman', value)
                   }
+                  borderColor={
+                    inputData.TanggalPengiriman === undefined
+                      ? Globalstyle.redColor
+                      : Globalstyle.lightGreyColor
+                  }
                 />
-                <TouchableOpacity onPress={() => showDatePicker(index)}>
+                <TouchableOpacity
+                  onPress={() => showDatePicker(index)}
+                  style={{marginBottom: wp(2)}}>
                   <Icon
                     name="calendar-sharp"
-                    size={wp(5)}
+                    size={wp(6)}
                     color={Globalstyle.greyColor}
                   />
                 </TouchableOpacity>
@@ -433,7 +447,10 @@ export default function DataPacking({
                     borderRadius: wp(2),
                     width: wp(85),
                     borderWidth: wp(0.25),
-                    borderColor: Globalstyle.lightGreyColor,
+                    borderColor:
+                      inputData.MetodePengiriman === undefined
+                        ? Globalstyle.redColor
+                        : Globalstyle.lightGreyColor,
                   }}
                   placeholder="Pilih Pengiriman"
                   placeholderStyle={{
@@ -479,7 +496,10 @@ export default function DataPacking({
                       paddingHorizontal: wp(2),
                       borderRadius: wp(2),
                       borderWidth: wp(0.25),
-                      borderColor: Globalstyle.lightGreyColor,
+                      borderColor:
+                        inputData.ExpedisiCode === undefined
+                          ? Globalstyle.redColor
+                          : Globalstyle.lightGreyColor,
                     }}
                     itemTextStyle={{
                       color: 'black',
@@ -531,12 +551,17 @@ export default function DataPacking({
             </View>
             <View style={{marginBottom: wp(4)}}>
               <FormInputPacking
-                title="Alamat Pengiriman"
+                title="Alamat Tujuan"
                 multiline={true}
                 textAlignVertical="top"
                 value={inputData.AlamatPengiriman}
                 onChangeText={value =>
                   handleInputChange(index, 'AlamatPengiriman', value)
+                }
+                borderColor={
+                  inputData.AlamatPengiriman === ''
+                    ? Globalstyle.redColor
+                    : Globalstyle.lightGreyColor
                 }
               />
             </View>
@@ -562,6 +587,11 @@ export default function DataPacking({
                     const numericValue = value.replace(/[^0-9]/g, '');
                     handleInputChange(index, 'ETA', numericValue);
                   }}
+                  borderColor={
+                    inputData.ETA === undefined || inputData.ETA === ''
+                      ? Globalstyle.redColor
+                      : Globalstyle.lightGreyColor
+                  }
                 />
               )}
             </View>
@@ -572,9 +602,14 @@ export default function DataPacking({
                 onChangeText={value =>
                   handleInputChange(index, 'AlamatPengirim', value)
                 }
+                borderColor={
+                  inputData.AlamatPengirim === ''
+                    ? Globalstyle.redColor
+                    : Globalstyle.lightGreyColor
+                }
               />
             </View>
-            <View>
+            <View style={{marginBottom: wp(4)}}>
               <FormInputPacking
                 title="Keterangan"
                 required={false}
