@@ -255,7 +255,7 @@ export default function LihatDetailItem({navigation, route}) {
       />
 
       {/* detail item container */}
-      <ScrollView>
+      <ScrollView showsVerticalScrollIndicator={false}>
         <View style={{flex: 1.5}}>
           <View
             style={{

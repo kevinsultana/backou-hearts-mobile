@@ -54,7 +54,7 @@ export default function OtherDataDetail({item, onPressLihat}) {
             <View style={styles.container}>
               <Text style={[styles.properties, styles.textBlack]}>Item</Text>
               <Text style={[styles.value, styles.textBlack]}>
-                {item.ItemName}
+                {item.ItemCode} - {item.ItemName}
               </Text>
             </View>
             <View style={{alignItems: 'flex-end', marginBottom: hp(1)}}>
