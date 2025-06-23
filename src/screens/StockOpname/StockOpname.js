@@ -67,7 +67,7 @@ export default function StockOpname({navigation}) {
       const sortdate = fetchData.sort((a, b) => {
         const dateA = new Date(a.ExecutionDateFrom);
         const dateB = new Date(b.ExecutionDateFrom);
-        return dateB - dateA;
+        return dateA - dateB;
       });
 
       setdata(sortdate);

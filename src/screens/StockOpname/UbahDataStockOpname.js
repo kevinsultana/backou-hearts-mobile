@@ -252,6 +252,13 @@ export default function UbahDataStockOpname({route, navigation}) {
     handleSort(sortField, sortOption);
   };
 
+  const handleOpenModalViaScan = item => {
+    const LocationCode = `${item}`;
+    const index = filteredData.findIndex(d => d.LocationCode === LocationCode);
+    setModalVisibleStockOpname(true);
+    setIndexStockOpname(index);
+  };
+
   return (
     <SafeAreaView style={Globalstyle.safeAreaViewBackground}>
       <HeaderBar title={'Stock Opname'} onPress={() => navigation.goBack()} />
@@ -295,7 +302,7 @@ export default function UbahDataStockOpname({route, navigation}) {
 
       <ModalEditStockOpname
         visible={modalVisibleStockOpname}
-        data={listData[indexStockOpname]}
+        data={filteredData[indexStockOpname]}
         onRequestClose={() => setModalVisibleStockOpname(false)}
         onPressSebelumnya={handleSebelumnya}
         onPressSimpanLanjut={handleSimpanLanjut}
@@ -314,7 +321,7 @@ export default function UbahDataStockOpname({route, navigation}) {
       <ModalCamera
         visible={modalCamera}
         onPressVisible={() => setModalCamera(false)}
-        scannedData={scanData => handleSearch(scanData)}
+        scannedData={scanData => handleOpenModalViaScan(scanData)}
       />
     </SafeAreaView>
   );

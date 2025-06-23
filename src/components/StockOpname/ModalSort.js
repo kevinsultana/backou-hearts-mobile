@@ -18,7 +18,7 @@ import Gap from '../Gap';
 import Globalstyle from '../../style/globalstyle';
 
 export default function ModalSort({visible, onPressVisible, onSelectFilter}) {
-  const [sortOption, setSortOption] = useState('Z-A');
+  const [sortOption, setSortOption] = useState('A-Z');
   const [sortField, setSortField] = useState('ExecutionDateFrom');
 
   return (

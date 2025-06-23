@@ -46,7 +46,7 @@ export default function LihatDetailItem({navigation, route}) {
     if (initialData.ItemCode === '') {
       navigation.navigate('PreviewPrinter', {
         selectedOption: 'Label Lokasi',
-        selectedData: [item],
+        selectedData: [initialData],
       });
     } else {
       setShowModalPilihLabel(true);
@@ -63,11 +63,14 @@ export default function LihatDetailItem({navigation, route}) {
   };
 
   const handleBottomAction = () => {
-    if (item.QtyOnHand === '.00') {
+    if (initialData.QtyOnHand === '.00') {
+      // console.log('kosong qty');
       navigation.navigate('UbahTambahanItem', {item: initialData});
-    } else if (item.ItemCode === '') {
+    } else if (initialData.ItemCode === '') {
+      // console.log('kosong item');
       navigation.navigate('UbahTambahanItem', {item: initialData});
-    } else if (item.ItemCode !== '' && item.QtyOnHand !== '.00') {
+    } else if (initialData.ItemCode !== '' && item.QtyOnHand !== '.00') {
+      // console.log('Pindahkan item di lokasi ini');
       navigation.navigate('UbahPindahItem', {item: initialData});
     }
   };
@@ -350,7 +353,7 @@ export default function LihatDetailItem({navigation, route}) {
 
       {/* Bottom Action */}
       <BottomActionLocation
-        data={item}
+        data={initialData}
         btnCetakLabel={() => handleCetakLabel()}
         btnAction={() => handleBottomAction()}
       />
