@@ -16,6 +16,7 @@ import Globalstyle from '../../style/globalstyle';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import axios from 'axios';
 import Gap from '../Gap';
+import SkeletonLoaderModalSO from '../SkeletonLoader/SkeletonLoaderModalSO';
 
 export default function ModalEditStockOpname({
   visible,
@@ -72,8 +73,9 @@ export default function ModalEditStockOpname({
 
   useEffect(() => {
     getDataExcWarehouse();
-    setBrokenQty(0);
-    setFoundQty(0);
+    setBrokenQty(Number(data?.BrokeQty));
+    setFoundQty(Number(data?.FoundQty));
+    setShowDataEXC(false);
   }, [data]);
 
   return (
@@ -213,22 +215,26 @@ export default function ModalEditStockOpname({
           <View style={styles.row}>
             <Text
               style={[styles.textBlack, Globalstyle.text12400, styles.label]}>
-              item ada di Wh lain
+              Item ada di WH lain
             </Text>
             <View
               style={{flexDirection: 'row', alignItems: 'center', gap: wp(2)}}>
-              <Text
-                style={[
-                  Globalstyle.text12700,
-                  styles.textBlack,
-                  styles.flexShrink,
-                ]}>
-                {loading
-                  ? 'loading...'
-                  : EXCWarehouse?.length > 0
-                  ? 'Ya'
-                  : 'Tidak'}
-              </Text>
+              {loading ? (
+                <SkeletonLoaderModalSO />
+              ) : (
+                <Text
+                  style={[
+                    Globalstyle.text12700,
+                    styles.textBlack,
+                    styles.flexShrink,
+                  ]}>
+                  {loading
+                    ? 'loading...' // ganti skeleton
+                    : EXCWarehouse?.length > 0
+                    ? 'Ya'
+                    : 'Tidak'}
+                </Text>
+              )}
               {loading ? null : EXCWarehouse?.length === 0 ? null : (
                 <TouchableOpacity onPress={() => setShowDataEXC(!showDataEXC)}>
                   <Icon
@@ -260,7 +266,7 @@ export default function ModalEditStockOpname({
                     Globalstyle.text12400,
                     styles.label,
                   ]}>
-                  Whs Code
+                  WHS Code
                 </Text>
                 <View
                   style={{

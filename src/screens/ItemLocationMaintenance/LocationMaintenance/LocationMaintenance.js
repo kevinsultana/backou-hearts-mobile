@@ -192,9 +192,10 @@ export default function LocationMaintenance({
         <SearchBar
           value={searchQuery}
           onChangeText={text => setSearchQuery(text)}
+          editable={!loading}
         />
-        <IconSort onPress={() => setModalSort(true)} />
-        <IconFilter onPress={() => setModalFilter(true)} />
+        <IconSort onPress={() => setModalSort(true)} disabled={loading} />
+        <IconFilter onPress={() => setModalFilter(true)} disabled={loading} />
       </View>
       {loading ? (
         <>

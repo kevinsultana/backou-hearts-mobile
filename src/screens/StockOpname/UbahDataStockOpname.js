@@ -17,8 +17,8 @@ import ModalEditStockOpname from '../../components/ModalEditStockOpname/ModalEdi
 import SkeletonLoaderStockOpnameData from '../../components/SkeletonLoader/SkeletonLoaderStockOpnameData';
 import ProgressBar from '../../components/ProgressBar/ProgressBar';
 import ModalCamera from '../../components/ItemLocation/ModalCameraItemLocation';
-import ModalSort from '../../components/StockOpname/ModalSortSO';
 import ModalSortSO from '../../components/StockOpname/ModalSortSO';
+import SkeletonLoaderProgressBar from '../../components/SkeletonLoader/SkeletonLoaderProgressBar';
 
 export default function UbahDataStockOpname({route, navigation}) {
   const data = route.params.item.item;
@@ -272,7 +272,11 @@ export default function UbahDataStockOpname({route, navigation}) {
         <Text style={[Globalstyle.text12400, styles.textBlack]}>
           {fromToTanggal}
         </Text>
-        <ProgressBar data1={data1} data2={data2} dataAvg={dataAvg} />
+        {Loading ? (
+          <SkeletonLoaderProgressBar />
+        ) : (
+          <ProgressBar data1={data1} data2={data2} dataAvg={dataAvg} />
+        )}
       </View>
 
       <View style={styles.searchContainer}>
@@ -297,6 +301,7 @@ export default function UbahDataStockOpname({route, navigation}) {
           data={filteredData}
           onPressEdit={i => openModalStockOpname(i)}
           LihatData={true}
+          onPressLihat={() => openModalStockOpname(indexStockOpname)}
         />
       </View>
 

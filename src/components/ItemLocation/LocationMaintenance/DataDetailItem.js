@@ -102,9 +102,7 @@ export default function DataDetailItem({data}) {
         <Text style={[styles.properties, styles.textBlack]}>Moving Code</Text>
         <Text style={[styles.value, styles.textBlack]}>
           {data.ItemName ? (
-            <Text>
-              MC {data.MovingCode} - {data.MovingCodeDesc}
-            </Text>
+            <Text>{data.MovingCodeDesc}</Text>
           ) : (
             <Text
               style={[

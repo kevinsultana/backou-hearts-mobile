@@ -67,6 +67,7 @@ export default function DataStockOpname({
                     backgroundColor: '#E9FFE8',
                     paddingHorizontal: wp(2),
                     paddingVertical: hp(0.5),
+                    borderRadius: wp(2),
                   }
                 : item.item.Status === '02' && totalInput > 0
                 ? {
@@ -75,6 +76,7 @@ export default function DataStockOpname({
                     backgroundColor: '#FFECE0',
                     paddingHorizontal: wp(2),
                     paddingVertical: hp(0.5),
+                    borderRadius: wp(2),
                   }
                 : {
                     // menunggu
@@ -82,6 +84,7 @@ export default function DataStockOpname({
                     backgroundColor: '#EBF9FF',
                     paddingHorizontal: wp(2),
                     paddingVertical: hp(0.5),
+                    borderRadius: wp(2),
                   },
             ]}>
             {item.item.Status === '15' || item.item.Status === '20'

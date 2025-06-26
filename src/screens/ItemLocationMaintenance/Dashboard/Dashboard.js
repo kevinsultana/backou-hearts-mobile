@@ -12,6 +12,8 @@ import DataDetailDashboard from '../../../components/ItemLocation/Dashboard/Data
 import Gap from '../../../components/Gap';
 import SkeletonLoaderDashboard from '../../../components/ItemLocation/Dashboard/SkeletonLoaderDashboard';
 import IconFilter from '../../../components/ItemLocation/Dashboard/IconFilter';
+import EncryptedStorage from 'react-native-encrypted-storage';
+import BaseApi from '../../../API/BaseApi';
 export default function Dashboard({onPressNavigate}) {
   const {userProfile} = useContext(GlobalContext);
 
@@ -25,6 +27,28 @@ export default function Dashboard({onPressNavigate}) {
   const getData = async WHCode => {
     setLoading(true);
     try {
+      // const token = await EncryptedStorage.getItem('token');
+      // const userToken = JSON.parse(token);
+      // const response = await BaseApi.get(
+      //   '/warehouse_location_item_summary',
+      //   {
+      //     CompanyCode: `${userProfile[0].CompanyCode}`,
+      //     WarehouseGroup: '',
+      //     WarehouseCode: `${WHCode}`,
+      //     IsStockOpname: '0',
+      //     UserInfo: [
+      //       {
+      //         LoginID: 'MYHINO001',
+      //         Password: 'password123',
+      //       },
+      //     ],
+      //   },
+      //   {
+      //     headers: {
+      //       Authorization: `Bearer ${userToken.accessToken}`,
+      //     },
+      //   },
+      // );
       const response = await axios.post(
         'https://hdcs.hinodms.co.id/restapitest/frontend/web/index.php/warehouselocationitemsummary/list',
         {
@@ -96,8 +120,21 @@ export default function Dashboard({onPressNavigate}) {
     getData(WHCode);
   }, [WHCode]);
 
+  const handleDragRefresh = eNativeEvent => {
+    const velocity = eNativeEvent.velocity.y;
+    const ofsetY = eNativeEvent.contentOffset.y;
+    if (velocity < -1 && ofsetY === 0) {
+      // console.log('refreshing');
+      getData(WHCode);
+    }
+    return;
+  };
+
   return (
-    <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
+    <ScrollView
+      onScroll={e => handleDragRefresh(e.nativeEvent)}
+      style={styles.container}
+      showsVerticalScrollIndicator={false}>
       <View
         style={{
           flexDirection: 'row',

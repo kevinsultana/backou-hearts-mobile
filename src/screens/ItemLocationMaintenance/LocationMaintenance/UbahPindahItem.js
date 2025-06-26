@@ -38,8 +38,10 @@ export default function UbahPindahItem({navigation, route}) {
     setLoading(true);
     setRawDataLocation([]);
     try {
-      const response = await axios.post(
-        'https://hdcs.hinodms.co.id/restapitest/frontend/web/index.php/warehouselocationitem/list',
+      const token = await EncryptedStorage.getItem('token');
+      const userToken = JSON.parse(token);
+      const response = await BaseApi.post(
+        '/warehouse-location-item',
         {
           CompanyCode: `${item.CompanyCode}`,
           WarehouseGroup: `${item.WarehouseGroup}`,
@@ -50,6 +52,7 @@ export default function UbahPindahItem({navigation, route}) {
           QtyOnHand: '',
           IsAvailable: '',
           // IsStockOpname:'0',
+          // ExcWarehouseCode: `${item.WarehouseCode}`,
           UserInfo: [
             {
               LoginID: 'MYHINO001',
@@ -59,10 +62,7 @@ export default function UbahPindahItem({navigation, route}) {
         },
         {
           headers: {
-            Id: 'hmsi',
-            Pwd: 'hmsi:hmsipassword123',
-            ProcFlag: 'GetWarehouseLocationItem',
-            'Content-Type': 'application/json',
+            Authorization: `Bearer ${userToken.accessToken}`,
           },
         },
       );
@@ -602,6 +602,7 @@ export default function UbahPindahItem({navigation, route}) {
           // })
         }
         loading={dataLocation.length === 0}
+        disabled={dropdownValue === null}
       />
 
       <ModalCameraItemLocation

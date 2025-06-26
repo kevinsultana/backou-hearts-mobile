@@ -177,22 +177,6 @@ export default function UbahTambahanItem({navigation, route}) {
 
   const handleSubmitAddItem = async () => {
     try {
-      // const response = await axios.post(
-      //   'https://apitest.hinodms.co.id/Request.ashx',
-      //   dataApi,
-      //   {
-      //     headers: {
-      //       Id: 'hmsi',
-      //       Pwd: 'hmsi:hmsipassword123',
-      //       ProcFlag: 'ItemWarehouseLocation',
-      //       'Content-Type': 'application/json',
-      //     },
-      //   },
-      // );
-      // console.log(
-      //   'respon api hino',
-      //   JSON.stringify(response.data.GetItemWarehouseLocationResult, null, 2),
-      // );
       const token = await EncryptedStorage.getItem('token');
       const userToken = JSON.parse(token);
 
@@ -250,8 +234,6 @@ export default function UbahTambahanItem({navigation, route}) {
       setQtyToTransfer(Number(qtyToTransfer) - 1);
     }
   };
-
-  // console.log(JSON.stringify(dataItem, null, 2));
 
   return (
     <SafeAreaView style={Globalstyle.safeAreaViewBackground}>
@@ -522,6 +504,7 @@ export default function UbahTambahanItem({navigation, route}) {
         onPressScan={onPressScan}
         onPressSimpan={onPressSimpan}
         loading={dataItemCode.length === 0}
+        disabled={dropdownValue === null}
       />
 
       <ModalCameraItemLocation

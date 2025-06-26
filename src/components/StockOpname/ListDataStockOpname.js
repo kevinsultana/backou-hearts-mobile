@@ -48,7 +48,7 @@ export default function ListDataStockOpname({
   };
 
   const renderItem = (item, index) => (
-    <View style={styles.container}>
+    <TouchableOpacity onPress={onPressLihat} style={styles.container}>
       <View style={[styles.listData]}>
         <Text style={[styles.textBlack, Globalstyle.text16700]}>
           {item.item.LocationCode}
@@ -100,7 +100,7 @@ export default function ListDataStockOpname({
           </Text>
         </View>
       )}
-    </View>
+    </TouchableOpacity>
   );
 
   const ListEmptyComponent = () => (

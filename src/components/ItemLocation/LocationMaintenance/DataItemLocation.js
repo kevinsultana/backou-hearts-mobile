@@ -39,6 +39,7 @@ export default function DataItemLocation({
                     backgroundColor: '#FFECF1',
                     paddingHorizontal: wp(2),
                     paddingVertical: hp(0.5),
+                    borderRadius: wp(4),
                   }
                 : item.item.Status === 'Label Tercetak'
                 ? {
@@ -46,6 +47,7 @@ export default function DataItemLocation({
                     backgroundColor: '#E9FFE8',
                     paddingHorizontal: wp(2),
                     paddingVertical: hp(0.5),
+                    borderRadius: wp(4),
                   }
                 : item.item.Status === 'Label Belum Dicetak'
                 ? {
@@ -53,12 +55,14 @@ export default function DataItemLocation({
                     backgroundColor: '#FFECE0',
                     paddingHorizontal: wp(2),
                     paddingVertical: hp(0.5),
+                    borderRadius: wp(4),
                   }
                 : {
                     color: '#ffffff',
                     backgroundColor: '#c399ff',
                     paddingHorizontal: wp(2),
                     paddingVertical: hp(0.5),
+                    borderRadius: wp(4),
                   },
             ]}>
             {item.item.Status}

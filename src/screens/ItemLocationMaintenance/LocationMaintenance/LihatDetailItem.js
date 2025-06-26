@@ -24,7 +24,6 @@ import {GlobalContext} from '../../../context/GlobalContext';
 import BaseApi from '../../../API/BaseApi';
 import EncryptedStorage from 'react-native-encrypted-storage';
 import OtherDataDetail from '../../../components/OtherDataDetail/OtherDataDetail';
-import {Item} from 'react-native-paper/lib/typescript/components/Drawer/Drawer';
 
 export default function LihatDetailItem({navigation, route}) {
   const {item} = route.params;
@@ -37,12 +36,6 @@ export default function LihatDetailItem({navigation, route}) {
   const [loading, setLoading] = useState(false);
 
   const handleCetakLabel = () => {
-    // if (item.QtyOnHand === '.00') {
-    //   navigation.navigate('PreviewPrinter', {
-    //     selectedOption: 'Label Lokasi',
-    //     selectedData: [item],
-    //   });
-    // } else
     if (initialData.ItemCode === '') {
       navigation.navigate('PreviewPrinter', {
         selectedOption: 'Label Lokasi',
@@ -103,8 +96,10 @@ export default function LihatDetailItem({navigation, route}) {
   const submitAPIExcWh = async () => {
     setLoading(true);
     try {
-      const response = await axios.post(
-        'https://hdcs.hinodms.co.id/restapitest/frontend/web/index.php/warehouselocationitem/list',
+      const token = await EncryptedStorage.getItem('token');
+      const userToken = JSON.parse(token);
+      const response = await BaseApi.post(
+        '/warehouse-location-item',
         {
           CompanyCode: `${initialData.CompanyCode}`,
           WarehouseGroup: '',
@@ -116,22 +111,15 @@ export default function LihatDetailItem({navigation, route}) {
           IsAvailable: '',
           IsStockOpname: '',
           ExcWarehouseCode: `${initialData.WarehouseCode}`,
-          UserInfo: [
-            {
-              LoginID: 'MYHINO001',
-              Password: 'password123',
-            },
-          ],
+          UserInfo: [{}],
         },
         {
           headers: {
-            Id: 'hmsi',
-            Pwd: 'hmsi:hmsipassword123',
-            ProcFlag: 'GetWarehouseLocationItem',
-            'Content-Type': 'application/json',
+            Authorization: `Bearer ${userToken.accessToken}`,
           },
         },
       );
+
       const result = response.data.GetWarehouseLocationItemResult;
       // console.log(JSON.stringify(result, null, 2));
       setDataExcWh(result);
@@ -148,8 +136,10 @@ export default function LihatDetailItem({navigation, route}) {
 
   const updateDataLihat = async item => {
     try {
-      const response = await axios.post(
-        'https://hdcs.hinodms.co.id/restapitest/frontend/web/index.php/warehouselocationitem/list',
+      const token = await EncryptedStorage.getItem('token');
+      const userToken = JSON.parse(token);
+      const response = await BaseApi.post(
+        '/warehouse-location-item',
         {
           CompanyCode: item.CompanyCode,
           WarehouseGroup: '',
@@ -161,22 +151,15 @@ export default function LihatDetailItem({navigation, route}) {
           IsAvailable: '',
           IsStockOpname: '0',
           ExcWarehouseCode: '',
-          UserInfo: [
-            {
-              LoginID: 'MYHINO001',
-              Password: 'password123',
-            },
-          ],
+          UserInfo: [{}],
         },
         {
           headers: {
-            Id: 'hmsi',
-            Pwd: 'hmsi:hmsipassword123',
-            ProcFlag: 'GetWarehouseLocationItem',
-            'Content-Type': 'application/json',
+            Authorization: `Bearer ${userToken.accessToken}`,
           },
         },
       );
+
       const result = response.data.GetWarehouseLocationItemResult[0];
       setInitialData(result);
     } catch (error) {
@@ -186,18 +169,13 @@ export default function LihatDetailItem({navigation, route}) {
 
   const submitDeleteItem = async () => {
     try {
-      const response = await axios.post(
-        'https://apitest.hinodms.co.id/Request.ashx',
-        dataApi,
-        {
-          headers: {
-            Id: 'hmsi',
-            Pwd: 'hmsi:hmsipassword123',
-            ProcFlag: 'ItemWarehouseLocation',
-            'Content-Type': 'application/json',
-          },
+      const token = await EncryptedStorage.getItem('token');
+      const userToken = JSON.parse(token);
+      const response = await BaseApi.post('/item-warehouse-location', dataApi, {
+        headers: {
+          Authorization: `Bearer ${userToken.accessToken}`,
         },
-      );
+      });
       const message = response.data.GetItemWarehouseLocationResult.Message;
 
       Toast.show({

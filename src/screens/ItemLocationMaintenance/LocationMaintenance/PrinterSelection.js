@@ -24,9 +24,12 @@ import DataLocationPrint from '../../../components/ItemLocation/LocationMaintena
 import axios from 'axios';
 import BottomActionPrint from '../../../components/ItemLocation/LocationMaintenance/BottomActionPrint';
 import SkeletonLoaderPrintSelectedItemLocation from '../../../components/SkeletonLoader/SkeletonLoaderPrintSelectedItemLocation';
+import EncryptedStorage from 'react-native-encrypted-storage';
+import BaseApi from '../../../API/BaseApi';
+import Toast from 'react-native-toast-message';
 
 export default function PrinterSelection({navigation}) {
-  const [selectedOption, setSelectedOption] = useState('Semua Label');
+  const [selectedOption, setSelectedOption] = useState('');
   const [selectAll, setSelectAll] = useState(false);
   const [modalFilterVisible, setModalFilterVisible] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -42,8 +45,10 @@ export default function PrinterSelection({navigation}) {
   const getData = async whCode => {
     setLoading(true);
     try {
-      const response = await axios.post(
-        'https://hdcs.hinodms.co.id/restapitest/frontend/web/index.php/warehouselocationitem/list',
+      const token = await EncryptedStorage.getItem('token');
+      const userToken = JSON.parse(token);
+      const response = await BaseApi.post(
+        '/warehouse-location-item',
         {
           CompanyCode: `${userProfile[0].CompanyCode}`,
           WarehouseGroup: '',
@@ -60,14 +65,7 @@ export default function PrinterSelection({navigation}) {
             },
           ],
         },
-        {
-          headers: {
-            Id: 'hmsi',
-            Pwd: 'hmsi:hmsipassword123',
-            ProcFlag: 'GetWarehouseLocationItem',
-            'Content-Type': 'application/json',
-          },
-        },
+        {headers: {Authorization: `Bearer ${userToken.accessToken}`}},
       );
       const data = response.data.GetWarehouseLocationItemResult;
       const sortedData = [...data].sort((a, b) => {
@@ -106,6 +104,13 @@ export default function PrinterSelection({navigation}) {
   }, [selectedOption]);
 
   const handleChecked = locationCode => {
+    if (selectedOption === '') {
+      Toast.show({
+        type: 'error',
+        text1: 'Silahkan pilih opsi cetak label terlebih dahulu',
+      });
+      return;
+    }
     setCheckedItems(prev => {
       const newCheckedItems = {
         ...prev,
@@ -372,7 +377,7 @@ export default function PrinterSelection({navigation}) {
                 selectedData: selectedData,
               })
             }
-            printDisabled={selectedData.length > 0}
+            printDisabled={selectedData.length > 0 && selectedOption !== ''}
           />
         </View>
       )}

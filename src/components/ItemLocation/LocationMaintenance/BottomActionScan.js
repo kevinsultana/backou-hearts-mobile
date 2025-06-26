@@ -11,6 +11,7 @@ export default function BottomActionScan({
   onPressScan,
   onPressSimpan,
   loading,
+  disabled,
 }) {
   // console.log(JSON.stringify(data, null, 2));
 
@@ -37,7 +38,10 @@ export default function BottomActionScan({
             {scanBtn ? 'Scan Barcode Item' : 'Scan Qr Location'}
           </Text>
         </TouchableOpacity>
-        <TouchableOpacity onPress={onPressSimpan} style={styles.simpanBtn}>
+        <TouchableOpacity
+          disabled={disabled}
+          onPress={onPressSimpan}
+          style={disabled ? styles.simpanBtnInactive : styles.simpanBtn}>
           <Text
             style={[Globalstyle.text14700, {color: Globalstyle.whiteColor}]}>
             Simpan
@@ -49,6 +53,17 @@ export default function BottomActionScan({
 }
 
 const styles = StyleSheet.create({
+  simpanBtnInactive: {
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: Globalstyle.lightGreyColor,
+    paddingVertical: hp(1.6),
+    paddingHorizontal: wp(2.5),
+    width: wp(42.5),
+    borderRadius: wp(2),
+    borderColor: Globalstyle.lightGreyColor,
+    borderWidth: wp(0.25),
+  },
   simpanBtn: {
     justifyContent: 'center',
     alignItems: 'center',
