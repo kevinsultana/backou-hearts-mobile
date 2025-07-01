@@ -48,12 +48,15 @@ export default function UbahTambahanItem({navigation, route}) {
     MovingCodeDesc: dataItem?.MovingCodeDescription,
   };
   // console.log(JSON.stringify(updateDataItemToPrint, null, 2));
+  // console.log(JSON.stringify(item, null, 2));
 
   const getDataLocationEmpty = async () => {
     setLoading(true);
     try {
-      const response = await axios.post(
-        'https://hdcs.hinodms.co.id/restapitest/frontend/web/index.php/masterstocklistitem/list',
+      const token = await EncryptedStorage.getItem('token');
+      const userToken = JSON.parse(token);
+      const response = await BaseApi.post(
+        '/master-stock-list-item',
         {
           CompanyCode: `${item.CompanyCode}`,
           PeriodMonth: `${periodMonth}`,
@@ -62,19 +65,11 @@ export default function UbahTambahanItem({navigation, route}) {
           WhsCode: `${item.WarehouseCode}`,
           ItemCode: '',
           IsStockOpname: '0',
-          UserInfo: [
-            {
-              LoginID: 'MYHINO001',
-              Password: 'password123',
-            },
-          ],
+          UserInfo: [],
         },
         {
           headers: {
-            Id: 'hmsi',
-            Pwd: 'hmsi:hmsipassword123',
-            ProcFlag: 'GetMasterStockListItem',
-            'Content-Type': 'application/json',
+            Authorization: `Bearer ${userToken.accessToken}`,
           },
         },
       );

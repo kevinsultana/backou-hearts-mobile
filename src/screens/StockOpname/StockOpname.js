@@ -16,6 +16,8 @@ import {useFocusEffect} from '@react-navigation/native';
 import ModalSort from '../../components/StockOpname/ModalSort';
 import ModalFilter from '../../components/StockOpname/ModalFilter';
 import SkeletonLoaderItemLoc from '../../components/ItemLocation/LocationMaintenance/SkeletonLoaderItemLoc';
+import EncryptedStorage from 'react-native-encrypted-storage';
+import BaseApi from '../../API/BaseApi';
 
 export default function StockOpname({navigation}) {
   const {userProfile} = useContext(GlobalContext);
@@ -29,41 +31,39 @@ export default function StockOpname({navigation}) {
 
   const [loading, setLoading] = useState(false);
 
+  const todayDate = new Date().toISOString().split('T')[0];
+
   const getDataStockOpname = async whCode => {
     setLoading(true);
     setdata([]);
     setOriginalData([]);
     try {
-      const response = await axios.post(
-        'https://hdcs.hinodms.co.id/restapitest/frontend/web/index.php/stockopnamesummary/list',
+      const token = await EncryptedStorage.getItem('token');
+      const userToken = JSON.parse(token);
+      const response = await BaseApi.post(
+        '/stock_opname_register_summary',
         {
           CompanyCode: `${userProfile[0].CompanyCode}`,
-          CreationDatetimeFrom: '',
-          CreationDatetimeTo: '',
+          CreationDatetimeFrom: '2015-01-01',
+          CreationDatetimeTo: `${todayDate}`,
           LastUpdateDate: '2015-01-01',
           StockOpnameNo: '',
           WhsGroup: '',
           WhsCode: `${whCode}`,
+          ProfitCenter: '',
           Stat: '',
           EmployeeNo: `${userProfile[0].EmployeeNo}`,
-          UserInfo: [
-            {
-              LoginID: 'MYHINO001',
-              Password: 'password123',
-            },
-          ],
+          UserInfo: [{}],
         },
         {
           headers: {
-            Id: 'hmsi',
-            Pwd: 'hmsi:hmsipassword123',
-            ProcFlag: 'GetStockOpnameRegisterSummary',
-            'Content-Type': 'application/json',
+            Authorization: `Bearer ${userToken.accessToken}`,
           },
         },
       );
-      const fetchData = response.data.GetStockOpnameRegisterSummaryResult;
-
+      const fetchData =
+        response.data.stock_opname_register_summary
+          .GetStockOpnameRegisterSummaryResult;
       const sortdate = fetchData.sort((a, b) => {
         const dateA = new Date(a.ExecutionDateFrom);
         const dateB = new Date(b.ExecutionDateFrom);
@@ -144,6 +144,12 @@ export default function StockOpname({navigation}) {
     setdata(filtered);
   };
 
+  const {userPrivilege} = useContext(GlobalContext);
+
+  const privilegeStockOpname = (userPrivilege?.menus || []).find(
+    menu => menu.menu_name === 'Stock Opname',
+  );
+
   return (
     <SafeAreaView style={Globalstyle.safeAreaViewBackground}>
       <HeaderBar
@@ -177,7 +183,12 @@ export default function StockOpname({navigation}) {
             data={filteredData}
             onPressLihat={
               item => {
-                if (item.item.Status === '15' || item.item.Status === '20') {
+                if (privilegeStockOpname?.allow_update === false) {
+                  navigation.navigate('LihatDataStockOpname', {item: item});
+                } else if (
+                  item.item.Status === '15' ||
+                  item.item.Status === '20'
+                ) {
                   navigation.navigate('LihatDataStockOpname', {item: item});
                 } else {
                   navigation.navigate('UbahDataStockOpname', {item: item});

@@ -51,8 +51,9 @@ export default function UbahPindahItem({navigation, route}) {
           ItemCode: '',
           QtyOnHand: '',
           IsAvailable: '',
-          // IsStockOpname:'0',
+          IsStockOpname: '0',
           // ExcWarehouseCode: `${item.WarehouseCode}`,
+          ExcWarehouseCode: ``,
           UserInfo: [
             {
               LoginID: 'MYHINO001',
@@ -83,11 +84,6 @@ export default function UbahPindahItem({navigation, route}) {
     name: item.LocationCode,
     value: item.LocationCode,
   }));
-
-  // console.log(
-  //   'Data Location:',
-  //   dataLocation.find(item => item.value === 'A01-AA2'),
-  // );
 
   const onPressScan = () => {
     setModalCamera(true);

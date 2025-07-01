@@ -109,7 +109,7 @@ export default function LihatDetailItem({navigation, route}) {
           ItemCode: '',
           QtyOnHand: '',
           IsAvailable: '',
-          IsStockOpname: '',
+          IsStockOpname: '0',
           ExcWarehouseCode: `${initialData.WarehouseCode}`,
           UserInfo: [{}],
         },
@@ -228,6 +228,12 @@ export default function LihatDetailItem({navigation, route}) {
     navigation.goBack();
   };
 
+  const {userPrivilege} = useContext(GlobalContext);
+
+  const privilegeItemLocation = (userPrivilege?.menus || []).find(
+    menu => menu.menu_name === 'Item Location',
+  );
+
   return (
     <SafeAreaView style={Globalstyle.safeAreaViewBackground}>
       <HeaderBar
@@ -262,7 +268,8 @@ export default function LihatDetailItem({navigation, route}) {
               </Text>
               {initialData.QtyAvailable === '.00' &&
                 initialData.ItemName !== '' &&
-                initialData.QtyOnHand === '.00' && (
+                initialData.QtyOnHand === '.00' &&
+                !privilegeItemLocation?.allow_update === false && (
                   <TouchableOpacity
                     onPress={() => setShowModalKonfirmasi(true)}
                     style={{marginRight: wp(2)}}>
@@ -282,7 +289,7 @@ export default function LihatDetailItem({navigation, route}) {
           </View>
         </View>
 
-        {loading ? null : (
+        {loading || dataExcWh.length === 0 ? null : (
           <View style={{flex: 1, marginTop: hp(2)}}>
             <View
               style={{

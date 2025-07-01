@@ -205,14 +205,7 @@ export default function ItemLocation({navigation}) {
   };
 
   const handleLihatBtn = item => {
-    if (item.item.Status === 'Label Diunduh') {
-      navigation.navigate('PreviewPrinter', {
-        selectedOption: 'Semua Label',
-        selectedData: [item.item],
-      });
-    } else {
-      navigation.navigate('LihatDetailItem', {item: item.item});
-    }
+    navigation.navigate('LihatDetailItem', {item: item.item});
   };
 
   const handleUbahBtn = item => {

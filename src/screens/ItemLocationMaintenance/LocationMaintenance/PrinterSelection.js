@@ -58,16 +58,14 @@ export default function PrinterSelection({navigation}) {
           ItemCode: '',
           QtyOnHand: '',
           IsAvailable: '',
-          UserInfo: [
-            {
-              LoginID: 'MYHINO001',
-              Password: 'password123',
-            },
-          ],
+          IsStockOpname: '0',
+          ExcWarehouseCode: '',
+          UserInfo: [{}],
         },
         {headers: {Authorization: `Bearer ${userToken.accessToken}`}},
       );
-      const data = response.data.GetWarehouseLocationItemResult;
+      const dataRaw = response.data.GetWarehouseLocationItemResult;
+      const data = dataRaw.filter(item => item.IsStockOpname === '0');
       const sortedData = [...data].sort((a, b) => {
         return a.LocationCode.toLowerCase().localeCompare(
           b.LocationCode.toLowerCase(),

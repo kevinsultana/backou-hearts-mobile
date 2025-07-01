@@ -6,13 +6,14 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import React from 'react';
+import React, {useContext} from 'react';
 import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
 import Globalstyle from '../../../style/globalstyle';
 import Gap from '../../Gap';
+import {GlobalContext} from '../../../context/GlobalContext';
 
 export default function DataItemLocation({
   data,
@@ -22,6 +23,12 @@ export default function DataItemLocation({
 }) {
   // const newData = data.map(item => ({...item, Printed: false}));
   // console.log(JSON.stringify(data[0], null, 2));
+
+  const {userPrivilege} = useContext(GlobalContext);
+
+  const privilegeItemLocation = (userPrivilege?.menus || []).find(
+    menu => menu.menu_name === 'Item Location',
+  );
 
   const renderItem = item => {
     return (
@@ -87,12 +94,14 @@ export default function DataItemLocation({
           </Text>
         </View>
         <View style={styles.action}>
-          {item.item.Status !== 'Label Diunduh' && (
-            <TouchableOpacity onPress={() => onPressUbah(item)}>
-              <Text style={[styles.textRed, Globalstyle.text12400]}>Ubah</Text>
-            </TouchableOpacity>
-          )}
-          {item.item.Status === 'Label Diunduh' && <Gap width={wp(2)} />}
+          {item.item.Status !== 'Label Diunduh' &&
+            privilegeItemLocation.allow_update && (
+              <TouchableOpacity onPress={() => onPressUbah(item)}>
+                <Text style={[styles.textRed, Globalstyle.text12400]}>
+                  Ubah
+                </Text>
+              </TouchableOpacity>
+            )}
           <TouchableOpacity onPress={() => onPressLihat(item)}>
             <Text style={[styles.textRed, Globalstyle.text12400]}>Lihat</Text>
           </TouchableOpacity>
@@ -142,7 +151,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignSelf: 'flex-end',
-    width: wp(18),
+    gap: wp(4),
   },
   listData: {
     flexDirection: 'row',

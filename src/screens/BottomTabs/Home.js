@@ -71,6 +71,38 @@ export default function Home({navigation}) {
     menu => menu.menu_name === 'Packing',
   );
 
+  const privilegeItemLocation = (userPrivilege?.menus || []).find(
+    menu => menu.menu_name === 'Item Location',
+  );
+
+  const privilegeStockOpname = (userPrivilege?.menus || []).find(
+    menu => menu.menu_name === 'Stock Opname',
+  );
+
+  const handleMenuPacking = () => {
+    if (privilegePacking?.allow_read === false) {
+      Toast.show({type: 'error', text1: 'Anda Tidak Memiliki Akses'});
+      return;
+    }
+    navigation.navigate('PackingList');
+  };
+
+  const handleMenuItemLocation = () => {
+    if (privilegeItemLocation?.allow_read === false) {
+      Toast.show({type: 'error', text1: 'Anda Tidak Memiliki Akses'});
+      return;
+    }
+    navigation.navigate('ItemLocationMaintenance');
+  };
+
+  const handleMenuStockOpname = () => {
+    if (privilegeStockOpname?.allow_read === false) {
+      Toast.show({type: 'error', text1: 'Anda Tidak Memiliki Akses'});
+      return;
+    }
+    navigation.navigate('StockOpname');
+  };
+
   return (
     <SafeAreaView style={Globalstyle.safeAreaViewBackground}>
       {/* header */}
@@ -96,28 +128,25 @@ export default function Home({navigation}) {
       ) : (
         <View style={styles.viewMenuNav}>
           <MenuNavigation
-            onPress={() => navigation.navigate('PackingList')}
+            onPress={() => handleMenuPacking()}
             title={'Packing List'}
             icon={'package'}
-            disabled={!privilegePacking?.allow_read}
           />
           <MenuNavigation
             onPress={() => {
-              navigation.navigate('ItemLocationMaintenance');
+              handleMenuItemLocation();
               // navigation.navigate('PrintLabelStock');
             }}
             title={'Item Location'}
             icon={'truck'}
-            disabled={isLoading}
           />
           <MenuNavigation
             onPress={() => {
-              navigation.navigate('StockOpname');
+              handleMenuStockOpname();
               // navigation.navigate('PrintLabelStock');
             }}
             title={'Stock Counting'}
             icon={'calculator'}
-            disabled={isLoading}
           />
           <MenuNavigation
             onPress={() => {

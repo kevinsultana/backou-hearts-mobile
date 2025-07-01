@@ -6,13 +6,14 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import React from 'react';
+import React, {useContext} from 'react';
 import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
 import Globalstyle from '../../style/globalstyle';
 import Gap from '../Gap';
+import {GlobalContext} from '../../context/GlobalContext';
 
 export default function DataStockOpname({
   data,
@@ -29,6 +30,12 @@ export default function DataStockOpname({
       year: date.getFullYear(),
     };
   };
+
+  const {userPrivilege} = useContext(GlobalContext);
+
+  const privilegeStockOpname = (userPrivilege?.menus || []).find(
+    menu => menu.menu_name === 'Stock Opname',
+  );
 
   // console.log(JSON.stringify(data, null, 2));
 
@@ -122,7 +129,9 @@ export default function DataStockOpname({
         <View style={styles.action1}>
           <TouchableOpacity onPress={() => onPressLihat(item)}>
             <Text style={[styles.textRed, Globalstyle.text12400]}>
-              {item.item.Status === '15' || item.item.Status === '20'
+              {item.item.Status === '15' ||
+              item.item.Status === '20' ||
+              privilegeStockOpname?.allow_update === false
                 ? 'Lihat'
                 : 'Ubah'}
             </Text>

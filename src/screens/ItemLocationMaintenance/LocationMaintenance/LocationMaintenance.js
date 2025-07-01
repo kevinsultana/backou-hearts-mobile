@@ -64,6 +64,8 @@ export default function LocationMaintenance({
           ItemCode: '',
           QtyOnHand: '',
           IsAvailable: '',
+          IsStockOpname: '0',
+          ExcWarehouseCode: '',
           UserInfo: [{}],
         },
         {
@@ -73,10 +75,9 @@ export default function LocationMaintenance({
         },
       );
       const data = response.data.GetWarehouseLocationItemResult;
-      const cleaned = data.filter(item => item.IsStockOpname === '0');
-      setRawData(cleaned);
+      setRawData(data);
       setLoading(false);
-      return cleaned;
+      return data;
     } catch (error) {
       console.log(error);
       setLoading(false);

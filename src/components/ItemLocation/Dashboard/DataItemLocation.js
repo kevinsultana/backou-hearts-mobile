@@ -6,13 +6,14 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import React from 'react';
+import React, {useContext} from 'react';
 import {
   widthPercentageToDP as wp,
   heightPercentageToDP as hp,
 } from 'react-native-responsive-screen';
 import Globalstyle from '../../../style/globalstyle';
 import Gap from '../../Gap';
+import {GlobalContext} from '../../../context/GlobalContext';
 
 export default function DataItemLocation({
   data,
@@ -25,6 +26,12 @@ export default function DataItemLocation({
   // console.log(JSON.stringify(data[0], null, 2));
 
   // console.log(isStatusDownload(data[0]?.item));
+
+  const {userPrivilege} = useContext(GlobalContext);
+
+  const privilegeItemLocation = (userPrivilege?.menus || []).find(
+    menu => menu.menu_name === 'Item Location',
+  );
 
   const renderItem = item => (
     <View style={styles.container}>
@@ -86,11 +93,15 @@ export default function DataItemLocation({
       </View>
       <View
         style={
-          !disableUbah || item.item.Status === 'Label Diunduh'
+          !disableUbah ||
+          item.item.Status === 'Label Diunduh' ||
+          privilegeItemLocation?.allow_update === false
             ? styles.action1
             : styles.action
         }>
-        {!disableUbah || item.item.Status === 'Label Diunduh' ? null : (
+        {!disableUbah ||
+        item.item.Status === 'Label Diunduh' ||
+        privilegeItemLocation?.allow_update === false ? null : (
           <TouchableOpacity onPress={() => onPressUbah(item)}>
             <Text style={[styles.textRed, Globalstyle.text12400]}>Ubah</Text>
           </TouchableOpacity>

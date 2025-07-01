@@ -1,5 +1,5 @@
 import {Alert, Image, SafeAreaView, View} from 'react-native';
-import React, {useCallback, useRef, useState} from 'react';
+import React, {useCallback, useContext, useRef, useState} from 'react';
 import HeaderBar from '../../../components/HeaderBar/HeaderBar';
 import Globalstyle from '../../../style/globalstyle';
 import BottomActionPrint from '../../../components/ItemLocation/LocationMaintenance/BottomActionPrint';
@@ -13,6 +13,7 @@ import Toast from 'react-native-toast-message';
 import EncryptedStorage from 'react-native-encrypted-storage';
 import BaseApi from '../../../API/BaseApi';
 import {isAxiosError} from 'axios';
+import {GlobalContext} from '../../../context/GlobalContext';
 
 export default function PreviewPrinter({navigation, route}) {
   const {selectedOption, selectedData} = route.params;
@@ -169,6 +170,12 @@ export default function PreviewPrinter({navigation, route}) {
     }
   };
 
+  const {userPrivilege} = useContext(GlobalContext);
+
+  const privilegeItemLocation = (userPrivilege?.menus || []).find(
+    menu => menu.menu_name === 'Item Location',
+  );
+
   return (
     <SafeAreaView style={Globalstyle.safeAreaViewBackground}>
       <HeaderBar onPress={() => navigation.goBack()} title="Preview Printer" />
@@ -186,28 +193,30 @@ export default function PreviewPrinter({navigation, route}) {
       </View>
 
       {/* bottom action */}
-      <View style={{position: 'absolute', bottom: 0, width: '100%'}}>
-        <BottomActionPrint
-          onPressAction={() => {
-            setModalPrinter(true);
-          }}
-          printDisabled={selectedData.length > 0}
-          actionTitle="Print"
-          backTitle="Kembali"
-          onPressBack={() => navigation.goBack()}
-        />
+      {privilegeItemLocation?.allow_print === false ? null : (
+        <View style={{position: 'absolute', bottom: 0, width: '100%'}}>
+          <BottomActionPrint
+            onPressAction={() => {
+              setModalPrinter(true);
+            }}
+            printDisabled={selectedData.length > 0}
+            actionTitle="Print"
+            backTitle="Kembali"
+            onPressBack={() => navigation.goBack()}
+          />
 
-        {/* Modal Printer */}
-        <ModalPrinterSelect
-          modalVisible={modalPrinter}
-          onPressVisible={() => setModalPrinter(false)}
-          onPress={() => {
-            setModalPrinter(false);
-            captureAndPrint();
-            postPrintStatus();
-          }}
-        />
-      </View>
+          {/* Modal Printer */}
+          <ModalPrinterSelect
+            modalVisible={modalPrinter}
+            onPressVisible={() => setModalPrinter(false)}
+            onPress={() => {
+              setModalPrinter(false);
+              captureAndPrint();
+              postPrintStatus();
+            }}
+          />
+        </View>
+      )}
     </SafeAreaView>
   );
 }

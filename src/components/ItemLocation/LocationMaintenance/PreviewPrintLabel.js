@@ -8,7 +8,13 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import React, {useCallback, useEffect, useRef, useState} from 'react';
+import React, {
+  useCallback,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+} from 'react';
 import {
   heightPercentageToDP as hp,
   widthPercentageToDP as wp,
@@ -22,6 +28,7 @@ import ViewShot from 'react-native-view-shot';
 import RNFS from 'react-native-fs';
 import {CameraRoll} from '@react-native-camera-roll/camera-roll';
 import Toast from 'react-native-toast-message';
+import {GlobalContext} from '../../../context/GlobalContext';
 
 export default function PreviewPrintLabel({
   mainData,
@@ -105,6 +112,12 @@ export default function PreviewPrintLabel({
     }
   }, []);
 
+  const {userPrivilege} = useContext(GlobalContext);
+
+  const privilegeItemLocation = (userPrivilege?.menus || []).find(
+    menu => menu.menu_name === 'Item Location',
+  );
+
   return (
     <ScrollView showsVerticalScrollIndicator={false}>
       {mainData.map((item, index) => (
@@ -141,13 +154,15 @@ export default function PreviewPrintLabel({
                 {item.WarehouseCode} - {item.WarehouseName}
               </Text>
             </View>
-            <TouchableOpacity
-              onPress={() => {
-                captureAndSave(saveRefs.current[index], index),
-                  onDownload(item);
-              }}>
-              <Icon name="download" size={hp(3)} color="black" />
-            </TouchableOpacity>
+            {privilegeItemLocation?.allow_download === false ? null : (
+              <TouchableOpacity
+                onPress={() => {
+                  captureAndSave(saveRefs.current[index], index),
+                    onDownload(item);
+                }}>
+                <Icon name="download" size={hp(3)} color="black" />
+              </TouchableOpacity>
+            )}
           </View>
 
           <ViewShot

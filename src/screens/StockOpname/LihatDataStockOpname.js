@@ -18,6 +18,8 @@ import ProgressBar from '../../components/ProgressBar/ProgressBar';
 import ModalLihatStockOpname from '../../components/StockOpname/ModalLihatStockOpname';
 import ModalCamera from '../../components/ItemLocation/ModalCameraItemLocation';
 import ModalSortSO from '../../components/StockOpname/ModalSortSO';
+import EncryptedStorage from 'react-native-encrypted-storage';
+import BaseApi from '../../API/BaseApi';
 
 export default function LihatDataStockOpname({route, navigation}) {
   const data = route.params.item.item;
@@ -35,39 +37,38 @@ export default function LihatDataStockOpname({route, navigation}) {
     order: 'A-Z',
   });
 
+  const todaysDate = new Date().toISOString().split('T')[0];
+
   const getDataRegisterStock = async () => {
     setLoading(true);
     try {
-      const response = await axios.post(
-        'https://hdcs.hinodms.co.id/restapitest/frontend/web/index.php/stockopname/list',
+      const token = await EncryptedStorage.getItem('token');
+      const userToken = JSON.parse(token);
+      const response = await BaseApi.post(
+        '/stock_opname_register',
         {
           CompanyCode: `${userProfile[0]?.CompanyCode}`,
-          CreationDatetimeFrom: '',
-          CreationDatetimeTo: '',
-          LastUpdateDate: '',
-          StockOpnameNo: `${data.StockOpnameDocNo}`,
+          CreationDatetimeFrom: '2015-01-01',
+          CreationDatetimeTo: `${todaysDate}`,
+          LastUpdateDate: '2015-01-01',
           WhsGroup: '',
+          StockOpnameNo: `${data.StockOpnameDocNo}`,
           WhsCode: `${data.WhsCode}`,
+          ProfitCenter: '',
           Stat: '',
-          EmployeeNo: '',
-          UserInfo: [
-            {
-              LoginID: 'MYHINO001',
-              Password: 'password123',
-            },
-          ],
+          EmployeeNo: `${userProfile[0].EmployeeNo}`,
+          UserInfo: [{}],
         },
         {
           headers: {
-            Id: 'hmsi',
-            Pwd: 'hmsi:hmsipassword123',
-            ProcFlag: 'GetStockOpnameRegister',
-            'Content-Type': 'application/json',
+            Authorization: `Bearer ${userToken.accessToken}`,
           },
         },
       );
-      setListData(response.data.GetStockOpnameRegisterResult);
-      setFilteredData(response.data.GetStockOpnameRegisterResult); // set data awal ke filtered
+      const dataResult =
+        response.data.stock_opname_register.GetStockOpnameRegisterResult;
+      setListData(dataResult);
+      setFilteredData(dataResult);
     } catch (error) {
       console.log(error);
     } finally {
@@ -81,8 +82,8 @@ export default function LihatDataStockOpname({route, navigation}) {
 
   // console.log(JSON.stringify(filteredData, null, 2));
 
-  const data1 = listData.length;
-  const data2 = listData.filter(item => item.isInputted != '1').length;
+  const data1 = Number(data.TotalItem).toFixed(0);
+  const data2 = Number(data.TotalIsInputted).toFixed(0);
   const dataAvg = (data2 / data1) * 100;
 
   const openModalStockOpname = index => {
