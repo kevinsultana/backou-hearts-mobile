@@ -96,8 +96,10 @@ export default function PrinterSelection({navigation}) {
     if (selectedOption === 'Semua Label' || selectedOption === 'Label Item') {
       const data = dataLocation.filter(item => item.ItemCode !== '');
       setDataLocation(data);
+      setSearchQuery('');
     } else if (selectedOption === 'Label Lokasi') {
       setDataLocation(originalDataLocation);
+      setSearchQuery('');
     }
   }, [selectedOption]);
 
@@ -167,15 +169,17 @@ export default function PrinterSelection({navigation}) {
 
     const normalizedQuery = normalize(query);
 
+    const newData = dataLocation;
+
     if (query.trim() === '') {
       setDataLocation(
-        originalDataLocation.map(item => ({
+        newData.map(item => ({
           ...item,
           checked: checkedItems[item.LocationCode] || false,
         })),
       );
     } else {
-      const filteredData = originalDataLocation
+      const filteredData = newData
         .filter(item => {
           const normalizedLocationCode = normalize(item.LocationCode);
           const normalizedItemCode = item.ItemCode
@@ -325,6 +329,7 @@ export default function PrinterSelection({navigation}) {
           width={wp(82)}
           value={searchQuery}
           onChangeText={handleSearch}
+          editable={selectedOption === '' ? false : true}
         />
         <IconFilter
           disabled={false}

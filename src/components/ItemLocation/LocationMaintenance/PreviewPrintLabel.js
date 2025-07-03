@@ -118,6 +118,25 @@ export default function PreviewPrintLabel({
     menu => menu.menu_name === 'Item Location',
   );
 
+  const dateNow = new Date();
+
+  const datePart = dateNow
+    .toLocaleDateString('id-ID', {
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric',
+    })
+    .replace(/\./g, '')
+    .toLowerCase();
+
+  const timePart = dateNow.toLocaleTimeString('id-ID', {
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+  });
+
+  const formattedDate = `${datePart}, ${timePart}`;
+
   return (
     <ScrollView showsVerticalScrollIndicator={false}>
       {mainData.map((item, index) => (
@@ -200,6 +219,24 @@ export default function PreviewPrintLabel({
                         },
                       ]}>
                       {item.LocationCode}
+                    </Text>
+                  </View>
+                  <View
+                    style={{
+                      borderBottomWidth: wp(0.5),
+                    }}>
+                    <Text
+                      style={[
+                        Globalstyle.text12400,
+                        styles.textBlack,
+                        {
+                          textAlign: 'right',
+                          marginRight: wp(2),
+                          marginTop: hp(0.5),
+                          marginBottom: hp(1.5),
+                        },
+                      ]}>
+                      {formattedDate}
                     </Text>
                   </View>
                 </ViewShot>
@@ -286,6 +323,24 @@ export default function PreviewPrintLabel({
                         </View>
                       </View>
                     </View>
+                  </View>
+                  <View
+                    style={{
+                      borderBottomWidth: wp(0.5),
+                    }}>
+                    <Text
+                      style={[
+                        Globalstyle.text12400,
+                        styles.textBlack,
+                        {
+                          textAlign: 'right',
+                          marginRight: wp(2),
+                          marginTop: hp(0.5),
+                          marginBottom: hp(1.5),
+                        },
+                      ]}>
+                      {formattedDate}
+                    </Text>
                   </View>
                 </ViewShot>
               </View>

@@ -38,24 +38,24 @@ export default function PreviewPrinter({navigation, route}) {
       });
   });
 
-  const dateNow = new Date();
+  // const dateNow = new Date();
 
-  const datePart = dateNow
-    .toLocaleDateString('id-ID', {
-      day: '2-digit',
-      month: 'short',
-      year: 'numeric',
-    })
-    .replace(/\./g, '')
-    .toLowerCase();
+  // const datePart = dateNow
+  //   .toLocaleDateString('id-ID', {
+  //     day: '2-digit',
+  //     month: 'short',
+  //     year: 'numeric',
+  //   })
+  //   .replace(/\./g, '')
+  //   .toLowerCase();
 
-  const timePart = dateNow.toLocaleTimeString('id-ID', {
-    hour: '2-digit',
-    minute: '2-digit',
-    second: '2-digit',
-  });
+  // const timePart = dateNow.toLocaleTimeString('id-ID', {
+  //   hour: '2-digit',
+  //   minute: '2-digit',
+  //   second: '2-digit',
+  // });
 
-  const formattedDate = `${datePart}, ${timePart}`;
+  // const formattedDate = `${datePart}, ${timePart}`;
   // console.log(formattedDate);
 
   const captureAndPrint = async () => {
@@ -99,10 +99,10 @@ export default function PreviewPrinter({navigation, route}) {
       // );
       await BluetoothEscposPrinter.setWidth(800);
       await BluetoothEscposPrinter.printPic(base64Image, {width: 575});
-      await BluetoothEscposPrinter.printerAlign(
-        BluetoothEscposPrinter.ALIGN.RIGHT,
-      );
-      await BluetoothEscposPrinter.printText(`${formattedDate}`, {});
+      // await BluetoothEscposPrinter.printerAlign(
+      //   BluetoothEscposPrinter.ALIGN.RIGHT,
+      // );
+      // await BluetoothEscposPrinter.printText(`${formattedDate}`, {});
       // await BluetoothEscposPrinter.printText('\n\r', {}); // skip gap antar gambar
 
       // Alert hanya muncul jika diminta

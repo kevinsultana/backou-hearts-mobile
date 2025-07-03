@@ -64,7 +64,8 @@ export default function StockOpname({navigation}) {
       const fetchData =
         response.data.stock_opname_register_summary
           .GetStockOpnameRegisterSummaryResult;
-      const sortdate = fetchData.sort((a, b) => {
+      const filterStatus01 = fetchData.filter(item => item.Status !== '01');
+      const sortdate = filterStatus01.sort((a, b) => {
         const dateA = new Date(a.ExecutionDateFrom);
         const dateB = new Date(b.ExecutionDateFrom);
         return dateA - dateB;
