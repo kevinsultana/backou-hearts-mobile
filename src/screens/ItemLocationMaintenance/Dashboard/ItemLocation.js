@@ -233,9 +233,19 @@ export default function ItemLocation({navigation}) {
             alignItems: 'center',
             justifyContent: 'space-between',
           }}>
-          <SearchBar value={searchQuery} onChangeText={setSearchQuery} />
-          <IconSort onPress={() => setModalSort(true)} />
-          <IconFilter onPress={() => setModalFilter(true)} />
+          <SearchBar
+            value={searchQuery}
+            onChangeText={setSearchQuery}
+            editable={!loading}
+          />
+          <IconSort
+            onPress={() => setModalSort(true)}
+            disabled={loading || modalFilter === true}
+          />
+          <IconFilter
+            onPress={() => setModalFilter(true)}
+            disabled={loading || modalSort === true}
+          />
         </View>
 
         <ModalSortItemLoc

@@ -28,6 +28,8 @@ export default function StockOpname({navigation}) {
   const [data, setdata] = useState([]);
   const [originalData, setOriginalData] = useState([]);
   const [selectedGudang, setSelectedGudang] = useState('RP000');
+  const [selectedOption, setSelectedOption] = useState('A-Z');
+  const [selectedField, setSelectedField] = useState('ExecutionDateFrom');
 
   const [loading, setLoading] = useState(false);
 
@@ -98,6 +100,8 @@ export default function StockOpname({navigation}) {
   useFocusEffect(
     React.useCallback(() => {
       getDataStockOpname(selectedGudang);
+      setSelectedField('ExecutionDateFrom');
+      setSelectedOption('A-Z');
     }, []),
   );
 
@@ -205,6 +209,8 @@ export default function StockOpname({navigation}) {
         visible={modalSort}
         onPressVisible={() => setModalSort(false)}
         onSelectFilter={handleSort}
+        selectedField={selectedField}
+        selectedOption={selectedOption}
       />
 
       <ModalFilter

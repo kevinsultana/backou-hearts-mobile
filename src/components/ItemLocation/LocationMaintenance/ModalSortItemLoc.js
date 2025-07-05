@@ -26,8 +26,15 @@ export default function ModalSortItemLoc({
   setSelectedSortField,
   setSelectedSortOption,
 }) {
-  const [sortOption, setSortOption] = useState('A-Z');
-  const [sortField, setSortField] = useState('Lokasi');
+  const [sortOption, setSortOption] = useState(`${selectedSortOption}`);
+  const [sortField, setSortField] = useState(`${selectedSortField}`);
+
+  useEffect(() => {
+    if (visible) {
+      setSortField(selectedSortField);
+      setSortOption(selectedSortOption);
+    }
+  }, [visible, selectedSortField, selectedSortOption]);
 
   const sortDataList = [
     {id: 1, name: 'Lokasi'},

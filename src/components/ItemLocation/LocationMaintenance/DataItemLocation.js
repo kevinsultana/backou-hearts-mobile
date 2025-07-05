@@ -94,14 +94,11 @@ export default function DataItemLocation({
           </Text>
         </View>
         <View style={styles.action}>
-          {item.item.Status !== 'Label Diunduh' &&
-            privilegeItemLocation.allow_update && (
-              <TouchableOpacity onPress={() => onPressUbah(item)}>
-                <Text style={[styles.textRed, Globalstyle.text12400]}>
-                  Ubah
-                </Text>
-              </TouchableOpacity>
-            )}
+          {privilegeItemLocation.allow_update && (
+            <TouchableOpacity onPress={() => onPressUbah(item)}>
+              <Text style={[styles.textRed, Globalstyle.text12400]}>Ubah</Text>
+            </TouchableOpacity>
+          )}
           <TouchableOpacity onPress={() => onPressLihat(item)}>
             <Text style={[styles.textRed, Globalstyle.text12400]}>Lihat</Text>
           </TouchableOpacity>

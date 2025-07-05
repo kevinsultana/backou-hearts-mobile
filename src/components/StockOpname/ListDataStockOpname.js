@@ -48,7 +48,9 @@ export default function ListDataStockOpname({
   };
 
   const renderItem = (item, index) => (
-    <TouchableOpacity onPress={onPressLihat} style={styles.container}>
+    <TouchableOpacity
+      onPress={() => onPressEdit(item.index)}
+      style={styles.container}>
       <View style={[styles.listData]}>
         <Text style={[styles.textBlack, Globalstyle.text16700]}>
           {item.item.LocationCode}

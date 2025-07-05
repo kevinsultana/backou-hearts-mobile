@@ -96,8 +96,8 @@ export default function UbahDataStockOpname({route, navigation}) {
   // console.log(data2);
 
   const openModalStockOpname = index => {
-    setModalVisibleStockOpname(true);
     setIndexStockOpname(index);
+    setModalVisibleStockOpname(true);
   };
 
   // console.log(JSON.stringify(userProfile, null, 2));
@@ -169,8 +169,10 @@ export default function UbahDataStockOpname({route, navigation}) {
       if (response.StatusCode == '200') {
         const nextIndex = indexStockOpname + 1;
         if (nextIndex < listData.length) {
+          getDataRegisterStock(false);
           setIndexStockOpname(nextIndex);
         } else {
+          getDataRegisterStock(false);
           setModalVisibleStockOpname(false);
         }
       }
@@ -259,6 +261,8 @@ export default function UbahDataStockOpname({route, navigation}) {
     setIndexStockOpname(index);
   };
 
+  // console.log(JSON.stringify(filteredData[0], null, 2));
+
   return (
     <SafeAreaView style={Globalstyle.safeAreaViewBackground}>
       <HeaderBar title={'Stock Opname'} onPress={() => navigation.goBack()} />
@@ -301,7 +305,6 @@ export default function UbahDataStockOpname({route, navigation}) {
           data={filteredData}
           onPressEdit={i => openModalStockOpname(i)}
           LihatData={true}
-          onPressLihat={() => openModalStockOpname(indexStockOpname)}
         />
       </View>
 
@@ -312,6 +315,8 @@ export default function UbahDataStockOpname({route, navigation}) {
         onPressSebelumnya={handleSebelumnya}
         onPressSimpanLanjut={handleSimpanLanjut}
         onPressSimpan={handleSimpan}
+        dataLength={listData.length}
+        dataIndex={indexStockOpname}
       />
 
       <ModalSortSO

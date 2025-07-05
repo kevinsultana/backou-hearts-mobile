@@ -25,14 +25,31 @@ export default function ModalEditStockOpname({
   onPressSebelumnya,
   onPressSimpanLanjut,
   onPressSimpan,
+  dataLength,
+  dataIndex,
 }) {
   const [EXCWarehouse, setEXCWarehouse] = useState([]);
   const [loading, setLoading] = useState(false);
   const [foundQty, setFoundQty] = useState(0);
   const [brokenQty, setBrokenQty] = useState(0);
   const [showDataEXC, setShowDataEXC] = useState(false);
+  const [disableBtnSimpanLanjukan, setDisableBtnSimpanLanjukan] =
+    useState(false);
+  const [disableBtnSebelumnya, setDisableBtnSebelumnya] = useState(false);
 
-  // console.log(JSON.stringify(data, null, 2));
+  // console.log(dataLength, dataIndex);
+  const newDataLength = dataLength - 1;
+
+  // if (newDataLength == dataIndex) {
+  //   setDisableBtnSimpanLanjukan(true);
+  //   setDisableBtnSebelumnya(false);
+  // } else if (dataIndex == 0) {
+  //   setDisableBtnSimpanLanjukan(false);
+  //   setDisableBtnSebelumnya(true);
+  // } else {
+  //   setDisableBtnSimpanLanjukan(false);
+  //   setDisableBtnSebelumnya(false);
+  // }
 
   const getDataExcWarehouse = async () => {
     setLoading(true);
@@ -340,7 +357,7 @@ export default function ModalEditStockOpname({
           )}
 
           <TouchableOpacity
-            disabled={loading}
+            disabled={loading || newDataLength === dataIndex}
             onPress={() =>
               onPressSimpanLanjut(
                 data.LocationCode,
@@ -349,7 +366,11 @@ export default function ModalEditStockOpname({
                 brokenQty.toString(),
               )
             }
-            style={styles.btnPrimary}>
+            style={
+              newDataLength === dataIndex
+                ? styles.btnPrimaryDisabled
+                : styles.btnPrimary
+            }>
             <Text style={[Globalstyle.text14700, styles.textwhite]}>
               Simpan Lanjutkan
             </Text>
@@ -357,10 +378,16 @@ export default function ModalEditStockOpname({
 
           <View style={styles.btnRow}>
             <TouchableOpacity
-              disabled={loading}
+              disabled={loading || dataIndex === 0}
               onPress={onPressSebelumnya}
-              style={styles.btnOutline}>
-              <Text style={[Globalstyle.text14400, styles.textRed]}>
+              style={
+                dataIndex === 0 ? styles.btnOutlineDisabled : styles.btnOutline
+              }>
+              <Text
+                style={[
+                  Globalstyle.text14400,
+                  dataIndex === 0 ? styles.textGrey : styles.textRed,
+                ]}>
                 Sebelumnya
               </Text>
             </TouchableOpacity>
@@ -387,6 +414,9 @@ export default function ModalEditStockOpname({
 }
 
 const styles = StyleSheet.create({
+  textGrey: {
+    color: Globalstyle.greyColor,
+  },
   textRed: {
     color: Globalstyle.redColor,
   },
@@ -444,6 +474,13 @@ const styles = StyleSheet.create({
     borderRadius: wp(1),
     color: Globalstyle.blackColor,
   },
+  btnPrimaryDisabled: {
+    marginTop: hp(3),
+    alignItems: 'center',
+    backgroundColor: Globalstyle.lightGreyColor,
+    paddingVertical: hp(1.5),
+    borderRadius: wp(2),
+  },
   btnPrimary: {
     marginTop: hp(3),
     alignItems: 'center',
@@ -456,6 +493,14 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     marginTop: hp(2),
     gap: wp(3),
+  },
+  btnOutlineDisabled: {
+    alignItems: 'center',
+    borderColor: Globalstyle.lightGreyColor,
+    borderWidth: wp(0.25),
+    paddingVertical: hp(1.5),
+    borderRadius: wp(2),
+    flex: 1,
   },
   btnOutline: {
     alignItems: 'center',

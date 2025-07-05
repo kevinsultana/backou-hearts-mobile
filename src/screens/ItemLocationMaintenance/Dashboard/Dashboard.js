@@ -1,4 +1,11 @@
-import {Image, ScrollView, StyleSheet, Text, View} from 'react-native';
+import {
+  Image,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from 'react-native';
 import React, {useContext, useEffect, useState} from 'react';
 import axios from 'axios';
 import {GlobalContext} from '../../../context/GlobalContext';
@@ -14,6 +21,7 @@ import SkeletonLoaderDashboard from '../../../components/ItemLocation/Dashboard/
 import IconFilter from '../../../components/ItemLocation/Dashboard/IconFilter';
 import EncryptedStorage from 'react-native-encrypted-storage';
 import BaseApi from '../../../API/BaseApi';
+import Icon from 'react-native-vector-icons/Ionicons';
 export default function Dashboard({onPressNavigate}) {
   const {userProfile} = useContext(GlobalContext);
 
@@ -120,21 +128,8 @@ export default function Dashboard({onPressNavigate}) {
     getData(WHCode);
   }, [WHCode]);
 
-  const handleDragRefresh = eNativeEvent => {
-    const velocity = eNativeEvent.velocity.y;
-    const ofsetY = eNativeEvent.contentOffset.y;
-    if (velocity < -1 && ofsetY === 0) {
-      // console.log('refreshing');
-      getData(WHCode);
-    }
-    return;
-  };
-
   return (
-    <ScrollView
-      onScroll={e => handleDragRefresh(e.nativeEvent)}
-      style={styles.container}
-      showsVerticalScrollIndicator={false}>
+    <ScrollView style={styles.container} showsVerticalScrollIndicator={false}>
       <View
         style={{
           flexDirection: 'row',
@@ -145,10 +140,16 @@ export default function Dashboard({onPressNavigate}) {
           Item Location Overview
         </Text>
 
-        <IconFilter
-          disabled={loading}
-          onPress={() => setModalPilihGudang(true)}
-        />
+        <View style={{flexDirection: 'row', alignItems: 'center', gap: wp(4)}}>
+          <TouchableOpacity onPress={() => getData(WHCode)} disabled={loading}>
+            <Icon name="reload" size={hp(2.5)} color="black" />
+          </TouchableOpacity>
+
+          <IconFilter
+            disabled={loading}
+            onPress={() => setModalPilihGudang(true)}
+          />
+        </View>
 
         <ModalPilihGudang
           visible={modalPilihGudang}

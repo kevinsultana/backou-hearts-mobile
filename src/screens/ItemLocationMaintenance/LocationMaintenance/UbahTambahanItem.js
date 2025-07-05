@@ -77,6 +77,10 @@ export default function UbahTambahanItem({navigation, route}) {
       setRawDataItem(data);
       setLoading(false);
     } catch (error) {
+      Toast.show({
+        type: 'error',
+        text1: 'gagal mengambil data, coba kembali lagi',
+      });
       setLoading(false);
       console.log(error.message);
     }

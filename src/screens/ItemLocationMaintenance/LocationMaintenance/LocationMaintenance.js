@@ -100,18 +100,27 @@ export default function LocationMaintenance({
       Lokasi: 'LocationCode',
       Item: 'ItemName',
       'Moving Code': 'MovingCode',
-      Kuantiti: 'QtyOnHand',
+      Kuantiti: 'QtyAvailable',
     };
+
     const key = fieldMap[field] || 'LocationCode';
 
     return [...data].sort((a, b) => {
       let aVal = a[key] ?? '';
       let bVal = b[key] ?? '';
 
-      if (typeof aVal === 'string') aVal = aVal.toLowerCase();
-      if (typeof bVal === 'string') bVal = bVal.toLowerCase();
+      if (field === 'Kuantiti') {
+        aVal = parseFloat(aVal);
+        bVal = parseFloat(bVal);
+        return order === 'A-Z' ? aVal - bVal : bVal - aVal;
+      }
 
-      return order === 'A-Z' ? (aVal > bVal ? 1 : -1) : aVal < bVal ? 1 : -1;
+      aVal = String(aVal).toLowerCase();
+      bVal = String(bVal).toLowerCase();
+
+      if (aVal < bVal) return order === 'A-Z' ? -1 : 1;
+      if (aVal > bVal) return order === 'A-Z' ? 1 : -1;
+      return 0;
     });
   };
 
@@ -166,7 +175,9 @@ export default function LocationMaintenance({
   useFocusEffect(
     useCallback(() => {
       getData(selectedGudang);
-    }, []),
+      setSelectedSortOption('A-Z');
+      setSelectedSortField('Lokasi');
+    }, [selectedGudang]),
   );
 
   const handleSortData = (option, field) => {
@@ -174,17 +185,27 @@ export default function LocationMaintenance({
     setSelectedSortField(field);
   };
 
-  const handleFilterAction = async (gudang, status, mc) => {
+  // const handleFilterAction = async (gudang, status, mc) => {
+  //   if (gudang !== selectedGudang) {
+  //     setSelectedGudang(gudang);
+  //     // const newData =
+  //     await getData(gudang);
+  //     setSelectedStatus(status);
+  //     setSelectedMC(mc);
+  //     // setRawData(newData);
+  //   } else {
+  //     setSelectedStatus(status);
+  //     setSelectedMC(mc);
+  //   }
+  //   console.log('selectedgudang: ', selectedGudang);
+  // };
+
+  const handleFilterAction = (gudang, status, mc) => {
     if (gudang !== selectedGudang) {
-      const newData = await getData(gudang);
       setSelectedGudang(gudang);
-      setSelectedStatus(status);
-      setSelectedMC(mc);
-      setRawData(newData);
-    } else {
-      setSelectedStatus(status);
-      setSelectedMC(mc);
     }
+    setSelectedStatus(status);
+    setSelectedMC(mc);
   };
 
   return (
@@ -195,8 +216,14 @@ export default function LocationMaintenance({
           onChangeText={text => setSearchQuery(text)}
           editable={!loading}
         />
-        <IconSort onPress={() => setModalSort(true)} disabled={loading} />
-        <IconFilter onPress={() => setModalFilter(true)} disabled={loading} />
+        <IconSort
+          onPress={() => setModalSort(true)}
+          disabled={loading || modalFilter === true}
+        />
+        <IconFilter
+          onPress={() => setModalFilter(true)}
+          disabled={loading || modalSort === true}
+        />
       </View>
       {loading ? (
         <>
@@ -218,6 +245,8 @@ export default function LocationMaintenance({
         onPressAction={handleFilterAction}
       />
       <ModalSortItemLoc
+        selectedSortField={selectedSortField}
+        selectedSortOption={selectedSortOption}
         visible={modalSort}
         onPressVisible={() => setModalSort(false)}
         onSelectFilter={handleSortData}

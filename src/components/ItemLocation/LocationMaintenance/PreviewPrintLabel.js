@@ -127,15 +127,13 @@ export default function PreviewPrintLabel({
       year: 'numeric',
     })
     .replace(/\./g, '')
-    .toLowerCase();
+    .toLocaleUpperCase();
 
-  const timePart = dateNow.toLocaleTimeString('id-ID', {
-    hour: '2-digit',
-    minute: '2-digit',
-    second: '2-digit',
-  });
+  const hour = dateNow.getHours().toString().padStart(2, '0');
+  const minute = dateNow.getMinutes().toString().padStart(2, '0');
+  const second = dateNow.getSeconds().toString().padStart(2, '0');
 
-  const formattedDate = `${datePart}, ${timePart}`;
+  const formattedDate = `${datePart}, ${hour}:${minute}:${second}`;
 
   return (
     <ScrollView showsVerticalScrollIndicator={false}>
@@ -233,7 +231,7 @@ export default function PreviewPrintLabel({
                           textAlign: 'right',
                           marginRight: wp(2),
                           marginTop: hp(0.5),
-                          marginBottom: hp(1.5),
+                          marginBottom: hp(2.5),
                         },
                       ]}>
                       {formattedDate}
@@ -245,7 +243,7 @@ export default function PreviewPrintLabel({
 
             {/* label Item */}
             {labelItem && (
-              <View style={{paddingHorizontal: wp(3)}}>
+              <View style={{paddingHorizontal: wp(3), marginTop: hp(2)}}>
                 <ViewShot
                   ref={el => (itemRefs.current[index] = el)}
                   style={{backgroundColor: 'white', marginBottom: hp(1.5)}}
@@ -336,7 +334,7 @@ export default function PreviewPrintLabel({
                           textAlign: 'right',
                           marginRight: wp(2),
                           marginTop: hp(0.5),
-                          marginBottom: hp(1.5),
+                          marginBottom: hp(2.5),
                         },
                       ]}>
                       {formattedDate}

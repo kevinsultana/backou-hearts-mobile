@@ -17,9 +17,15 @@ import {
 import Gap from '../Gap';
 import Globalstyle from '../../style/globalstyle';
 
-export default function ModalSort({visible, onPressVisible, onSelectFilter}) {
-  const [sortOption, setSortOption] = useState('A-Z');
-  const [sortField, setSortField] = useState('ExecutionDateFrom');
+export default function ModalSort({
+  visible,
+  onPressVisible,
+  onSelectFilter,
+  selectedOption,
+  selectedField,
+}) {
+  const [sortOption, setSortOption] = useState(`${selectedOption}`);
+  const [sortField, setSortField] = useState(`${selectedField}`);
 
   return (
     <Modal
@@ -34,8 +40,8 @@ export default function ModalSort({visible, onPressVisible, onSelectFilter}) {
           <Text style={styles.modalTitle}>Urutkan</Text>
           <TouchableOpacity
             onPress={() => {
-              setSortOption('Z-A');
-              setSortField('ExecutionDateFrom');
+              setSortOption(`${selectedOption}`);
+              setSortField(`${selectedField}`);
             }}>
             <Text style={styles.resetText}>Reset Filter</Text>
           </TouchableOpacity>
@@ -101,24 +107,6 @@ export default function ModalSort({visible, onPressVisible, onSelectFilter}) {
         {/* list ascending dan descending Nama Nomor Tanggal*/}
         <View style={{marginHorizontal: wp(4), marginBottom: hp(2)}}>
           <TouchableOpacity
-            onPress={() => setSortField('StockOpnameDocNo')}
-            style={{marginVertical: hp(1)}}>
-            <View style={styles.viewTextSort}>
-              <Text style={styles.textSort}>Nomor Dokumen</Text>
-              <View
-                style={
-                  sortField === 'StockOpnameDocNo'
-                    ? styles.radioBtnSelected
-                    : styles.radioBtn
-                }>
-                {sortField === 'StockOpnameDocNo' && (
-                  <View style={styles.radioBtnDotSelected} />
-                )}
-              </View>
-            </View>
-          </TouchableOpacity>
-
-          <TouchableOpacity
             onPress={() => setSortField('ExecutionDateFrom')}
             style={{marginVertical: hp(1)}}>
             <View style={styles.viewTextSort}>
@@ -130,6 +118,24 @@ export default function ModalSort({visible, onPressVisible, onSelectFilter}) {
                     : styles.radioBtn
                 }>
                 {sortField === 'ExecutionDateFrom' && (
+                  <View style={styles.radioBtnDotSelected} />
+                )}
+              </View>
+            </View>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            onPress={() => setSortField('StockOpnameDocNo')}
+            style={{marginVertical: hp(1)}}>
+            <View style={styles.viewTextSort}>
+              <Text style={styles.textSort}>Nomor Dokumen</Text>
+              <View
+                style={
+                  sortField === 'StockOpnameDocNo'
+                    ? styles.radioBtnSelected
+                    : styles.radioBtn
+                }>
+                {sortField === 'StockOpnameDocNo' && (
                   <View style={styles.radioBtnDotSelected} />
                 )}
               </View>

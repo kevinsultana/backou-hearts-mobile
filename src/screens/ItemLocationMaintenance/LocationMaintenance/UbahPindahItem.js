@@ -520,7 +520,7 @@ export default function UbahPindahItem({navigation, route}) {
                   styles.textBlack,
                   {width: wp(55)},
                 ]}>
-                MC {item.MovingCode}
+                {item.MovingCodeDesc}
               </Text>
             </View>
 
