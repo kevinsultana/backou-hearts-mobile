@@ -20,40 +20,13 @@ import {isAxiosError} from 'axios';
 import BaseApi from '../../API/BaseApi';
 
 export default function ModalEditData({visible, onRequestClose, data, onSave}) {
-  const [localData, setLocalData] = useState(data); // State untuk menyimpan data sementara
+  const [localData, setLocalData] = useState(data);
   const [expedisi, setExpedisi] = useState([]);
   const [isDisabled, setIsDisabled] = useState(true);
 
-  // console.log(JSON.stringify(localData, null, 2));
-
   useEffect(() => {
-    validateForm(); // Jalankan validasi setiap kali `localData` berubah
+    validateForm();
   }, [localData]);
-
-  // const getExpedisi = async () => {
-  //   try {
-  //     const response = await APIURL.post(
-  //       '/expeditionmaster/list',
-  //       {
-  //         CompanyCode: '102041000',
-  //         ExpeditionCode: '',
-  //         UserInfo: [
-  //           {
-  //             LoginID: '38834',
-  //             Password: 'password1',
-  //           },
-  //         ],
-  //       },
-  //       {
-  //         headers: APIHeaders.APIHeaders.expeditionMaster,
-  //       },
-  //     );
-  //     const fetchedData = response.data.GetExpeditionMasterResult;
-  //     setExpedisi(fetchedData);
-  //   } catch (error) {
-  //     console.log(error);
-  //   }
-  // };
 
   const getExpedisi = async () => {
     try {

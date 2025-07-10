@@ -43,12 +43,6 @@ export default function ModalPrinterSelect({
   const wp = widthPercentageToDP;
   const hp = heightPercentageToDP;
 
-  // console.log('pairedDevices', JSON.stringify(pairedDevices, null, 2));
-  // console.log('foundDs', JSON.stringify(foundDs, null, 2));
-  // console.log('bleOpend', bleOpend);
-  // console.log(name);
-  // console.log(boundAddress);
-
   useEffect(() => {
     if (connectionStatus) {
       connectionStatus(boundAddress.length > 0);

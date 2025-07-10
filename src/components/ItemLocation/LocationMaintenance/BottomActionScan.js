@@ -13,8 +13,6 @@ export default function BottomActionScan({
   loading,
   disabled,
 }) {
-  // console.log(JSON.stringify(data, null, 2));
-
   const scanBtn = data?.ItemName === '';
 
   return (

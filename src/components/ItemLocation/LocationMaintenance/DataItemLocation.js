@@ -21,9 +21,6 @@ export default function DataItemLocation({
   onPressUbah,
   onRefresh,
 }) {
-  // const newData = data.map(item => ({...item, Printed: false}));
-  // console.log(JSON.stringify(data[0], null, 2));
-
   const {userPrivilege} = useContext(GlobalContext);
 
   const privilegeItemLocation = (userPrivilege?.menus || []).find(

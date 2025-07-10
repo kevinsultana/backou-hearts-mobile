@@ -185,21 +185,6 @@ export default function LocationMaintenance({
     setSelectedSortField(field);
   };
 
-  // const handleFilterAction = async (gudang, status, mc) => {
-  //   if (gudang !== selectedGudang) {
-  //     setSelectedGudang(gudang);
-  //     // const newData =
-  //     await getData(gudang);
-  //     setSelectedStatus(status);
-  //     setSelectedMC(mc);
-  //     // setRawData(newData);
-  //   } else {
-  //     setSelectedStatus(status);
-  //     setSelectedMC(mc);
-  //   }
-  //   console.log('selectedgudang: ', selectedGudang);
-  // };
-
   const handleFilterAction = (gudang, status, mc) => {
     if (gudang !== selectedGudang) {
       setSelectedGudang(gudang);

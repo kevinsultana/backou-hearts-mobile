@@ -57,18 +57,14 @@ export default function LihatDetailItem({navigation, route}) {
 
   const handleBottomAction = () => {
     if (initialData.QtyOnHand === '.00') {
-      // console.log('kosong qty');
       navigation.navigate('UbahTambahanItem', {item: initialData});
     } else if (initialData.ItemCode === '') {
-      // console.log('kosong item');
       navigation.navigate('UbahTambahanItem', {item: initialData});
     } else if (initialData.ItemCode !== '' && item.QtyOnHand !== '.00') {
-      // console.log('Pindahkan item di lokasi ini');
       navigation.navigate('UbahPindahItem', {item: initialData});
     }
   };
 
-  // console.log(JSON.stringify(item, null, 2));
   const {userProfile} = useContext(GlobalContext);
   const dataApi = {
     CompanyCode: `${initialData.CompanyCode}`,
@@ -91,7 +87,6 @@ export default function LihatDetailItem({navigation, route}) {
       },
     ],
   };
-  // console.log(JSON.stringify(item, null, 2));
 
   const submitAPIExcWh = async () => {
     setLoading(true);
@@ -121,7 +116,6 @@ export default function LihatDetailItem({navigation, route}) {
       );
 
       const result = response.data.GetWarehouseLocationItemResult;
-      // console.log(JSON.stringify(result, null, 2));
       setDataExcWh(result);
       setLoading(false);
     } catch (error) {
@@ -214,8 +208,6 @@ export default function LihatDetailItem({navigation, route}) {
           },
         },
       );
-
-      // console.log(JSON.stringify(updateHistories, null, 2));
     } catch (error) {
       console.log('error api history', error);
     }

@@ -126,25 +126,11 @@ export default function ModalKonfirmasiPengiriman({
   const [pickupName, setPickupName] = useState('');
 
   const isSubmitDisabled =
-    data.DeliveryMethod === 'SPU'
-      ? !base64Photo || !pickupName // SPU: Foto dan pickupName wajib ada
-      : !base64Photo; // DLV: Hanya foto yang wajib ada
+    data.DeliveryMethod === 'SPU' ? !base64Photo || !pickupName : !base64Photo;
   const [expeditionCode, setExpeditionCode] = useState(data.DeliveryExpedition);
   const [expeditionName, setExpeditionName] = useState(
     data.DeliveryExpeditionName,
   );
-
-  // const dataitem123 = {
-  //   airwaybill_no: airwayBillNo,
-  //   delivery_date: formattedDate,
-  //   delivery_image: `${base64Photo}`,
-  //   expedition_code: expeditionCode,
-  //   expedition_name: expeditionName,
-  //   packing_list_no: data.PackListDocNo,
-  //   pickup_name: pickupName,
-  // };
-
-  // console.log(JSON.stringify(dataitem123, null, 2));
 
   const submit = async () => {
     try {
@@ -175,7 +161,6 @@ export default function ModalKonfirmasiPengiriman({
       });
       onRequestClose();
       navigatePackScreen();
-      // console.log(response.data);
     } catch (error) {
       if (isAxiosError(error)) {
         console.error('Axios Error:', error.response?.data);
@@ -201,12 +186,12 @@ export default function ModalKonfirmasiPengiriman({
 
       if (result.assets && result.assets.length > 0) {
         const selectedPhoto = result.assets[0];
-        const compressedBase64 = await compressPhoto(selectedPhoto.uri); // Kompres foto
+        const compressedBase64 = await compressPhoto(selectedPhoto.uri);
 
         if (compressedBase64) {
-          setPhoto(selectedPhoto.uri); // Set path asli gambar
-          setBase64Photo(compressedBase64); // Simpan base64 dari gambar terkompres
-          setModalOption(false); // Tutup modal opsi
+          setPhoto(selectedPhoto.uri);
+          setBase64Photo(compressedBase64);
+          setModalOption(false);
         }
       }
     } catch (error) {
@@ -293,7 +278,6 @@ export default function ModalKonfirmasiPengiriman({
               <TouchableOpacity
                 onPress={() => {
                   setModalOption(true);
-                  // setShowCamera(true), setModalCamera(true);
                 }}
                 style={{
                   backgroundColor: Globalstyle.lightWhiteColor,

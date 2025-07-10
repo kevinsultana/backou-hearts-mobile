@@ -18,7 +18,6 @@ export default function DataDetailItem({data}) {
 
   const formattedDate = formatChangeDatetime(data.ChangeDatetime);
 
-  // console.log(JSON.stringify(data, null, 2));
   return (
     <>
       <View style={styles.container}>

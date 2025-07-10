@@ -18,26 +18,6 @@ export default function PreviewPacking({navigation, route}) {
     dataPacking,
     completedData,
   } = route.params || {};
-  // console.log(
-  //   'processPackingData',
-  //   JSON.stringify(processPackingData, null, 2),
-  // );
-  // console.log('dataItems', JSON.stringify(dataItems, null, 2));
-  // console.log(
-  //   'pickingSummaryData',
-  //   JSON.stringify(pickingSummaryData, null, 2),
-  // );
-  //
-  // console.log(
-  //   'dataPacking',
-  //   JSON.stringify(dataPacking, null, 2),
-  // );
-  // console.log('completedData', JSON.stringify(completedData, null, 2));
-  // const [editCompletedData, setEditCompletedData] = useState(completedData);
-  // console.log('editCompletedData', JSON.stringify(editCompletedData, null, 2));
-  // const handleDataEdit = data => {
-  //   console.log('handle edit', JSON.stringify(data, null, 2));
-  // };
 
   const [editedCompletedData, setEditedCompletedData] = useState(completedData);
 

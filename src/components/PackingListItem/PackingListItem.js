@@ -21,7 +21,6 @@ export default function PackingListItem({
   onPressUbah,
   onRefresh,
 }) {
-  // console.log('data', JSON.stringify(data, null, 2));
   const {userPrivilege} = useContext(GlobalContext);
 
   const privilegePacking = userPrivilege?.menus.find(

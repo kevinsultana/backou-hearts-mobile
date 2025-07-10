@@ -41,10 +41,6 @@ export default function PickingList({navigation}) {
   const [sortField, setSortField] = useState('PickingListDocNo');
   const [searchQuery, setSearchQuery] = useState('');
 
-  const todaysDate = new Date().toISOString().split('T')[0];
-
-  // console.log(JSON.stringify(pickingData, null, 2));
-
   const reorderData = (data, checkedItems) => {
     const checked = data.filter(item =>
       checkedItems.includes(item.PickingListDocNo),
@@ -262,8 +258,6 @@ export default function PickingList({navigation}) {
     }).format(new Date(date));
   };
 
-  // console.log(JSON.stringify(originalData, null, 2));
-
   const filterDataBySearch = query => {
     setSearchQuery(query);
     if (query) {
@@ -294,7 +288,6 @@ export default function PickingList({navigation}) {
   };
 
   const [modalCameraVisible, setModalCameraVisible] = useState(false);
-  // console.log(checkedItems);
   const [resetTrigger, setResetTrigger] = useState(0);
   const handleRefresh = () => setResetTrigger(prev => prev + 1);
 

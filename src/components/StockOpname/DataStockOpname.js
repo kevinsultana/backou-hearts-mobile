@@ -37,8 +37,6 @@ export default function DataStockOpname({
     menu => menu.menu_name === 'Stock Opname',
   );
 
-  // console.log(JSON.stringify(data, null, 2));
-
   const renderItem = item => {
     const from = formatTanggal(item.item.ExecutionDateFrom);
     const to = formatTanggal(item.item.ExecutionDateTo);

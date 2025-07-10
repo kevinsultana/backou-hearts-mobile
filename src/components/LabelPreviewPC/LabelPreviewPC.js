@@ -94,7 +94,6 @@ export default function LabelPreviewPC({
           headers: {Authorization: `bearer ${userToken.accessToken}`},
         },
       );
-      // console.log(response.data);
     } catch (error) {
       console.error(error);
     }

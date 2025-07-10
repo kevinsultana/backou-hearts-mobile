@@ -19,17 +19,13 @@ export default function DataKonfirmasiItem({data, onUpdateQuantity}) {
   const [expandedItems, setExpandedItems] = useState([]);
   const [inputValues, setInputValues] = useState({});
   const [validationTimeouts, setValidationTimeouts] = useState({});
-  // console.log(JSON.stringify(data, null, 2));
 
-  // Saat data berubah, inisialisasi expandedItems dan inputValues
-  // Nilai awal TextInput di-set berdasarkan ConfirmItemQty (dikonversi ke string)
   useEffect(() => {
     const allItemCodes = data.map(item => item.ItemCode);
     setExpandedItems(allItemCodes);
 
     const initialValues = data.reduce((acc, item) => {
       const key = `${item.ItemCode}-${item.PickingListDocNo}`;
-      // Gunakan nilai ConfirmItemQty sebagai nilai awal (dikonversi ke string)
       acc[key] =
         item.ConfirmItemQty !== undefined
           ? item.ConfirmItemQty.toFixed(2)
@@ -48,7 +44,6 @@ export default function DataKonfirmasiItem({data, onUpdateQuantity}) {
   const incrementQuantity = item => {
     if (item.SetOrder === 'True') {
       Toast.show({type: 'error', text1: 'Qty item tidak bisa diubah'});
-      // Alert.alert('Warning', 'Qty item tidak bisa diubah');
       return;
     }
     const maxQty = Number(item.SupplyQty) - Number(item.PackingQty);

@@ -38,35 +38,16 @@ export default function LabelPreview({
   completedData,
   newPackListDocNo = '---------------',
 }) {
-  // const {CompanyName, CompAddress1, CompAddress2, CompAddress3} =
-  //   packingSummaryData[0];
-
-  // console.log(newPackListDocNo);
-
-  // console.log(
-  //   'packingSummaryData',
-  //   JSON.stringify(packingSummaryData, null, 2),
-  // );
-
-  // console.log(JSON.stringify(processPackingData, null, 2));
-
   const {userPrivilege} = useContext(GlobalContext);
 
   const privilegePacking = userPrivilege?.menus.find(
     menu => menu.menu_name === 'Packing',
   );
 
-  // console.log('privilegePacking', privilegePacking.allow_download);
-
   const {TransactionName, CustomerName, CompanyName, WhAddress, SoDocNo} =
     pickingSummaryData[0];
 
-  // const {TransactionName} = pickingSummaryData[0];
-
-  // console.log('data', JSON.stringify(data, null, 2));
   const dataFlatlist = Object.values(processPackingData);
-
-  // console.log('dataFlatlist', JSON.stringify(dataFlatlist, null, 2));
 
   const [Base64Image, setBase64Image] = useState('');
   const [base64String, setBase64String] = useState('');
@@ -85,7 +66,6 @@ export default function LabelPreview({
   const viewRef = useRef([]);
 
   const {userProfile} = useContext(GlobalContext);
-  // console.log(JSON.stringify(userProfile, null, 2));
 
   const captureAllViews = async () => {
     try {
@@ -179,15 +159,11 @@ export default function LabelPreview({
         },
         {headers: {Authorization: `Bearer ${userToken.accessToken}`}},
       );
-      // console.log(response.data);
     } catch (error) {
       console.error(error);
     }
   };
-  // const responApiInsert = useContext(GlobalContext);
-  // console.log(responApiInsert.packingListSummary[0].PackListDocNo);
-  // const newPackListDocNo = responApiInsert.packingListSummary[0].PackListDocNo;
-  // console.log(JSON.stringify(dataFlatlist, null, 2));
+
   const renderItem = ({item, index}) => {
     const options = {year: 'numeric', month: 'long', day: 'numeric'};
     const todaysDate = new Date().toLocaleDateString('id-ID', options);
@@ -211,7 +187,6 @@ export default function LabelPreview({
       0,
     );
 
-    // console.log('TotalPacked', TotalPacked);
     return (
       <View
         style={{

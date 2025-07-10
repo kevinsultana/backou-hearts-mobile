@@ -8,7 +8,6 @@ import Globalstyle from '../../../style/globalstyle';
 import {GlobalContext} from '../../../context/GlobalContext';
 
 export default function BottomActionLocation({data, btnCetakLabel, btnAction}) {
-  // console.log(JSON.stringify(data, null, 2));
   const isValidPrint = data?.ItemName !== '';
 
   const {userPrivilege} = useContext(GlobalContext);
@@ -16,7 +15,6 @@ export default function BottomActionLocation({data, btnCetakLabel, btnAction}) {
   const privilegeItemLocation = (userPrivilege?.menus || []).find(
     menu => menu.menu_name === 'Item Location',
   );
-  // console.log(isValidPrint);
   return (
     <View style={styles.container}>
       <View

@@ -17,7 +17,6 @@ export default function ItemLocationMaintenance({navigation}) {
   );
   const [showModalKonfirmasi, setShowModalKonfirmasi] = useState(false);
   const [dataUbah, setDataUbah] = useState({});
-  // console.log(JSON.stringify(dataUbah[0], null, 2));
 
   const handleLihatAction = item => {
     navigation.navigate('LihatDetailItem', {item: item.item});
@@ -31,13 +30,10 @@ export default function ItemLocationMaintenance({navigation}) {
   const handleModalAction = () => {
     setShowModalKonfirmasi(false);
     if (dataUbah.ItemName === '') {
-      // console.log('kosong');
       navigation.navigate('UbahTambahanItem', {item: dataUbah});
     } else if (dataUbah.ItemName !== '' && dataUbah.QtyOnHand === '.00') {
-      // console.log('ada tapi nol');
       navigation.navigate('UbahPindahItem', {item: dataUbah});
     } else if (dataUbah.ItemName !== '' && dataUbah.QtyOnHand !== '.00') {
-      // console.log('Pindahkan item di lokasi ini');
       navigation.navigate('UbahPindahItem', {item: dataUbah});
     }
   };

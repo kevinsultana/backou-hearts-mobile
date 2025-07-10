@@ -34,8 +34,6 @@ export default function ModalCamera({
   const [scanned, setScanned] = useState(false);
   const isFocused = useIsFocused();
 
-  // console.log(JSON.stringify(data, null, 2));
-
   async function checkCameraPermission() {
     try {
       if (Platform.OS === 'android') {

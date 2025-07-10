@@ -35,30 +35,10 @@ export default function Dashboard({onPressNavigate}) {
   const getData = async WHCode => {
     setLoading(true);
     try {
-      // const token = await EncryptedStorage.getItem('token');
-      // const userToken = JSON.parse(token);
-      // const response = await BaseApi.get(
-      //   '/warehouse_location_item_summary',
-      //   {
-      //     CompanyCode: `${userProfile[0].CompanyCode}`,
-      //     WarehouseGroup: '',
-      //     WarehouseCode: `${WHCode}`,
-      //     IsStockOpname: '0',
-      //     UserInfo: [
-      //       {
-      //         LoginID: 'MYHINO001',
-      //         Password: 'password123',
-      //       },
-      //     ],
-      //   },
-      //   {
-      //     headers: {
-      //       Authorization: `Bearer ${userToken.accessToken}`,
-      //     },
-      //   },
-      // );
-      const response = await axios.post(
-        'https://hdcs.hinodms.co.id/restapitest/frontend/web/index.php/warehouselocationitemsummary/list',
+      const token = await EncryptedStorage.getItem('token');
+      const userToken = JSON.parse(token);
+      const response = await BaseApi.post(
+        '/warehouse_location_item_summary',
         {
           CompanyCode: `${userProfile[0].CompanyCode}`,
           WarehouseGroup: '',
@@ -73,14 +53,13 @@ export default function Dashboard({onPressNavigate}) {
         },
         {
           headers: {
-            Id: 'hmsi',
-            Pwd: 'hmsi:hmsipassword123',
-            ProcFlag: 'GetWarehouseLocationItemSummary',
-            'Content-Type': 'application/json',
+            Authorization: `Bearer ${userToken.accessToken}`,
           },
         },
       );
-      const data = response.data.GetWarehouseLocationItemSummaryResult;
+      const data =
+        response.data?.GetWarehouseLocationItemSummaryResult
+          .GetWarehouseLocationItemSummaryResult;
       setdataDashboard(data);
       setLoading(false);
     } catch (error) {
@@ -91,8 +70,10 @@ export default function Dashboard({onPressNavigate}) {
 
   const getWarehouseData = async () => {
     try {
-      const response = await axios.post(
-        'https://hdcs.hinodms.co.id/restapitest/frontend/web/index.php/warehousemaster/list',
+      const token = await EncryptedStorage.getItem('token');
+      const userToken = JSON.parse(token);
+      const response = await BaseApi.post(
+        '/warehouse_master',
         {
           CompanyCode: `${userProfile[0].CompanyCode}`,
           WarehouseGroup: '',
@@ -106,14 +87,11 @@ export default function Dashboard({onPressNavigate}) {
         },
         {
           headers: {
-            Id: 'hmsi',
-            Pwd: 'hmsi:hmsipassword123',
-            ProcFlag: 'GetWarehouseMaster',
-            'Content-Type': 'application/json',
+            Authorization: `Bearer ${userToken.accessToken}`,
           },
         },
       );
-      const data = response.data.GetWarehouseMasterResult;
+      const data = response.data.warehouse_master.GetWarehouseMasterResult;
       setWarehouseData(data);
     } catch (error) {
       console.log(error);

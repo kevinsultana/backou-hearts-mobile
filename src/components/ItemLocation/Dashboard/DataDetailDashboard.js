@@ -19,8 +19,6 @@ export default function DataDetailDashboard({data, onPressTitle}) {
     setSelectedTileDasboard,
   } = useContext(GlobalContext);
 
-  // console.log(JSON.stringify(data, null, 2));
-
   const locTerpakai = Math.round(
     ((Number(data[0]?.TotalItemNonZeroQty) +
       Number(data[0]?.TotalItemZeroQty)) /

@@ -48,21 +48,16 @@ export default function ModalFilterStatusGudangMC({
   const targetIndex = dataGudang.findIndex(item => item.WHCode === 'RP000');
 
   if (targetIndex !== -1) {
-    // Ambil item tersebut
     const [targetItem] = dataGudang.splice(targetIndex, 1);
 
-    // Masukkan item ke index 0
     dataGudang.unshift(targetItem);
   }
 
-  // console.log(sortFieldStatus);
-
   const handleSelectStatus = item => {
-    setSortFieldStatus(
-      prev =>
-        prev.includes(item)
-          ? prev.filter(status => status !== item) // Jika sudah dipilih, hapus dari array
-          : [...prev, item], // Jika belum dipilih, tambahkan ke array
+    setSortFieldStatus(prev =>
+      prev.includes(item)
+        ? prev.filter(status => status !== item)
+        : [...prev, item],
     );
   };
 

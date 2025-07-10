@@ -23,14 +23,11 @@ export default function ItemLocation({navigation}) {
   const {selectedDashboardData, selectedTileDasboard, warehouseAuth} =
     useContext(GlobalContext);
 
-  // console.log(JSON.stringify(warehouseAuth, null, 2));
   const isWarehouseAuthorized = () => {
     return warehouseAuth.some(
       auth => auth.WHCode === selectedDashboardData[0].WarehouseCode,
     );
   };
-
-  // console.log(isWarehouseAuthorized());
 
   const [loading, setloading] = useState(false);
   const [dataItemLocation, setdataItemLocation] = useState([]);
@@ -77,9 +74,6 @@ export default function ItemLocation({navigation}) {
   useEffect(() => {
     getDataLocationItem();
   }, []);
-
-  // console.log(JSON.stringify(dataItemLocation[0], null, 2));
-  // console.log(JSON.stringify(selectedDashboardData, null, 2));
 
   useEffect(() => {
     let filtered = dataItemLocation.filter(item => {
@@ -162,8 +156,6 @@ export default function ItemLocation({navigation}) {
     setFilteredData(sorted);
   };
 
-  // console.log(JSON.stringify(filteredData[0], null, 2));
-
   const handleFilter = (sortFieldStatus, sortFieldMC) => {
     if (
       (!sortFieldStatus || sortFieldStatus.length === 0) &&
@@ -211,13 +203,10 @@ export default function ItemLocation({navigation}) {
   const handleUbahBtn = item => {
     const data = item.item;
     if (data.ItemName === '') {
-      // console.log('kosong');
       navigation.navigate('UbahTambahanItem', {item: data});
     } else if (data.ItemName !== '' && data.QtyOnHand === '.00') {
-      // console.log('ada tapi nol');
       navigation.navigate('UbahPindahItem', {item: data});
     } else if (data.ItemName !== '' && data.QtyOnHand !== '.00') {
-      // console.log('Pindahkan item di lokasi ini');
       navigation.navigate('UbahPindahItem', {item: data});
     }
   };

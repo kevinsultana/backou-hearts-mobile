@@ -118,16 +118,6 @@ export default function ModalCamera({visible, onPressVisible, scannedData}) {
 
   if (!hasPermission) return <PermissionsPage />;
   if (!device) return <Text>Loading camera...</Text>;
-  // if (scanned) {
-  //   setInterval(() => onPressVisible, 1000);
-  //   return (
-  //     <View style={styles.viewLoading}>
-  //       {/* <View style={styles.viewLoadingModal}>
-  //         <ActivityIndicator size="large" color="black" />
-  //       </View> */}
-  //     </View>
-  //   );
-  // }
 
   return (
     <Modal visible={visible} onRequestClose={onPressVisible}>
@@ -139,7 +129,6 @@ export default function ModalCamera({visible, onPressVisible, scannedData}) {
               device={device}
               isActive={isFocused}
               codeScanner={codeScanner}
-              // onError={error => console.log('Camera error:', error)}
             />
             <View
               style={{

@@ -33,23 +33,8 @@ export default function ModalEditStockOpname({
   const [foundQty, setFoundQty] = useState(0);
   const [brokenQty, setBrokenQty] = useState(0);
   const [showDataEXC, setShowDataEXC] = useState(false);
-  const [disableBtnSimpanLanjukan, setDisableBtnSimpanLanjukan] =
-    useState(false);
-  const [disableBtnSebelumnya, setDisableBtnSebelumnya] = useState(false);
 
-  // console.log(dataLength, dataIndex);
   const newDataLength = dataLength - 1;
-
-  // if (newDataLength == dataIndex) {
-  //   setDisableBtnSimpanLanjukan(true);
-  //   setDisableBtnSebelumnya(false);
-  // } else if (dataIndex == 0) {
-  //   setDisableBtnSimpanLanjukan(false);
-  //   setDisableBtnSebelumnya(true);
-  // } else {
-  //   setDisableBtnSimpanLanjukan(false);
-  //   setDisableBtnSebelumnya(false);
-  // }
 
   const getDataExcWarehouse = async () => {
     setLoading(true);

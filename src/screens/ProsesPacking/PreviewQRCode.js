@@ -35,32 +35,8 @@ export default function PreviewQRCode({navigation, route}) {
   const [modalSubmit, setModalSubmit] = useState(null);
   const [modalSukses, setModalSukses] = useState(false);
 
-  // const [timeStampSubmit, setTimeStampSubmit] = useState('');
-
   const {setResponApiInsert, userProfile, timeStampCreate} =
     useContext(GlobalContext);
-
-  // console.log(JSON.stringify(userProfile[0].EmployeeName, null, 2));
-
-  // console.log(todaysDate);
-  // const num = Math.floor(Math.random() * 100) + 1;
-  // console.log(num);
-  // console.log('completedData', JSON.stringify(completedData, null, 2));
-  // console.log(JSON.stringify(userProfile, null, 2));
-
-  // function getFormattedTimestamp() {
-  //   const now = new Date();
-
-  //   const year = now.getFullYear();
-  //   const month = String(now.getMonth() + 1).padStart(2, '0'); // bulan 0-11
-  //   const day = String(now.getDate()).padStart(2, '0');
-
-  //   const hours = String(now.getHours()).padStart(2, '0');
-  //   const minutes = String(now.getMinutes()).padStart(2, '0');
-  //   const seconds = String(now.getSeconds()).padStart(2, '0');
-
-  //   return `${year}-${month}-${day}T${hours}:${minutes}:${seconds}`;
-  // }
 
   const timeStampSubmit = new Date();
 
@@ -91,14 +67,11 @@ export default function PreviewQRCode({navigation, route}) {
     };
   });
 
-  // console.log(JSON.stringify(paramApiUnotek, null, 2));
-
   const submit = async () => {
     setLoadingAPI(true);
     try {
       const token = await EncryptedStorage.getItem('token');
       const userToken = JSON.parse(token);
-      // console.log(userToken);
       const response = await BaseApi.post(
         '/insert-packing-list',
         paramApiUnotek,
@@ -107,7 +80,6 @@ export default function PreviewQRCode({navigation, route}) {
         },
       );
       const fetchedData = response.data.InsertPackingListResult;
-      // console.log('response', JSON.stringify(fetchedData, null, 2));
       if (fetchedData.Status !== '200') {
         Toast.show({type: 'error', text1: 'Gagal mengirim data.'});
         throw new Error(fetchedData.Message);

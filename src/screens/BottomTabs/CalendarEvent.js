@@ -8,41 +8,6 @@ import axios from 'axios';
 import {useFocusEffect} from '@react-navigation/native';
 
 export default function CalendarEvent({navigation}) {
-  // const getdata = async () => {
-  //   console.log('start');
-  //   try {
-  //     const response = await axios.post(
-  //       'https://apitraining.hinodms.co.id/Request.ashx',
-  //       {
-  //         EmployeeNo: '39312',
-  //         // Password: '12345678',
-  //       },
-  //       {
-  //         headers: {
-  //           Id: 'unotek',
-  //           Pwd: 'unotek:unotekpassword123',
-  //           // ProcFlag: 'GetValidUserDataForApps',
-  //           ProcFlag: 'GetUserProfile',
-  //           'Content-Type': 'application/json',
-  //         },
-  //       },
-  //     );
-  //     console.log(JSON.stringify(response.data, null, 2));
-  //   } catch (error) {
-  //     console.log('end');
-  //     console.log(error);
-  //   }
-  // };
-
-  // useFocusEffect(
-  //   React.useCallback(() => {
-  //     getdata();
-  //   }, []),
-  // );
-  // // useEffect(() => {
-  // //   getdata();
-  // // }, []);
-
   return (
     <SafeAreaView style={Globalstyle.safeAreaViewBackground}>
       <HeaderBar

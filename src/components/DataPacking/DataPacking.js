@@ -232,8 +232,6 @@ export default function DataPacking({
 
     const totalItems = Object.values(groupedItems);
 
-    // console.log(JSON.stringify(inputData.MetodePengiriman, null, 2));
-
     return (
       <View
         key={index}

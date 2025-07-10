@@ -19,6 +19,8 @@ import ProgressBar from '../../components/ProgressBar/ProgressBar';
 import ModalCamera from '../../components/ItemLocation/ModalCameraItemLocation';
 import ModalSortSO from '../../components/StockOpname/ModalSortSO';
 import SkeletonLoaderProgressBar from '../../components/SkeletonLoader/SkeletonLoaderProgressBar';
+import EncryptedStorage from 'react-native-encrypted-storage';
+import BaseApi from '../../API/BaseApi';
 
 export default function UbahDataStockOpname({route, navigation}) {
   const data = route.params.item.item;
@@ -41,35 +43,32 @@ export default function UbahDataStockOpname({route, navigation}) {
       loading && setLoading(true);
     }
     try {
-      const response = await axios.post(
-        'https://hdcs.hinodms.co.id/restapitest/frontend/web/index.php/stockopname/list',
+      const token = await EncryptedStorage.getItem('token');
+      const userToken = JSON.parse(token);
+      const response = await BaseApi.post(
+        '/stock_opname_register',
         {
           CompanyCode: `${userProfile[0]?.CompanyCode}`,
           CreationDatetimeFrom: '',
           CreationDatetimeTo: '',
-          LastUpdateDate: '',
+          LastUpdateDate: '2015-01-01',
           StockOpnameNo: `${data.StockOpnameDocNo}`,
           WhsGroup: '',
           WhsCode: `${data.WhsCode}`,
           Stat: '',
           EmployeeNo: `${userProfile[0]?.EmployeeNo}`,
-          UserInfo: [
-            {
-              LoginID: 'MYHINO001',
-              Password: 'password123',
-            },
-          ],
+          UserInfo: [],
         },
         {
           headers: {
-            Id: 'hmsi',
-            Pwd: 'hmsi:hmsipassword123',
-            ProcFlag: 'GetStockOpnameRegister',
-            'Content-Type': 'application/json',
+            Authorization: `Bearer ${userToken.accessToken}`,
           },
         },
       );
-      setListData(response.data.GetStockOpnameRegisterResult);
+      setListData(
+        response.data?.GetStockOpnameRegisterResult
+          ?.GetStockOpnameRegisterResult,
+      );
     } catch (error) {
       console.log(error);
     } finally {
@@ -87,20 +86,15 @@ export default function UbahDataStockOpname({route, navigation}) {
     setFilteredData(listData);
   }, [listData]);
 
-  // console.log(JSON.stringify(listData, null, 2));
-
   const originalData = listData;
   const data1 = listData.length;
   const data2 = originalData.filter(item => item.IsInputted === '1').length;
   const dataAvg = (data2 / data1) * 100;
-  // console.log(data2);
 
   const openModalStockOpname = index => {
     setIndexStockOpname(index);
     setModalVisibleStockOpname(true);
   };
-
-  // console.log(JSON.stringify(userProfile, null, 2));
 
   const updateData = async (LocationCode, ItemCode, FoundQty, BrokenQty) => {
     try {
@@ -260,8 +254,6 @@ export default function UbahDataStockOpname({route, navigation}) {
     setModalVisibleStockOpname(true);
     setIndexStockOpname(index);
   };
-
-  // console.log(JSON.stringify(filteredData[0], null, 2));
 
   return (
     <SafeAreaView style={Globalstyle.safeAreaViewBackground}>

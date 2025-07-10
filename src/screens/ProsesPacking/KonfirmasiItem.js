@@ -29,7 +29,6 @@ export default function KonfirmasiItem({navigation, route}) {
   const [loadingData, setLoadingData] = useState(false);
   const [pickingData, setPickingData] = useState([]);
   const [originalData, setOriginalData] = useState([]);
-  // console.log(JSON.stringify(pickingData, null, 2));
 
   const date = new Date();
   const todaysDate = date.toISOString().split('T')[0];

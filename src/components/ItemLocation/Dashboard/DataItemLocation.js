@@ -22,11 +22,6 @@ export default function DataItemLocation({
   disableUbah,
   onRefresh,
 }) {
-  // const modifiedData = data.map(item => ({...item, Printed: false}));
-  // console.log(JSON.stringify(data[0], null, 2));
-
-  // console.log(isStatusDownload(data[0]?.item));
-
   const {userPrivilege} = useContext(GlobalContext);
 
   const privilegeItemLocation = (userPrivilege?.menus || []).find(

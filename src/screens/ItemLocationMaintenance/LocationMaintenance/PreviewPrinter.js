@@ -21,7 +21,6 @@ export default function PreviewPrinter({navigation, route}) {
   const itemRefs = useRef([]);
   const saveRefs = useRef([]);
   const [modalPrinter, setModalPrinter] = useState(false);
-  // console.log(JSON.stringify(selectedData, null, 2));
 
   const captureAndSave = useCallback(() => {
     saveRefs.current
@@ -37,26 +36,6 @@ export default function PreviewPrinter({navigation, route}) {
         Alert.alert('Error', 'Gagal menyimpan gambar.');
       });
   });
-
-  // const dateNow = new Date();
-
-  // const datePart = dateNow
-  //   .toLocaleDateString('id-ID', {
-  //     day: '2-digit',
-  //     month: 'short',
-  //     year: 'numeric',
-  //   })
-  //   .replace(/\./g, '')
-  //   .toLowerCase();
-
-  // const timePart = dateNow.toLocaleTimeString('id-ID', {
-  //   hour: '2-digit',
-  //   minute: '2-digit',
-  //   second: '2-digit',
-  // });
-
-  // const formattedDate = `${datePart}, ${timePart}`;
-  // console.log(formattedDate);
 
   const captureAndPrint = async () => {
     try {
@@ -136,7 +115,6 @@ export default function PreviewPrinter({navigation, route}) {
           Authorization: `Bearer ${userToken.accessToken}`,
         },
       });
-      // console.log(response.data);
     } catch (error) {
       if (isAxiosError(error)) {
         console.log(error.response.data);
@@ -162,7 +140,6 @@ export default function PreviewPrinter({navigation, route}) {
           },
         },
       );
-      // console.log(response.data);
     } catch (error) {
       if (isAxiosError(error)) {
         console.log(error.response.data);

@@ -12,7 +12,6 @@ export default function BottomActionPrint({
   backTitle = 'Batal',
   actionTitle = 'Cetak',
 }) {
-  // console.log(printDisabled);
   return (
     <View style={styles.container}>
       <View

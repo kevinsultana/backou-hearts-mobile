@@ -9,7 +9,6 @@ import Globalstyle from '../../style/globalstyle';
 
 export default function OtherDataDetail({item, onPressLihat}) {
   const [show, setShow] = useState(false);
-  //   console.log(JSON.stringify(item, null, 2));
   return (
     <View>
       <View

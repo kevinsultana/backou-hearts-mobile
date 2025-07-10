@@ -25,18 +25,15 @@ import BaseApi from '../../../API/BaseApi';
 
 export default function UbahTambahanItem({navigation, route}) {
   const {item} = route.params;
-  // console.log('ada item ad qty', JSON.stringify(item, null, 2));
   const [dropdownValue, setDropdownValue] = useState(null);
   const [RawDataItem, setRawDataItem] = useState([]);
   const [loading, setLoading] = useState(false);
   const [modalCamera, setModalCamera] = useState(false);
   const [qtyToTransfer, setQtyToTransfer] = useState(0);
-  // console.log(JSON.stringify(dropdownValue, null, 2));
 
   const year = new Date().getFullYear();
   const month = new Date().getMonth() + 1;
   const periodMonth = month.toString().padStart(2, '0');
-  // console.log(periodMonth);
 
   const dataItem = RawDataItem?.find(item => item.ItemNo === dropdownValue);
 
@@ -47,8 +44,6 @@ export default function UbahTambahanItem({navigation, route}) {
     MovingCode: dataItem?.MovingCode,
     MovingCodeDesc: dataItem?.MovingCodeDescription,
   };
-  // console.log(JSON.stringify(updateDataItemToPrint, null, 2));
-  // console.log(JSON.stringify(item, null, 2));
 
   const getDataLocationEmpty = async () => {
     setLoading(true);
@@ -94,8 +89,6 @@ export default function UbahTambahanItem({navigation, route}) {
     setQtyToTransfer(0);
   }, [dropdownValue]);
 
-  // console.log(JSON.stringify(RawDataItem, null, 2));
-
   const dataItemCode = RawDataItem?.map(item => ({
     name: `${item.ItemName} - ${item.ItemNo}`,
     value: item.ItemNo,
@@ -123,7 +116,6 @@ export default function UbahTambahanItem({navigation, route}) {
     }
   };
 
-  // console.log('dataItem', JSON.stringify(dataItem, null, 2));
   const formatDate = new Date(Date.now() + 7 * 60 * 60 * 1000)
     .toISOString()
     .replace('T', ' ')
@@ -156,7 +148,6 @@ export default function UbahTambahanItem({navigation, route}) {
       },
     ],
   };
-  // console.log('body payload', JSON.stringify(dataApi, null, 2));
 
   const dataAPIPindahHistory = {
     whs_code: `${item.WarehouseCode}`,
@@ -171,8 +162,6 @@ export default function UbahTambahanItem({navigation, route}) {
     segmentation_class: `${dataDetailAPI?.SegmentationClass}`,
     Action: 'tambah item',
   };
-
-  // console.log(JSON.stringify(dataaa, null, 2));
 
   const handleSubmitAddItem = async () => {
     try {

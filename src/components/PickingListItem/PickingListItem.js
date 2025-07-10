@@ -24,8 +24,6 @@ export default function PickingListItem({
   checkedItems,
   onRefresh,
 }) {
-  // console.log(JSON.stringify(data, null, 2));
-
   const filterDataQty = data.filter(item => {
     const quantity =
       Math.floor(item.TotalSupplyQty) -

@@ -32,7 +32,6 @@ export default function UbahPindahItem({navigation, route}) {
   const [qtyToTransfer, setQtyToTransfer] = useState(0);
 
   const {userProfile} = useContext(GlobalContext);
-  // console.log(JSON.stringify(item, null, 2));
 
   const getDataLocationEmpty = async () => {
     setLoading(true);
@@ -104,10 +103,6 @@ export default function UbahPindahItem({navigation, route}) {
     }
   };
 
-  // console.log(JSON.stringify(item, null, 2));
-  // console.log(JSON.stringify(userProfile, null, 2));
-  // console.log(dropdownValue);
-
   const formatDate = new Date(Date.now() + 7 * 60 * 60 * 1000)
     .toISOString()
     .replace('T', ' ')
@@ -135,8 +130,6 @@ export default function UbahPindahItem({navigation, route}) {
     ],
   };
 
-  // console.log(JSON.stringify(apiData, null, 2));
-
   const updateDataItemToPrint = {
     CompanyCode: item?.CompanyCode,
     WarehouseCode: item?.WarehouseCode,
@@ -158,7 +151,6 @@ export default function UbahPindahItem({navigation, route}) {
         },
       });
       const data = response.data.GetItemWarehouseLocationResult;
-      // console.log(JSON.stringify(data, null, 2));
 
       if (data.StatusCode === '422') {
         Toast.show({
@@ -190,10 +182,6 @@ export default function UbahPindahItem({navigation, route}) {
           },
         },
       );
-      // console.log(
-      //   'history pindah',
-      //   JSON.stringify(pindahHistory.data, null, 2),
-      // );
 
       Toast.show({
         type: 'success',

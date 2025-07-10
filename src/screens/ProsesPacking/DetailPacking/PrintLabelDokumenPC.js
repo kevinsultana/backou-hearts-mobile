@@ -115,7 +115,6 @@ export default function PrintLabelDokumenPC({navigation, route}) {
           headers: {Authorization: `bearer ${userToken.accessToken}`},
         },
       );
-      // console.log(response.data);
     } catch (error) {
       console.error(error);
     }

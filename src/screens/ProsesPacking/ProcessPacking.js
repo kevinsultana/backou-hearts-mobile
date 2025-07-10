@@ -15,21 +15,8 @@ import {widthPercentageToDP as wp} from 'react-native-responsive-screen';
 export default function ProcessPacking({navigation, route}) {
   const {dataItems, dataPacking, pickingSummaryData} = route.params || {};
 
-  // console.log('dataPacking', JSON.stringify(dataPacking, null, 2));
-  // console.log('dataItem', JSON.stringify(dataItems, null, 2));
-  // console.log(
-  //   'pickingSummaryData',
-  //   JSON.stringify(pickingSummaryData, null, 2),
-  // );
-
   const [packingData, setPackingData] = useState(dataPacking || []);
   const [processPackingData, setProcessPackingData] = useState([]);
-
-  // console.log('packingData', JSON.stringify(packingData, null, 2));
-  // console.log(
-  //   'processPackingData',
-  //   JSON.stringify(processPackingData, null, 2),
-  // );
 
   const completedData = packingData.map((packingGroup, index) => {
     const processData = processPackingData[index] || {};
@@ -40,8 +27,6 @@ export default function ProcessPacking({navigation, route}) {
     };
   });
 
-  // console.log('completedData', JSON.stringify(completedData, null, 2));
-
   const handleDataUpdate = updatedData => {
     setProcessPackingData(updatedData);
   };
@@ -51,7 +36,6 @@ export default function ProcessPacking({navigation, route}) {
   // Function to validate data
   const validateData = () => {
     return completedData.every(item => {
-      // Required fields that are always necessary
       const alwaysRequiredFields = [
         'NamaKontak',
         'NomorKontak',
@@ -61,19 +45,15 @@ export default function ProcessPacking({navigation, route}) {
         'TanggalPengiriman',
       ];
 
-      // Additional required fields for 'Delivery' method
       const conditionalFields =
         item.MetodePengiriman === 'Delivery' ? ['Expedisi', 'ETA'] : [];
 
-      // Combine required fields
       const requiredFields = [...alwaysRequiredFields, ...conditionalFields];
 
-      // Validasi semua field wajib
       const fieldsValid = requiredFields.every(
         field => item[field] && item[field].toString().trim() !== '',
       );
 
-      // Tambahan validasi untuk NomorKontak: harus memiliki minimal 10 digit
       const phoneValid =
         item.NomorKontak && item.NomorKontak.toString().trim().length >= 10;
 
@@ -81,7 +61,6 @@ export default function ProcessPacking({navigation, route}) {
     });
   };
 
-  // Update button state when data changes
   useEffect(() => {
     setIsButtonDisabled(!validateData());
   }, [completedData]);

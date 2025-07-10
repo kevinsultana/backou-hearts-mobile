@@ -80,8 +80,6 @@ export default function LihatDataStockOpname({route, navigation}) {
     getDataRegisterStock();
   }, []);
 
-  // console.log(JSON.stringify(filteredData, null, 2));
-
   const data1 = Number(data.TotalItem).toFixed(0);
   const data2 = Number(data.TotalIsInputted).toFixed(0);
   const dataAvg = (data2 / data1) * 100;

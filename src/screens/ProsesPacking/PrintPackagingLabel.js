@@ -127,11 +127,9 @@ export default function PrintPackagingLabel({navigation, route}) {
     }
   };
 
-  // console.log('packingSummaryData', packingSummaryData);
   const responApiInsert = useContext(GlobalContext);
 
   const dataTimeStamp = responApiInsert.responApiInsert.Data;
-  // console.log(JSON.stringify(dataTimeStamp, null, 2));
   const newPackListDocNo = responApiInsert.responApiInsert.Data?.map(item => {
     return item.PackingListDocNo;
   });
@@ -176,7 +174,6 @@ export default function PrintPackagingLabel({navigation, route}) {
             setModalProsesPrint(true);
             handleTimeStampPrint();
             printAllLabel();
-            // console.log('printqrcode', labelPrint);
           }}
         />
       </View>
