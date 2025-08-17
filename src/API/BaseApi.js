@@ -10,5 +10,5 @@ const BaseApi = axios.create({
 export default BaseApi;
 
 // export const QrUri = 'https://gradingbe.unotek.co.id'; //dev
-// export const QrUri = 'https://hearts-dev.hinodms.co.id'; // training
-export const QrUri = 'https://hearts.hinodms.co.id'; // prod
+export const QrUri = 'https://hearts-dev.hinodms.co.id'; // training
+// export const QrUri = 'https://hearts.hinodms.co.id'; // prod

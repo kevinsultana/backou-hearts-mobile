@@ -97,14 +97,6 @@ export default function StockOpname({navigation}) {
     );
   });
 
-  useFocusEffect(
-    React.useCallback(() => {
-      getDataStockOpname(selectedGudang);
-      setSelectedField('ExecutionDateFrom');
-      setSelectedOption('A-Z');
-    }, []),
-  );
-
   const handleSort = (sortOption, sortField) => {
     const sortedData = [...data].sort((a, b) => {
       const valA = a[sortField]?.toString()?.toLowerCase?.() || '';
@@ -153,6 +145,15 @@ export default function StockOpname({navigation}) {
 
   const privilegeStockOpname = (userPrivilege?.menus || []).find(
     menu => menu.menu_name === 'Stock Opname',
+  );
+
+  useFocusEffect(
+    React.useCallback(() => {
+      console.log(selectedGudang);
+      getDataStockOpname(selectedGudang);
+      setSelectedField('ExecutionDateFrom');
+      setSelectedOption('A-Z');
+    }, []),
   );
 
   return (

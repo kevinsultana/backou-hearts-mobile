@@ -98,8 +98,10 @@ export default function UbahDataStockOpname({route, navigation}) {
 
   const updateData = async (LocationCode, ItemCode, FoundQty, BrokenQty) => {
     try {
-      const response = await axios.post(
-        'https://apitest.hinodms.co.id/Request.ashx',
+      const token = await EncryptedStorage.getItem('token');
+      const userToken = JSON.parse(token);
+      const response = await BaseApi.post(
+        '/update_stock_opname_detail',
         {
           CompanyCode: `${userProfile[0]?.CompanyCode}`,
           StockOpnameNo: data.StockOpnameDocNo,
@@ -117,10 +119,7 @@ export default function UbahDataStockOpname({route, navigation}) {
         },
         {
           headers: {
-            Id: 'hmsi',
-            Pwd: 'hmsi:hmsipassword123',
-            ProcFlag: 'UpdateStockOpnameDetail',
-            'Content-Type': 'application/json',
+            Authorization: `Bearer ${userToken.accessToken}`,
           },
         },
       );
