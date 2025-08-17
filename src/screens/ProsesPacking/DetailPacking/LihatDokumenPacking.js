@@ -57,12 +57,12 @@ export default function LihatDokumenPacking({navigation, route}) {
 
   const combineData = data => {
     if (!Array.isArray(data)) {
-      return []; // Return array kosong jika data bukan array
+      return [];
     }
     const grouped = {};
 
     data.forEach(item => {
-      const key = item.CompanyCode; // Grouping key
+      const key = item.CompanyCode;
       if (!grouped[key]) {
         grouped[key] = {
           ...item,
