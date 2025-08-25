@@ -52,7 +52,11 @@ export default function Home({navigation}) {
     } catch (error) {
       setIsLoading(false);
       console.log(error);
-      Toast.show({type: 'error', text1: 'Gagal Memuat Data Profil'});
+      Toast.show({
+        type: 'error',
+        text1: 'Gagal Memuat Data Profil',
+        text2: 'Gangguan API',
+      });
       if (isAxiosError(error)) {
         console.error('Axios Error:', error.response?.data || error.message);
       } else {
@@ -175,7 +179,7 @@ export default function Home({navigation}) {
         <View style={styles.viewLatestNewsImg}>
           <HeroImage
             source={require('../../assets/LatestNews.png')}
-            height={hp(18)}
+            height={hp(25)}
           />
         </View>
       </View>
@@ -186,7 +190,6 @@ export default function Home({navigation}) {
 const styles = StyleSheet.create({
   viewLatestNewsImg: {
     width: wp(90),
-    height: hp(17),
   },
   viewLatestNews: {
     flexDirection: 'row',

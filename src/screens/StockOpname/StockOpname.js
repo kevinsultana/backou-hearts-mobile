@@ -10,7 +10,6 @@ import IconSort from '../../components/ItemLocation/LocationMaintenance/IconSort
 import Globalstyle from '../../style/globalstyle';
 import IconFilter from '../../components/ItemLocation/Dashboard/IconFilter';
 import DataStockOpname from '../../components/StockOpname/DataStockOpname';
-import axios from 'axios';
 import {GlobalContext} from '../../context/GlobalContext';
 import {useFocusEffect} from '@react-navigation/native';
 import ModalSort from '../../components/StockOpname/ModalSort';
@@ -149,7 +148,6 @@ export default function StockOpname({navigation}) {
 
   useFocusEffect(
     React.useCallback(() => {
-      console.log(selectedGudang);
       getDataStockOpname(selectedGudang);
       setSelectedField('ExecutionDateFrom');
       setSelectedOption('A-Z');
