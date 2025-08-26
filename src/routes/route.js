@@ -20,7 +20,7 @@ import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import NotificationIcon from 'react-native-vector-icons/MaterialIcons';
 import Home from '../screens/BottomTabs/Home';
 import CalendarEvent from '../screens/BottomTabs/CalendarEvent';
-import QrCodeScanner from '../screens/BottomTabs/QrCodeScanner';
+// import QrCodeScanner from '../screens/BottomTabs/QrCodeScanner';
 import Notification from '../screens/BottomTabs/Notification';
 import Profile from '../screens/BottomTabs/Profile';
 
@@ -75,7 +75,7 @@ function BottomTabNavigator() {
           ),
         }}
       />
-      <Tab.Screen
+      {/* <Tab.Screen
         name="Qr Code Scan"
         component={QrCodeScanner}
         options={{
@@ -87,7 +87,7 @@ function BottomTabNavigator() {
             />
           ),
         }}
-      />
+      /> */}
       <Tab.Screen
         name="Notification"
         component={Notification}

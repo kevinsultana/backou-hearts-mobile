@@ -20,7 +20,7 @@ export default function BottomActionPrint({
           justifyContent: 'space-between',
         }}>
         <TouchableOpacity onPress={onPressBack} style={styles.cancelBtnActive}>
-          <Text style={(Globalstyle.text14400, {color: Globalstyle.redColor})}>
+          <Text style={[Globalstyle.text14400, {color: Globalstyle.redColor}]}>
             {backTitle}
           </Text>
         </TouchableOpacity>

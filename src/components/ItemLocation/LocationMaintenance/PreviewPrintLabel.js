@@ -200,13 +200,13 @@ export default function PreviewPrintLabel({
                       borderWidth: wp(0.5),
                       borderRadius: wp(2),
                       borderColor: Globalstyle.blackColor,
-                      width: wp(83),
-                      height: hp(18),
+                      height: wp(35),
                       alignItems: 'center',
                       flexDirection: 'row',
                       paddingLeft: wp(6),
+                      flex: 1,
                     }}>
-                    <QRCode value={item.LocationCode} size={hp(10.5)} />
+                    <QRCode value={item.LocationCode} size={wp(23)} />
                     <Text
                       style={[
                         Globalstyle.text32700,
@@ -243,7 +243,11 @@ export default function PreviewPrintLabel({
 
             {/* label Item */}
             {labelItem && (
-              <View style={{paddingHorizontal: wp(3), marginTop: hp(2)}}>
+              <View
+                style={{
+                  paddingHorizontal: wp(3),
+                  marginTop: hp(2),
+                }}>
                 <ViewShot
                   ref={el => (itemRefs.current[index] = el)}
                   style={{backgroundColor: 'white', marginBottom: hp(1.5)}}
@@ -253,12 +257,11 @@ export default function PreviewPrintLabel({
                       borderWidth: wp(0.5),
                       borderRadius: wp(2),
                       borderColor: Globalstyle.blackColor,
-                      width: wp(83),
-                      // height: hp(18),
                       paddingVertical: hp(1.5),
                       flexDirection: 'row',
                       alignItems: 'center',
                       justifyContent: 'center',
+                      flex: 1,
                     }}>
                     <View
                       style={{
@@ -299,7 +302,8 @@ export default function PreviewPrintLabel({
                           <Barcode
                             value={`${item.ItemCode}`}
                             height={hp(6)}
-                            maxWidth={wp(65)}
+                            maxWidth={wp(100)}
+                            singleBarWidth={wp(0.5)}
                           />
                         </View>
                         <View

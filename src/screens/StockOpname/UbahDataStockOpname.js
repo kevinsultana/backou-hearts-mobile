@@ -21,6 +21,7 @@ import ModalSortSO from '../../components/StockOpname/ModalSortSO';
 import SkeletonLoaderProgressBar from '../../components/SkeletonLoader/SkeletonLoaderProgressBar';
 import EncryptedStorage from 'react-native-encrypted-storage';
 import BaseApi from '../../API/BaseApi';
+import Toast from 'react-native-toast-message';
 
 export default function UbahDataStockOpname({route, navigation}) {
   const data = route.params.item.item;
@@ -250,6 +251,13 @@ export default function UbahDataStockOpname({route, navigation}) {
   const handleOpenModalViaScan = item => {
     const LocationCode = `${item}`;
     const index = filteredData.findIndex(d => d.LocationCode === LocationCode);
+    if (index === -1) {
+      Toast.show({
+        type: 'error',
+        text1: 'Kode Lokasi Tidak Ditemukan ',
+      });
+      return;
+    }
     setModalVisibleStockOpname(true);
     setIndexStockOpname(index);
   };
